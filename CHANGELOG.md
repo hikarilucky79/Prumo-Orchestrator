@@ -24,6 +24,7 @@ Auditoria completa. Detalhes e medições em [docs/FINAL-AUDIT.md](docs/FINAL-AU
 
 ### Adicionado
 
+- Quatro comandos, no MCP, na ajuda e nas skills do plugin: `prumo-build`, `prumo-debug`, `prumo-refator` e `prumo-finish`. O servidor não registra mais os nomes de ferramentas anteriores; atualize o servidor e as skills juntos.
 - `prumo plugin PASTA` gera um plugin único para Claude Code, Codex e Antigravity. O servidor `prumo mcp --global` descobre o projeto aberto e recusa a pasta pessoal e a raiz do disco.
 - Perfis `ECONOMY`, `BALANCED` e `MAXIMUM`, com limites ajustáveis.
 - `prumo configure` e `prumo unconfigure`, também fora do Windows.
