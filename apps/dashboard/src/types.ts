@@ -64,6 +64,9 @@ export interface TokenUsage {
 }
 
 export interface Job {
+  strategies?: string[];
+  level?: string;
+  worker?: string;
   id: string;
   description: string;
   inputs: string[];
@@ -169,6 +172,8 @@ export interface EventEntry {
 }
 
 export interface StatusPayload {
+  strategies?: Record<string, string>;
+  quality?: Array<{ dimension: string; status: string; evidence: string }>;
   revision: number;
   stage: Stage;
   profile?: string;
@@ -229,7 +234,8 @@ export interface AnalysisPayload {
   possiblyUnused: string[];
   mostComplex: SymbolFinding[];
   candidates: SymbolFinding[];
-  recommendation: "REUSE" | "EXTEND" | "REFACTOR" | "CREATE";
+  recommendation:
+    "REUSE" | "ADAPT" | "EXTRACT" | "EXTEND" | "REFACTOR" | "CREATE";
   reason: string;
   library: LibraryEntry[];
 }
@@ -318,7 +324,7 @@ export interface CompatibilityRow {
   rules?: SupportLevel;
   hooks?: SupportLevel;
   subagents?: SupportLevel;
-  twoPromptCommands?: SupportLevel;
+  fourPromptCommands?: SupportLevel;
   manifest?: SupportLevel;
   configPaths?: string[];
   evidence?: string[] | string;

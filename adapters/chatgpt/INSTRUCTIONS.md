@@ -1,16 +1,5 @@
-# Prumo no ChatGPT (experimental)
+## Prumo Orchestrator
 
-Cole este texto na conversa. Se o servidor MCP local não estiver disponível, anexe também `.prumo/HANDOFF.md` e troque as chamadas `prumo_*` por passos feitos à mão.
+Use somente `/prumo-build`, `/prumo-finish`, `/prumo-debug` e `/prumo-refator`. Ao receber um deles, siga a skill correspondente ou chame a ferramenta MCP homônima sem a barra com o campo goal. Siga instructions e next do retorno. Em cada passo use action e input na mesma ferramenta. Preserve o estado compartilhado e o trabalho local. Delegue apenas com suporte e autorização. Não registre credenciais.
 
-## Regras
-
-- Trabalhe em sequência, uma tarefa por vez.
-- Relate só testes, tokens e revisões que aconteceram. Não inclua credenciais nem dados pessoais.
-
-## PRUMO BUILD
-
-Leia o estado com `prumo_status` (ou no resumo anexado). Procure código existente com `prumo_analyze`. Defina requisitos `R1`, `R2`… com critérios verificáveis e crie o plano com `prumo_plan`. Reserve cada tarefa com `prumo_build`, faça a menor mudança que atende ao critério, valide e entregue com `prumo_report`.
-
-## PRUMO FINISH
-
-Releia os requisitos e o diff. Procure regressões e problemas de uso, segurança e desempenho. Corrija o que for confirmado, valide de novo, registre `prumo_review` e conclua com `prumo_finish`.
+Sem acesso ao servidor, use apenas o resumo sanitizado fornecido pelo usuário. Para build planeje e valide. Para debug reproduza e isole a causa. Para refator compare testes antes e depois. Para finish audite requisitos e provas. Identifique verificações indisponíveis e jamais afirme que o estado local foi alterado sem acesso.

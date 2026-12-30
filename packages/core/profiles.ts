@@ -1,6 +1,14 @@
 import { z } from "zod";
 
-export const profileNames = ["ECONOMY", "BALANCED", "MAXIMUM"] as const;
+export const levels = [
+  "FAST",
+  "STANDARD",
+  "ADVANCED",
+  "DEEP",
+  "MAXIMUM",
+] as const;
+export type Level = (typeof levels)[number];
+export const profileNames = ["ECONOMY", "BALANCED", ...levels] as const;
 export type ProfileName = (typeof profileNames)[number];
 
 /**
@@ -23,8 +31,8 @@ export const limitsSchema = z.strictObject({
 });
 export type Limits = z.infer<typeof limitsSchema>;
 
-export const profiles: Record<
-  ProfileName,
+const presets: Record<
+  "ECONOMY" | "BALANCED" | "MAXIMUM",
   Limits & { compact: boolean; strictReview: boolean; description: string }
 > = {
   ECONOMY: {
@@ -63,6 +71,29 @@ export const profiles: Record<
   },
 };
 
+export const profiles = {
+  ...presets,
+  FAST: presets.ECONOMY,
+  STANDARD: presets.BALANCED,
+  ADVANCED: {
+    ...presets.BALANCED,
+    description: "Integração de camadas e critérios.",
+    contextBudget: 2200,
+    maxSkills: 5,
+    findings: 15,
+    notes: 20,
+    maxParallel: 6,
+  },
+  DEEP: {
+    ...presets.BALANCED,
+    description: "Fluxos extensos e análise de risco.",
+    contextBudget: 3000,
+    maxSkills: 6,
+    findings: 20,
+    notes: 30,
+    maxParallel: 8,
+  },
+};
 export type ProfileState = { name: ProfileName; limits?: Partial<Limits> };
 export function resolveProfile(state?: ProfileState) {
   const name = state?.name ?? "BALANCED";

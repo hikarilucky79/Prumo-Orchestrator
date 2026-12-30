@@ -135,13 +135,22 @@ export function executionModeLabel(mode: string | undefined): string {
 }
 
 export function recommendationTone(
-  rec: "REUSE" | "EXTEND" | "REFACTOR" | "CREATE" | undefined,
+  rec:
+    | "REUSE"
+    | "EXTRACT"
+    | "ADAPT"
+    | "EXTEND"
+    | "REFACTOR"
+    | "CREATE"
+    | undefined,
 ): Tone {
   switch (rec) {
     case "REUSE":
       return "ok";
+    case "ADAPT":
     case "EXTEND":
       return "blue";
+    case "EXTRACT":
     case "REFACTOR":
       return "warn";
     case "CREATE":
@@ -192,6 +201,8 @@ export const requirementLabel = (state: keyof typeof requirementStates) =>
 const decisions: Record<string, string> = {
   REUSE: "Reutilizar",
   EXTEND: "Estender",
+  ADAPT: "Adaptar",
+  EXTRACT: "Extrair",
   REFACTOR: "Refatorar",
   CREATE: "Criar",
 };
@@ -224,7 +235,7 @@ export function eventDetail(event: string, detail: string) {
     return detail.replace(/ true$/, " aprovada").replace(/ false$/, " falhou");
   if (event === "report")
     return detail.replace(
-      /\b(REUSE|EXTEND|REFACTOR|CREATE)\b/,
+      /\b(REUSE|ADAPT|EXTRACT|EXTEND|REFACTOR|CREATE)\b/,
       (d) => decisionLabel(d) + ":",
     );
   if (event === "claim") return detail.replace(" ", " por ");

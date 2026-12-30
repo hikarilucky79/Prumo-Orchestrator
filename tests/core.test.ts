@@ -50,6 +50,8 @@ const EXPECTED_AGENTS = [
   "code-reviewer",
   "accessibility-reviewer",
   "refactoring-specialist",
+  "ux-designer",
+  "debugging-specialist",
 ];
 
 const dirs: string[] = [];
@@ -124,7 +126,7 @@ const review = (r: string, issues: string[] = []) =>
   });
 
 test("catalog is complete, lazy, with valid metadata and compatible roles", () => {
-  expect(agents).toHaveLength(14);
+  expect(agents).toHaveLength(16);
   expect(agents.map((a) => a.id)).toEqual(EXPECTED_AGENTS);
   expect(builtins).toHaveLength(25);
   expect(workflows).toHaveLength(12);
@@ -334,7 +336,10 @@ test("rejects malformed graphs and incompatible skills", () => {
 test("DAG, priority, overlap, sequential fallback and re-opening transitive work", () => {
   const r = project(),
     c = dag();
-  dispatch(r, "plan", { contract: c });
+  dispatch(r, "plan", {
+    contract: c,
+    host: { subagents: true, authorized: true },
+  });
   const batch = claim(r, true);
   expect(() =>
     dispatch(r, "build", { actor: "worker", parallel: true }),

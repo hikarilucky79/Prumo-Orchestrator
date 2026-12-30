@@ -21,7 +21,6 @@ export function ProjectAnalysisPage({
       <EmptyState
         title="Análise indisponível"
         description="Inicialize o projeto para ver dependências, arquivos e recomendações de reutilização."
-        commands={["prumo init", "prumo analyze"]}
       />
     );
   }
@@ -165,7 +164,12 @@ export function ProjectAnalysisPage({
                         <Badge
                           tone={recommendationTone(
                             row.decision as
-                              "REUSE" | "EXTEND" | "REFACTOR" | "CREATE",
+                              | "REUSE"
+                              | "EXTRACT"
+                              | "ADAPT"
+                              | "EXTEND"
+                              | "REFACTOR"
+                              | "CREATE",
                           )}
                           mono
                         >
@@ -191,7 +195,7 @@ export function ProjectAnalysisPage({
         <Panel>
           <PanelHeader
             title="Biblioteca reutilizável"
-            subtitle="Bibliotecas aprovadas com prumo library"
+            subtitle="Bibliotecas aprovadas para o projeto"
           />
           <div className="divide-y divide-line">
             {analysis.library.length === 0 ? (

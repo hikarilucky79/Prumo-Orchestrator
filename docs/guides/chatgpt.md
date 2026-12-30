@@ -1,22 +1,5 @@
-# ChatGPT (experimental)
+# ChatGPT
 
-O suporte a servidores MCP locais no ChatGPT depende do aplicativo, do plano e da conta. Esta integração não foi testada em uma sessão real.
+Se o cliente e a conta permitirem, selecione com `@` uma das quatro [skills](https://learn.chatgpt.com/docs/build-skills). Em `.prumo-integration/chatgpt/`, o configurador local prepara instruções, skills e manifestos para revisão. O uso de stdio via pacote local é experimental.
 
-## Sem MCP: funciona em qualquer versão
-
-1. No projeto, atualize o resumo:
-
-   ```powershell
-   prumo handoff
-   ```
-
-2. Na conversa, cole `adapters/chatgpt/INSTRUCTIONS.md` e anexe `.prumo/HANDOFF.md`. Leia o resumo antes: ele contém o objetivo, as tarefas e as decisões do projeto.
-3. Aplique no projeto as mudanças sugeridas e registre-as pela CLI (`prumo build`, `prumo check --trust`, `prumo report`).
-
-## Com MCP local
-
-```powershell
-prumo configure chatgpt
-```
-
-Os arquivos ficam em `.prumo-integration/chatgpt/`. Use-os se o seu aplicativo de computador aceitar pacotes com servidor stdio. O ChatGPT na web exige um servidor HTTPS público, que o Prumo não oferece.
+O [MCP personalizado do ChatGPT](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) usa conexão remota. Este projeto não abre servidor remoto nem túnel. Sem acesso ao diretório e às ferramentas, compartilhe apenas uma cópia revisada e sanitizada de `.prumo/HANDOFF.md` e as instruções. Isso permite discutir o estado. Edições e verificações reais dependem de um ambiente com acesso ao projeto.

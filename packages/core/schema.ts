@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { id, line, safePath } from "./safety.js";
-import { limitsSchema, profileNames } from "./profiles.js";
+import { flows } from "./flows.js";
+import { limitsSchema, profileNames, type Level } from "./profiles.js";
 
 export const stages = [
   "INITIALIZING",
@@ -30,6 +31,15 @@ export const kinds = [
   "duplication",
   "complexity",
   "requirements",
+  "functionality",
+  "correctness",
+  "architecture",
+  "organization",
+  "reuse",
+  "maintainability",
+  "visual",
+  "testability",
+  "documentation",
 ] as const;
 const lines = z.array(line).max(100);
 const ids = z.array(id).max(100);
@@ -56,6 +66,8 @@ export const task = z.strictObject({
 });
 export const contract = z.strictObject({
   goal: line,
+  flow: z.enum(flows).optional(),
+  maxDepth: z.int().min(0).max(1).optional(),
   projectType: line,
   expected: line,
   features: lines.min(1),
@@ -83,7 +95,14 @@ export const evidence = z.strictObject({
   file: safePath,
   observation: line,
 });
-export const reuse = z.enum(["REUSE", "EXTEND", "REFACTOR", "CREATE"]);
+export const reuse = z.enum([
+  "REUSE",
+  "ADAPT",
+  "EXTEND",
+  "EXTRACT",
+  "REFACTOR",
+  "CREATE",
+]);
 const view = z.enum(["compact", "full"]).optional();
 const skillId = z
   .string()
@@ -96,12 +115,42 @@ const workflowId = z
     (v) => !Object.hasOwn(Object.prototype, v),
     "Identificador reservado",
   );
+export const dimensions = [
+  "functionality",
+  "correctness",
+  "performance",
+  "architecture",
+  "organization",
+  "reuse",
+  "maintainability",
+  "security",
+  "accessibility",
+  "responsive",
+  "visual",
+  "testability",
+  "documentation",
+  "requirements",
+] as const;
+export const auditItem = z.strictObject({
+  dimension: z.enum(dimensions),
+  status: z.enum([
+    "PASSED",
+    "FAILED",
+    "BLOCKED",
+    "NOT_VERIFIED",
+    "NOT_APPLICABLE",
+  ]),
+  evidence: line,
+});
+export type AuditItem = z.infer<typeof auditItem>;
 export const commands = {
   init: z.strictObject({}),
   doctor: z.strictObject({}),
   status: z.strictObject({ view }),
   analyze: z.strictObject({ query: line.optional(), view }),
   plan: z.strictObject({
+    previousRevision: z.int().nonnegative().optional(),
+    flow: z.enum(flows).optional(),
     goal: line.optional(),
     contract: contract.optional(),
     host: z
@@ -117,6 +166,9 @@ export const commands = {
     limits: limitsSchema.partial().optional(),
   }),
   build: z.strictObject({
+    worker: id.optional(),
+    lease: z.uuid().optional(),
+    depth: z.literal(0).default(0),
     actor: id,
     parallel: z.boolean().default(false),
     task: id.optional(),
@@ -127,6 +179,18 @@ export const commands = {
     lease: z.uuid(),
     evidence: z.array(evidence).default([]),
     error: line.optional(),
+    worker: id.optional(),
+    diagnosis: z
+      .strictObject({
+        symptom: line,
+        hypothesis: line,
+        cause: line,
+        regression: line,
+      })
+      .optional(),
+    comparison: z
+      .strictObject({ before: line, after: line, behavior: line })
+      .optional(),
     decision: reuse.optional(),
     reason: line.optional(),
     tokens: z
@@ -148,6 +212,7 @@ export const commands = {
     actor: id,
     observation: line,
     issues: lines.default([]),
+    audit: z.array(auditItem).max(dimensions.length).optional(),
   }),
   optimize: z.strictObject({ task: id, reason: line }),
   finish: z.strictObject({}),
@@ -192,7 +257,7 @@ export const commands = {
   }),
   capabilities: z.strictObject({}),
   prompts: z.strictObject({
-    flow: z.enum(["build", "finish"]).optional(),
+    flow: z.enum(flows).optional(),
     goal: line.optional(),
   }),
   replan: z.strictObject({ task: id, description: line, reason: line }),
@@ -207,6 +272,17 @@ export type Proof = {
   updatedBy?: string;
 };
 export type Job = Contract["tasks"][number] & {
+  level?: Level;
+  strategies?: string[];
+  worker?: string;
+  delegable?: boolean;
+  baseline?: { complexity: number; duplicates: number };
+  result?: { complexity: number; duplicates: number };
+  stalled?: boolean;
+  failureHash?: string;
+  changed?: string[];
+  diagnosis?: z.infer<typeof commands.report>["diagnosis"];
+  comparison?: z.infer<typeof commands.report>["comparison"];
   skills: string[];
   state: "PENDING" | "RUNNING" | "DONE" | "FAILED" | "CANCELLED";
   attempts: number;

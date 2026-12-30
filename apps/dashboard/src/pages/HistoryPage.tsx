@@ -19,7 +19,6 @@ export function HistoryPage({ snapshot }: { snapshot: DashboardSnapshot }) {
       <EmptyState
         title="Sem histórico disponível"
         description="Decisões e o resumo para outro ambiente aparecem aqui depois do primeiro plano."
-        commands={["prumo init", 'prumo plan "Seu objetivo"']}
       />
     );
   }
@@ -68,7 +67,12 @@ export function HistoryPage({ snapshot }: { snapshot: DashboardSnapshot }) {
                     <Badge
                       tone={recommendationTone(
                         j.decision as
-                          "REUSE" | "EXTEND" | "REFACTOR" | "CREATE",
+                          | "REUSE"
+                          | "EXTRACT"
+                          | "ADAPT"
+                          | "EXTEND"
+                          | "REFACTOR"
+                          | "CREATE",
                       )}
                       mono
                     >

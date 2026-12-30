@@ -127,6 +127,13 @@ export function refresh(root: string, s: State, verify = false) {
   }
   const running = s.jobs.filter((j) => j.state === "RUNNING");
   if (running.length) {
+    for (const j of running)
+      j.changed = [
+        ...new Set([
+          ...(j.changed ?? []),
+          ...changed.filter((f) => declares(j, f)),
+        ]),
+      ];
     const stray = changed.filter((f) => !running.some((j) => declares(j, f)));
     if (stray.length)
       for (const j of running)
@@ -177,6 +184,12 @@ export function gate(root: string, s: State) {
       .filter((c) => c.required)
       .map((c) => c.id),
   ]);
+  for (const c of s.checks)
+    if (
+      !c.passed &&
+      ["security", "correctness", "requirements"].includes(c.kind)
+    )
+      required.add(c.id);
   for (const id of required)
     if (!s.checks.some((c) => c.id === id && c.passed && c.hash === s.hash))
       throw Error("Verificação obrigatória ausente ou falhou: " + id);

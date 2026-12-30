@@ -160,7 +160,6 @@ export function TaskGraphPage({ snapshot }: { snapshot: DashboardSnapshot }) {
       <EmptyState
         title="Nenhuma tarefa"
         description="As tarefas e suas dependências aparecem aqui depois do primeiro plano."
-        commands={["prumo init", 'prumo plan "Descreva seu plano"']}
       />
     );
   }

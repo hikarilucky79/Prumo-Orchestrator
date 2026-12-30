@@ -82,7 +82,11 @@ describe("tarefas que compartilham arquivos", () => {
       ],
       { maxAgents: 3 },
     );
-    run(root, "plan", { contract });
+    for (const t of contract.tasks) t.skills = ["backend-development"];
+    run(root, "plan", {
+      contract,
+      host: { subagents: true, authorized: true },
+    });
     const jobs = claim(root, { parallel: true });
     expect(jobs.map((j) => j.id)).toEqual(["A", "C"]);
     expect(() => claim(root, { parallel: true })).toThrow(

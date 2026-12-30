@@ -21,13 +21,7 @@ O servidor `prumo` deve aparecer como `enabled`.
 
 ## Usar
 
-```text
-PRUMO BUILD: adicionar filtro por categoria na lista de produtos
-```
-
-```text
-PRUMO FINISH
-```
+Em `.agents/skills/`, o configurador grava as quatro skills. Digite `$` e escolha `prumo-build`, `prumo-debug`, `prumo-refator` ou `prumo-finish`. Acrescente o objetivo.
 
 ## Se já existir um servidor `prumo`
 

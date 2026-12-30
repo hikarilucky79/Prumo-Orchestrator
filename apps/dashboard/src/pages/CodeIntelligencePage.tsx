@@ -22,7 +22,6 @@ export function CodeIntelligencePage({
       <EmptyState
         title="Análise de código indisponível"
         description="Inicialize o projeto para encontrar código reutilizável, repetido ou complexo."
-        commands={["prumo init", "prumo analyze"]}
       />
     );
   }

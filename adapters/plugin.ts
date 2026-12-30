@@ -7,16 +7,11 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { getPromptTemplate } from "./capabilities.js";
+import { flows } from "../packages/core/flows.js";
+import { skillTemplate } from "./capabilities.js";
 import { version } from "../packages/core/version.js";
 
 const catalog = ".claude-plugin/marketplace.json";
-const flows = {
-  build:
-    "Planeja, implementa e valida uma mudança com o Prumo. Use quando o usuário pedir PRUMO BUILD, ou para continuar um plano do Prumo. Não use para pedidos pequenos ou perguntas.",
-  finish:
-    "Revisa e conclui um plano do Prumo somente com evidências atuais. Use quando o usuário pedir PRUMO FINISH. Não use sem um plano em andamento.",
-};
 
 /**
  * One local catalog with one plugin that Claude Code, Codex and Antigravity can
@@ -37,21 +32,6 @@ export function writePlugin(target: string, entry: string) {
       prumo: { command: process.execPath, args: [entry, "mcp", "--global"] },
     },
   };
-  const skill = (flow: "build" | "finish") => {
-    const { text } = getPromptTemplate(flow, {
-      goal: "o que o usuário pediu junto com este comando",
-      root: "a pasta aberta neste ambiente",
-    });
-    return (
-      `---\nname: prumo-${flow}\ndescription: ${flows[flow]}\n---\n\n` +
-      text
-        .replace(
-          "## Regras\n\n",
-          "## Regras\n\n- Se uma ferramenta pedir `root`, envie em todas as chamadas o caminho completo do projeto.\n",
-        )
-        .replaceAll("`prumo check --trust`", "`" + cli + " check --trust`")
-    );
-  };
   const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
   const files: Record<string, string> = {
     [catalog]: json({
@@ -66,11 +46,16 @@ export function writePlugin(target: string, entry: string) {
         },
       ],
     }),
-    "prumo/.claude-plugin/plugin.json": json(about),
+    "prumo/.claude-plugin/plugin.json": json({
+      ...about,
+      mcpServers: "./mcp_config.json",
+    }),
+    "prumo/README.md":
+      "# Prumo Orchestrator\n\nAbra a pasta do projeto em um host com acesso ao Node.js e a esta instalação do Prumo. Use /prumo-build para implementar, /prumo-debug para investigar uma falha, /prumo-refator para simplificar ou /prumo-finish para auditar a entrega. As evidências ficam no diretório local .prumo. Verifique os scripts do projeto antes de executá-los.\n",
     "prumo/.codex-plugin/plugin.json": json({
       ...about,
       skills: "./skills/",
-      mcpServers: "./.mcp.json",
+      mcpServers: "./mcp_config.json",
       interface: {
         displayName: "Prumo",
         shortDescription: about.description,
@@ -79,10 +64,16 @@ export function writePlugin(target: string, entry: string) {
       },
     }),
     "prumo/plugin.json": json({ ...about, displayName: "Prumo" }),
-    "prumo/.mcp.json": json(servers),
     "prumo/mcp_config.json": json(servers),
-    "prumo/skills/prumo-build/SKILL.md": skill("build"),
-    "prumo/skills/prumo-finish/SKILL.md": skill("finish"),
+    ...Object.fromEntries(
+      flows.map((flow) => [
+        "prumo/skills/prumo-" + flow + "/SKILL.md",
+        skillTemplate(flow).replaceAll(
+          "`prumo check --trust`",
+          "`" + cli + " check --trust`",
+        ),
+      ]),
+    ),
   };
   if (existsSync(target) && readdirSync(target).length) {
     const own = join(target, catalog);

@@ -44,8 +44,8 @@ async function withMcpClient<T>(
   await client.connect(transport);
   const call = async (key: string, args: Record<string, unknown> = {}) => {
     const result = await client.callTool({
-      name: "prumo_" + key,
-      arguments: args,
+      name: key === "finish" ? "prumo-finish" : "prumo-build",
+      arguments: { action: key, input: args },
     });
     if (result.isError) throw Error(JSON.stringify(result.content));
     return (result.structuredContent as { result: unknown }).result;
@@ -62,15 +62,20 @@ test("SDK client negotiates stdio, rejects invalid inputs and completes a real w
   await withMcpClient(root, async (client, call) => {
     const tools = await client.listTools();
     const toolNames = tools.tools.map((t) => t.name);
-    for (const name of [
-      "prumo_plan",
-      "prumo_workflows",
-      "prumo_route",
-      "prumo_capabilities",
-      "prumo_prompts",
-    ]) {
-      expect(toolNames).toContain(name);
-    }
+    expect(toolNames.sort()).toEqual([
+      "prumo-build",
+      "prumo-debug",
+      "prumo-finish",
+      "prumo-refator",
+    ]);
+    expect(
+      (
+        await client.callTool({
+          name: "prumo-build",
+          arguments: { action: "check" },
+        })
+      ).isError,
+    ).toBe(true);
 
     await call("init");
     await expect(call("plan", { goal: "" })).rejects.toThrow();
@@ -147,16 +152,19 @@ test("MCP exposes new tools and official prompts, and persists state across rest
       flow: "build",
       goal: "Nova funcionalidade",
     })) as { id: string; text: string };
-    expect(promptTool.id).toBe("prumo_build");
+    expect(promptTool.id).toBe("prumo-build");
     expect(promptTool.text).toContain("Nova funcionalidade");
 
     const promptList = await client.listPrompts();
-    expect(promptList.prompts.map((p) => p.name)).toEqual(
-      expect.arrayContaining(["prumo_build", "prumo_finish"]),
-    );
+    expect(promptList.prompts.map((p) => p.name)).toEqual([
+      "prumo-build",
+      "prumo-finish",
+      "prumo-debug",
+      "prumo-refator",
+    ]);
 
     const buildPrompt = await client.getPrompt({
-      name: "prumo_build",
+      name: "prumo-build",
       arguments: { goal: "Fluxo de login" },
     });
     expect(buildPrompt.messages[0]?.role).toBe("user");
@@ -165,7 +173,7 @@ test("MCP exposes new tools and official prompts, and persists state across rest
     );
 
     const finishPrompt = await client.getPrompt({
-      name: "prumo_finish",
+      name: "prumo-finish",
       arguments: { goal: "Auditar login" },
     });
     expect(JSON.stringify(finishPrompt.messages[0]?.content)).toContain(
@@ -228,7 +236,7 @@ test("CLI supports workflows, route, capabilities, prompts and adapter bundle", 
       ])
     ).stdout,
   ) as { id: string; text: string };
-  expect(promptOut.id).toBe("prumo_build");
+  expect(promptOut.id).toBe("prumo-build");
   expect(promptOut.text).toContain("CLI prompt check");
 
   const bundleOut = JSON.parse(

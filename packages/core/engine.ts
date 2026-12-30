@@ -1,3 +1,5 @@
+import { flows } from "./flows.js";
+import { selectStrategies, strategy, depth } from "./reasoning.js";
 import { randomUUID } from "node:crypto";
 import { realpathSync } from "node:fs";
 import type { z } from "zod";
@@ -54,6 +56,19 @@ function job(s: State, id: string) {
   if (!j) throw Error("Tarefa desconhecida: " + id);
   return j;
 }
+function metrics(s: State, j: Job) {
+  const scope = j.files.length
+    ? Object.fromEntries(
+        Object.entries(s.index).filter(([f]) => j.files.includes(f)),
+      )
+    : s.index;
+  return {
+    complexity: Object.values(scope)
+      .flatMap((e) => e.symbols)
+      .reduce((sum, sym) => sum + sym.complexity, 0),
+    duplicates: findings(scope).duplicateGroups,
+  };
+}
 function active(s: State) {
   if (!s.contract || ["COMPLETED", "PAUSED", "FAILED"].includes(s.stage))
     throw Error("Plano inativo: " + s.stage);
@@ -70,6 +85,11 @@ function finishTiming(j: Job) {
 function fail(s: State, j: Job, error: string) {
   finishTiming(j);
   release(j);
+  j.stalled =
+    j.failureHash === s.hash &&
+    j.errors.at(-1)?.trim().toLowerCase() === error.trim().toLowerCase();
+  j.failureHash = s.hash;
+  if (j.stalled) event(s, "stagnation", j.id);
   j.errors.push(error);
   const limit = j.attempts >= s.contract!.maxAttempts;
   j.state = limit ? "FAILED" : "PENDING";
@@ -91,7 +111,7 @@ function needsIndependentReview(s: State, profile: ActiveProfile) {
     c.independentReview ||
     (profile.strictReview &&
       (s.jobs.length >= 3 ||
-        highRisk(c.risks) ||
+        highRisk([...c.risks, c.goal]) ||
         s.jobs.some((j) => j.files.some((f) => inArea(f, "security")))))
   );
 }
@@ -130,11 +150,11 @@ type Handlers = {
 };
 const handlers: Handlers = {
   init: (s) => summary(s),
-  doctor: (s, _, root) => ({
+  doctor: (s, _, root, { profile }) => ({
     node: process.version,
     platform: process.platform,
     schema: 2,
-    profile: resolveProfile(s.profile).name,
+    profile: profile.name,
     skills: catalog(s.imports).length,
     agents: agents.length,
     workflows: loadWorkflows().length,
@@ -146,7 +166,13 @@ const handlers: Handlers = {
       : {
           ...summary(s),
           contract: s.contract,
+          previous: s.previous,
           jobs: s.jobs,
+          strategies: Object.fromEntries(
+            [...new Set(s.jobs.flatMap((j) => j.strategies ?? []))].map(
+              (id) => [id, strategy(id).name],
+            ),
+          ),
           selectionReasons: Object.assign(
             {},
             ...s.jobs.map((j) => j.selectionReasons ?? {}),
@@ -166,7 +192,7 @@ const handlers: Handlers = {
           skills,
         }))
       : agents,
-  profile: (s, a) => {
+  profile: (s, a, _, { profile }) => {
     if (a.name || a.limits) {
       const name = a.name ?? s.profile?.name ?? "BALANCED";
       // Choosing a profile by name discards limits set for the previous one.
@@ -178,7 +204,7 @@ const handlers: Handlers = {
       event(s, "profile", name);
     }
     return {
-      active: resolveProfile(s.profile),
+      active: s.profile ? resolveProfile(s.profile) : profile,
       available: Object.fromEntries(
         Object.entries(profiles).map(([name, p]) => [name, p.description]),
       ),
@@ -252,10 +278,9 @@ const handlers: Handlers = {
   prompts: (s, a, root) => {
     const vars = { goal: a.goal ?? s.contract?.goal, root };
     if (a.flow) return getPromptTemplate(a.flow, vars);
-    return {
-      build: getPromptTemplate("build", vars),
-      finish: getPromptTemplate("finish", vars),
-    };
+    return Object.fromEntries(
+      flows.map((f) => [f, getPromptTemplate(f, vars)]),
+    );
   },
   skills: (s, a, _, { compact }) => {
     if (a.name) return { body: loadSkill(a.name, s.imports) };
@@ -282,8 +307,15 @@ const handlers: Handlers = {
     };
   },
   plan: (s, a, root, { profile, compact }) => {
+    const following =
+      s.stage === "VALIDATING" && a.previousRevision === s.revision;
+    if (following) {
+      refresh(root, s, true);
+      gate(root, s);
+    }
     if (
       s.contract &&
+      !following &&
       !["COMPLETED", "FAILED"].includes(s.stage) &&
       !(
         s.jobs.every((j) => !j.attempts) &&
@@ -292,18 +324,50 @@ const handlers: Handlers = {
     )
       throw Error("Plano em andamento. Use replan ou cancele explicitamente.");
     if (!!a.goal === !!a.contract) throw Error("Forneça goal ou contract");
+    if (
+      s.contract &&
+      (following || s.stage === "COMPLETED" || s.stage === "FAILED")
+    ) {
+      s.previous = [
+        ...(s.previous ?? []),
+        {
+          revision: s.revision,
+          goal: s.contract.goal,
+          stage: s.stage,
+          proofs: s.jobs.flatMap((j) =>
+            j.proofs.map((p) =>
+              [p.criterion, p.file ?? p.observation, p.hash].join(" "),
+            ),
+          ),
+          checks: s.checks.map(
+            (c) => c.id + (c.passed ? " PASSED" : " FAILED"),
+          ),
+        },
+      ].slice(-5);
+    }
     stage(s, "ANALYZING");
     refresh(root, s);
     stage(s, "PLANNING");
     const list = catalog(s.imports);
-    const c = a.contract ?? draft(a.goal!, s.index, list, profile);
-    if (a.host) s.host = a.host;
+    const c = a.contract ?? draft(a.goal!, s.index, list, profile, a.flow);
+    if (a.flow) c.flow = a.flow;
+    if (a.goal)
+      c.checks = config(root)
+        .filter((check) => check.required)
+        .map((check) => check.id);
+    s.host = a.host;
+    if (!s.profile) profile = resolveProfile({ name: depth(c, profile) });
+    if (a.goal)
+      for (const t of c.tasks) t.skills = t.skills?.slice(0, profile.maxSkills);
+    c.maxAgents = Math.min(c.maxAgents, profile.maxParallel);
     const plan = prepare(c, list, {
       platformSupportsSubagents: s.host?.subagents,
       subagentsAuthorized: s.host?.authorized,
       minParallelTasks: profile.minParallelTasks,
       maxSkills: profile.maxSkills,
     });
+    for (const j of plan.jobs)
+      Object.assign(j, selectStrategies(c, j, profile));
     for (const t of plan.jobs) for (const f of t.files) local(root, f);
     event(s, "plan", c.goal);
     delete s.principal;
@@ -331,6 +395,8 @@ const handlers: Handlers = {
       agentReason: plan.agentReason,
       ...(s.jobs.length > 1 ? { parallelWaves: s.parallelWaves } : {}),
       assignments: s.jobs.map((j) => ({
+        level: j.level,
+        strategies: j.strategies,
         id: j.id,
         owner: j.owner,
         skills: j.skills,
@@ -350,14 +416,37 @@ const handlers: Handlers = {
       throw Error(
         "Somente o responsável principal pode reservar tarefas. Use pause e resume para trocar.",
       );
+    if (a.worker || a.lease) {
+      const j = job(s, a.task ?? "");
+      if (
+        !a.worker ||
+        !j.delegable ||
+        j.lease !== a.lease ||
+        j.state !== "RUNNING" ||
+        j.worker ||
+        a.actor === a.worker
+      )
+        throw Error("Confirmação de delegado inválida");
+      j.worker = a.worker;
+      event(s, "worker", j.id + " " + j.worker);
+      return { task: j.id, worker: j.worker };
+    }
     s.principal = a.actor;
     const running = s.jobs.filter((j) => j.state === "RUNNING");
-    const limit = a.parallel ? Math.min(c.maxAgents, profile.maxParallel) : 1;
+    const limit =
+      a.parallel &&
+      s.realDelegation &&
+      s.host?.authorized &&
+      s.host.subagents &&
+      c.maxDepth !== 0
+        ? Math.min(c.maxAgents, profile.maxParallel)
+        : 1;
     const capacity = limit - running.length;
     const available = s.jobs
       .filter(
         (t) =>
           t.state === "PENDING" &&
+          !t.stalled &&
           t.dependsOn.every((d) => job(s, d).state === "DONE"),
       )
       .sort((a, b) => b.priority - a.priority);
@@ -369,6 +458,11 @@ const handlers: Handlers = {
         [...running, ...picked].some((other) => conflicting(j, other))
       )
         continue;
+      if (j.attempts >= c.maxAttempts) throw Error("Tentativas esgotadas");
+      if (!j.strategies || j.errors.length || j.level !== depth(c, profile))
+        Object.assign(j, selectStrategies(c, j, profile));
+      delete j.worker;
+      j.changed = [];
       j.lease = randomUUID();
       j.deadline = Date.now() + c.timeoutMs;
       j.startedAt = new Date().toISOString();
@@ -381,6 +475,11 @@ const handlers: Handlers = {
       picked.push(j);
       event(s, "claim", j.id + " " + a.actor);
     }
+    if (
+      !picked.length &&
+      s.jobs.some((j) => j.state === "PENDING" && j.stalled)
+    )
+      throw Error("Estagnação: reavalie a hipótese com replan");
     if (!picked.length)
       throw Error("Sem tarefa disponível. " + whyUnavailable(s, capacity));
     stage(s, "EXECUTING");
@@ -392,12 +491,34 @@ const handlers: Handlers = {
           j.description,
           compact ? Math.min(5, profile.findings) : 20,
         );
+        j.delegable =
+          limit > 1 && together && j.owner !== "main" && j.files.length <= 20;
+        if (c.flow === "refator" && !j.baseline) j.baseline = metrics(s, j);
+        const procedures = j.strategies?.map((id) => {
+          const { name, procedure, validation, prerequisites, avoid } =
+            strategy(id);
+          return compact
+            ? { name, procedure, validation }
+            : { name, procedure, validation, prerequisites, avoid };
+        });
         return {
           ...(compact ? compactAssignment(j) : j),
-          mode:
-            a.parallel && together && j.owner !== "main"
-              ? "host-delegation-eligible"
-              : "sequential",
+          level: j.level,
+          procedures,
+          ...(j.delegable
+            ? {
+                brief: {
+                  role: j.owner,
+                  objective: j.description,
+                  scope: j.files,
+                  inputs: j.inputs,
+                  skills: j.skills,
+                  returnFormat:
+                    "Arquivos, decisão, testes e evidências por critério, sem redelegar.",
+                },
+              }
+            : {}),
+          mode: j.delegable ? "host-delegation-eligible" : "sequential",
           requirements: c.requirements.filter((r) => j.criteria.includes(r.id)),
           reuse: compact ? compactReuse(reuse, 5) : reuse,
         };
@@ -413,6 +534,15 @@ const handlers: Handlers = {
       );
     const answer = (extra?: object) =>
       compact ? acknowledge(s, extra) : { ...summary(s), ...extra };
+    if (a.worker) {
+      if (
+        !j.delegable ||
+        a.worker === j.actor ||
+        (j.worker && j.worker !== a.worker)
+      )
+        throw Error("Delegação não autorizada");
+      j.worker = a.worker;
+    }
     if (a.error) {
       fail(s, j, a.error);
       return answer();
@@ -439,6 +569,14 @@ const handlers: Handlers = {
         throw Error("Evidência de arquivo ausente ou incompatível: " + k);
       return { ...proof, hash: artifact(root, proof.file) };
     });
+    if (c.flow === "debug" && !a.diagnosis)
+      throw Error("Informe diagnóstico, hipótese, causa e regressão");
+    if (c.flow === "refator") {
+      if (!a.comparison) throw Error("Compare o comportamento antes e depois");
+      j.result = metrics(s, j);
+    }
+    j.diagnosis = a.diagnosis;
+    j.comparison = a.comparison;
     j.decision = a.decision;
     j.reason = a.reason;
     j.state = "DONE";
@@ -529,13 +667,25 @@ const handlers: Handlers = {
     stage(s, "FAILED");
     return summary(s);
   },
-  replan: (s, a) => {
+  replan: (s, a, _, { profile }) => {
     active(s);
     const j = job(s, a.task);
     if (j.state !== "PENDING")
       throw Error("Replaneje apenas tarefas pendentes");
+    if (j.stalled && j.description === a.description)
+      throw Error("Registre uma hipótese diferente");
+    delete j.stalled;
+    delete j.failureHash;
     j.description = a.description;
     s.contract!.tasks.find((t) => t.id === j.id)!.description = a.description;
+    const replanned = prepare(s.contract!, catalog(s.imports), {
+      maxSkills: profile.maxSkills,
+    }).jobs.find((t) => t.id === j.id)!;
+    j.owner = replanned.owner;
+    j.agentReason = replanned.agentReason;
+    j.skills = replanned.skills;
+    j.selectionReasons = replanned.selectionReasons;
+    Object.assign(j, selectStrategies(s.contract!, j, profile));
     event(s, "replan", j.id + " " + a.reason);
     return j;
   },
@@ -545,11 +695,19 @@ const handlers: Handlers = {
     if (s.review?.issues.length) throw Error("Resolva pendências com optimize");
     if (
       needsIndependentReview(s, profile) &&
-      s.jobs.some((j) => j.actor?.toLowerCase() === a.actor.toLowerCase())
+      s.jobs.some((j) =>
+        [j.actor, j.worker].some(
+          (id) => id?.toLowerCase() === a.actor.toLowerCase(),
+        ),
+      )
     )
       throw Error(
         "Revisão independente exigida: quem implementou não pode aprovar.",
       );
+    unique(a.audit?.map((x) => x.dimension) ?? [], "dimensão");
+    for (const item of a.audit ?? [])
+      if (["FAILED", "BLOCKED"].includes(item.status))
+        a.issues.push(item.dimension + " · " + item.evidence);
     s.review = { ...a, hash: s.hash };
     stage(s, "REVIEWING");
     event(s, "review", a.actor + " " + a.observation);
@@ -663,7 +821,12 @@ function run(
   input: object,
   options: DispatchOptions,
 ) {
-  const profile = resolveProfile(s.profile);
+  const profile =
+    s.profile || op === "plan"
+      ? resolveProfile(s.profile)
+      : resolveProfile({
+          name: s.contract ? depth(s.contract, resolveProfile()) : "STANDARD",
+        });
   const { view } = input as { view?: "compact" | "full" };
   const compact = view
     ? view === "compact"

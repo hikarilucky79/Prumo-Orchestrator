@@ -9,7 +9,14 @@ import { requirements, type State } from "./store.js";
  */
 
 export function nextStep(s: State) {
-  if (!s.contract) return "Envie um plano com prumo_plan.";
+  if (!s.contract) return "Envie um plano com plan.";
+  const stalled = s.jobs.find((j) => j.stalled && j.state === "PENDING");
+  if (stalled && s.stage === "BLOCKED")
+    return (
+      "Estagnação em " +
+      stalled.id +
+      ". Reavalie a hipótese e use replan antes de reservar."
+    );
   const running = s.jobs.filter((j) => j.state === "RUNNING").map((j) => j.id);
   const missingChecks = s.contract.checks.filter(
     (id) => !s.checks.some((c) => c.id === id && c.passed),
@@ -20,26 +27,28 @@ export function nextStep(s: State) {
     case "OPTIMIZING":
       if (s.contract.missing.length)
         return "Resolva as informações ausentes e envie o plano de novo.";
-      if (!running.length) return "Reserve a próxima tarefa com prumo_build.";
+      if (!running.length) return "Reserve a próxima tarefa com build.";
       break;
     case "PAUSED":
-      return "Plano pausado. Use prumo_resume.";
+      return "Plano pausado. Use resume.";
     case "FAILED":
-      return "Plano encerrado. Autorize novas tentativas com prumo_resume e extraAttempts ou crie outro plano.";
+      return s.jobs.some((j) => j.state === "CANCELLED")
+        ? "Plano cancelado. Crie um novo plano."
+        : "Tentativas esgotadas. Retome somente com autorização.";
     case "VALIDATING":
       return missingChecks.length
-        ? "Execute na CLI: prumo check --trust. Depois registre prumo_review."
-        : "Registre a revisão com prumo_review.";
+        ? "Execute na CLI: prumo check --trust. Depois registre review."
+        : "Confira as evidências. Use /prumo-finish para a auditoria final.";
     case "REVIEWING":
       return s.review?.issues.length
-        ? "Reabra a tarefa afetada com prumo_optimize."
-        : "Conclua com prumo_finish.";
+        ? "Reabra a tarefa afetada com optimize."
+        : "Conclua com /prumo-finish.";
     case "COMPLETED":
       return "Concluído.";
   }
   if (running.length)
-    return "Conclua e relate: " + running.join(", ") + " (prumo_report).";
-  return "Reserve a próxima tarefa com prumo_build.";
+    return "Conclua e relate: " + running.join(", ") + " (report).";
+  return "Reserve a próxima tarefa com build.";
 }
 
 export function compactStatus(s: State, profile: ActiveProfile) {
@@ -50,12 +59,16 @@ export function compactStatus(s: State, profile: ActiveProfile) {
     stage: s.stage,
     profile: profile.name,
     goal: s.contract?.goal,
+    flow: s.contract?.flow,
     executionMode: s.executionMode,
     tasks: s.jobs.map((j) => ({
       id: j.id,
       state: j.state,
       owner: j.owner,
       attempts: j.attempts,
+      level: j.level,
+      strategies: j.strategies,
+      worker: j.worker,
       ...(j.errors.length ? { lastError: j.errors.at(-1) } : {}),
       ...(j.undeclared?.length ? { undeclared: j.undeclared } : {}),
     })),
@@ -128,6 +141,8 @@ export function compactAssignment(j: Job) {
     description: j.description,
     files: j.files,
     outputs: j.outputs,
+    inputs: j.inputs,
+    dependsOn: j.dependsOn,
     skills: j.skills,
     owner: j.owner,
     attempts: j.attempts,

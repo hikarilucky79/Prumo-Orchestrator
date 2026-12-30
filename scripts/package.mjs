@@ -37,6 +37,7 @@ try {
     "dist",
     "apps/dashboard/dist",
     "agents",
+    "strategies",
     "skills",
     "workflows",
     "prompts",

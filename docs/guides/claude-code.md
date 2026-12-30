@@ -6,13 +6,15 @@ Na pasta do projeto:
 prumo configure claude-code
 ```
 
-| Arquivo                            | Conteúdo                                     |
-| ---------------------------------- | -------------------------------------------- |
-| `.mcp.json`                        | Servidor `prumo`; os outros são preservados  |
-| `CLAUDE.md`                        | Um bloco curto, entre marcadores             |
-| `.claude/commands/prumo-build.md`  | Comando `/prumo-build`                       |
-| `.claude/commands/prumo-finish.md` | Comando `/prumo-finish`                      |
-| `.claude/agents/prumo-*.md`        | Agentes opcionais: arquitetura, QA e revisão |
+| Arquivo                             | Conteúdo                                     |
+| ----------------------------------- | -------------------------------------------- |
+| `.mcp.json`                         | Servidor `prumo`; os outros são preservados  |
+| `CLAUDE.md`                         | Um bloco curto, entre marcadores             |
+| `.claude/commands/prumo-build.md`   | Comando `/prumo-build`                       |
+| `.claude/commands/prumo-finish.md`  | Comando `/prumo-finish`                      |
+| `.claude/commands/prumo-debug.md`   | Comando `/prumo-debug`                       |
+| `.claude/commands/prumo-refator.md` | Comando `/prumo-refator`                     |
+| `.claude/agents/prumo-*.md`         | Agentes opcionais: arquitetura, QA e revisão |
 
 Na primeira abertura, o Claude Code pergunta se você aprova o servidor `prumo`. Confira com `/mcp` ou:
 
@@ -22,10 +24,7 @@ claude mcp get prumo
 
 ## Usar
 
-```text
-/prumo-build Adicionar filtro por categoria na lista de produtos
-/prumo-finish
-```
+Use `/prumo-build`, `/prumo-debug`, `/prumo-refator` ou `/prumo-finish` no projeto. No plugin, o host pode prefixar o nome com `prumo:`.
 
 ## Editou um comando ou agente?
 

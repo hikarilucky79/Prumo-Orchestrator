@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { flows } from "../../packages/core/flows.js";
 import {
   readFileSync,
   realpathSync,
@@ -19,52 +20,10 @@ import {
 import { describeError, id, line, read } from "../../packages/core/safety.js";
 import { version } from "../../packages/core/version.js";
 
-const usage: [string, string][] = [
-  ["init", "Cria a memória local do projeto em .prumo/"],
-  ["doctor", "Mostra versões, perfil ativo e verificações configuradas"],
-  ["profile [ECONOMY|BALANCED|MAXIMUM]", "Consulta ou troca o perfil de uso"],
-  ["analyze [TERMOS]", "Indexa o projeto e procura código reutilizável"],
-  ["plan OBJETIVO | --file plan.json", "Cria um plano simples ou completo"],
-  ["plan ... --subagents --authorized", "Informa que o host pode delegar"],
-  ["route [OBJETIVO]", "Indica modo de execução, agentes e skills"],
-  ["status [--view compact]", "Mostra o andamento"],
-  ["build [--actor ID] [--parallel]", "Reserva as próximas tarefas"],
-  ["report --file report.json", "Registra evidências ou erro da reserva"],
-  ["check --trust", "Executa as verificações de prumo.checks.json"],
-  ["review OBSERVAÇÃO [--actor ID]", "Registra a revisão"],
-  ["optimize TAREFA MOTIVO", "Reabre uma tarefa concluída"],
-  ["finish", "Conclui se todas as evidências forem atuais"],
-  ["pause | cancel | handoff", "Pausa, cancela ou resume para outro ambiente"],
-  ["resume [--extra-attempts N]", "Retoma após pausa, queda ou falha"],
-  ["context [TAREFA] [--budget N]", "Arquivos e linhas relevantes"],
-  ["skills [NOME] | agents | workflows [ID]", "Consulta os catálogos"],
-  ["remember CATEGORIA TEXTO", "Grava decision, conventions ou architecture"],
-  ["replan --file replan.json", "Ajusta uma tarefa pendente"],
-  ["prompts [build|finish]", "Mostra os dois prompts oficiais"],
-  ["capabilities", "Matriz de compatibilidade e ambiente"],
-  [
-    "configure HOST|all [--dry-run] [--force]",
-    "Conecta um ambiente ao projeto",
-  ],
-  ["unconfigure [--dry-run] [--remove-memory]", "Desfaz a conexão, com backup"],
-  ["adapter HOST [--bundle]", "Só mostra a configuração, sem gravar"],
-  ["dashboard [--port 4317] [--demo]", "Abre o painel local"],
-  ["plugin PASTA", "Gera o plugin para Claude Code, Codex e Antigravity"],
-  ["mcp [--global]", "Inicia o servidor MCP em stdio"],
-  ["schema", "Esquema JSON do contrato"],
-  ["import-skill DIR --trust", "Importa uma skill revisada"],
-  ["library FILE --trust", "Registra bibliotecas aprovadas"],
-  ["worktree TAREFA --trust", "Cria uma cópia Git isolada da tarefa"],
-];
 const help = () =>
-  `Prumo Orchestrator ${version}\n\nUso: prumo COMANDO [opções]\n\n` +
-  usage.map(([c, d]) => "  " + c.padEnd(44) + d).join("\n") +
-  "\n\nOpções gerais:\n" +
-  "  --root DIR     Projeto alvo (padrão: pasta atual)\n" +
-  "  --file JSON    Lê os argumentos de um arquivo dentro do projeto\n" +
-  "  --version      Mostra a versão\n\n" +
-  "Argumentos também podem ser um objeto JSON. A saída é JSON.\n";
-
+  `Prumo Orchestrator ${version}\n\n` +
+  flows.map((f) => "/prumo-" + f).join("\n") +
+  "\n";
 function json(text: string, origin: string): Record<string, unknown> {
   try {
     return JSON.parse(text) as Record<string, unknown>;
@@ -114,6 +73,17 @@ async function main() {
   const target = values.root ?? process.cwd();
   if (!existsSync(target)) throw Error("Pasta não encontrada: " + target);
   const root = realpathSync.native(target);
+  const flow = flows.find((f) => op === "/prumo-" + f);
+  if (flow) {
+    const { getPromptTemplate } =
+      await import("../../adapters/capabilities.js");
+    return getPromptTemplate(flow, {
+      root,
+      goal: line
+        .optional()
+        .parse(param ? [param, ...more].join(" ") : undefined),
+    }).text;
+  }
   if (op === "mcp")
     return (await import("../../packages/mcp-server/index.js")).serve(
       values.global ? undefined : root,

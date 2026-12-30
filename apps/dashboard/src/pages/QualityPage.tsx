@@ -10,6 +10,22 @@ import {
   StatTile,
 } from "../components/ui";
 
+const labels: Record<string, string> = {
+  functionality: "Funcionalidade",
+  correctness: "Correção",
+  performance: "Desempenho",
+  architecture: "Arquitetura",
+  organization: "Organização",
+  reuse: "Reutilização",
+  maintainability: "Manutenibilidade",
+  security: "Segurança",
+  accessibility: "Acessibilidade",
+  responsive: "Responsividade",
+  visual: "Consistência visual",
+  testability: "Testabilidade",
+  documentation: "Documentação",
+  requirements: "Requisitos",
+};
 const details: Record<string, string> = {
   exit: "Concluída",
   timeout: "Tempo esgotado",
@@ -26,7 +42,6 @@ export function QualityPage({ snapshot }: { snapshot: DashboardSnapshot }) {
       <EmptyState
         title="Sem dados de qualidade"
         description="Requisitos, verificações e revisão aparecem aqui depois do primeiro plano."
-        commands={["prumo init", 'prumo plan "Seu objetivo"']}
       />
     );
   }
@@ -102,11 +117,59 @@ export function QualityPage({ snapshot }: { snapshot: DashboardSnapshot }) {
         <RequirementsList requirements={reqs} />
       </Panel>
 
+      {status.quality && (
+        <Panel>
+          <PanelHeader
+            title="Cobertura da revisão"
+            subtitle="Cada dimensão mantém seu próprio resultado"
+          />
+          <ul className="divide-y divide-line text-ui">
+            {status.quality.map((q) => (
+              <li
+                key={q.dimension}
+                className="flex flex-wrap items-center gap-3 px-4 py-2"
+              >
+                <span className="w-40 font-medium">
+                  {labels[q.dimension] ?? q.dimension}
+                </span>
+                <Badge
+                  tone={
+                    q.status === "PASSED"
+                      ? "ok"
+                      : q.status === "FAILED"
+                        ? "err"
+                        : q.status === "BLOCKED"
+                          ? "warn"
+                          : "neutral"
+                  }
+                >
+                  {q.status}
+                </Badge>
+                <span className="break-all text-ink-muted">{q.evidence}</span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+      {status.jobs.some((j) => j.strategies?.length) && (
+        <Panel>
+          <PanelHeader title="Estratégias por tarefa" />
+          {status.jobs.map((j) => (
+            <p key={j.id} className="px-4 py-2 text-ui">
+              {j.id} · {j.level} ·{" "}
+              {j.strategies
+                ?.map((id) => status.strategies?.[id] ?? id)
+                .join(", ")}{" "}
+              {j.worker && " · " + j.worker}
+            </p>
+          ))}
+        </Panel>
+      )}
       {/* Checks */}
       <Panel>
         <PanelHeader
           title="Verificações executadas"
-          subtitle="Rode prumo check --trust depois de revisar os comandos"
+          subtitle="Resultados da versão atual do projeto"
         />
         {checks.length === 0 ? (
           <div className="p-4 text-ui text-ink-muted">

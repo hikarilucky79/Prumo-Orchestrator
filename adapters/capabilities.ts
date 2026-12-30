@@ -1,3 +1,4 @@
+import { flows, descriptions, type Flow } from "../packages/core/flows.js";
 import { existsSync, readFileSync } from "node:fs";
 import { arch, platform, release } from "node:os";
 import { delimiter, join } from "node:path";
@@ -17,7 +18,7 @@ export type CapabilityKey =
   | "rules"
   | "hooks"
   | "subagents"
-  | "twoPromptCommands"
+  | "fourPromptCommands"
   | "manifest";
 
 export interface CapabilityEntry {
@@ -68,7 +69,7 @@ export interface EnvironmentInfo {
 }
 
 export interface PromptTemplate {
-  id: "prumo_build" | "prumo_finish";
+  id: `prumo-${Flow}`;
   title: string;
   steps: string[];
   text: string;
@@ -86,10 +87,7 @@ export interface AdapterBundle {
   overall: SupportLevel;
   files: AdapterBundleFile[];
   mcpConfig: unknown;
-  prompts: {
-    build: PromptTemplate;
-    finish: PromptTemplate;
-  };
+  prompts: Record<Flow, PromptTemplate>;
   notes: string[];
 }
 
@@ -181,7 +179,7 @@ export function compatibilityMatrix(): CompatibilityRow[] {
         },
         skills: {
           level: "implemented",
-          note: "Lidas sob demanda pela ferramenta prumo_skills.",
+          note: "Quatro skills de projeto em .agents/skills e catálogo interno sob demanda.",
         },
         instructions: {
           level: "implemented",
@@ -199,7 +197,7 @@ export function compatibilityMatrix(): CompatibilityRow[] {
           level: "experimental",
           note: "Delegação nativa depende da versão do Codex, política do workspace e autorização.",
         },
-        twoPromptCommands: {
+        fourPromptCommands: {
           level: "implemented",
           note: "Bloco em AGENTS.md aponta para os prompts MCP.",
         },
@@ -210,7 +208,7 @@ export function compatibilityMatrix(): CompatibilityRow[] {
       },
       configPaths: [".codex/config.toml", "AGENTS.md", "plugin.json"],
       evidence: [
-        "Plugin instalado: o Codex 0.178.0 executou prumo_init na pasta aberta (app-server, sem modelo).",
+        "Codex CLI 0.178.0 reconheceu o servidor stdio em um projeto descartável com CODEX_HOME isolado.",
         "Codex CLI 0.178.0 leu a configuração gerada: `codex mcp list` e `codex mcp get prumo`.",
         "Gravação, atualização e remoção cobertas em tests/install.test.ts.",
       ],
@@ -231,7 +229,7 @@ export function compatibilityMatrix(): CompatibilityRow[] {
         },
         skills: {
           level: "implemented",
-          note: "Lidas por prumo_skills ou carregadas como plugin local (--plugin-dir).",
+          note: "Disponíveis pelo plugin local ou pelos comandos do projeto.",
         },
         instructions: {
           level: "implemented",
@@ -249,9 +247,9 @@ export function compatibilityMatrix(): CompatibilityRow[] {
           level: "implemented",
           note: "Três agentes de leitura e teste em .claude/agents/. O uso exige autorização.",
         },
-        twoPromptCommands: {
+        fourPromptCommands: {
           level: "implemented",
-          note: "Comandos /prumo-build e /prumo-finish em .claude/commands/.",
+          note: "Quatro comandos em .claude/commands/.",
         },
         manifest: {
           level: "tested",
@@ -262,13 +260,12 @@ export function compatibilityMatrix(): CompatibilityRow[] {
         ".claude-plugin/plugin.json",
         ".mcp.json",
         "CLAUDE.md",
-        ".claude/commands/prumo-build.md",
-        ".claude/commands/prumo-finish.md",
+        ...flows.map((f) => ".claude/commands/prumo-" + f + ".md"),
         ".claude/agents/",
       ],
       evidence: [
         "Manifesto aprovado por `claude plugin validate --strict .` (apenas aviso opcional de ícone).",
-        "Plugin instalado: a sessão do Claude Code 2.1.358 conectou o servidor com 24 ferramentas.",
+        "O validador estrito do Claude Code 2.1.358 reconheceu as quatro skills e o servidor do plugin gerado.",
         "Claude Code 2.1.358 leu o servidor: `claude mcp get prumo` (aguardando a aprovação do usuário).",
         "Comandos e agentes gerados aprovados por `claude plugin validate`.",
         "Gravação, atualização e remoção cobertas em tests/install.test.ts.",
@@ -290,7 +287,7 @@ export function compatibilityMatrix(): CompatibilityRow[] {
         },
         skills: {
           level: "implemented",
-          note: "Lidas sob demanda pela ferramenta prumo_skills.",
+          note: "Quatro skills de projeto em .agents/skills e catálogo interno sob demanda.",
         },
         instructions: {
           level: "implemented",
@@ -308,9 +305,9 @@ export function compatibilityMatrix(): CompatibilityRow[] {
           level: "experimental",
           note: "Depende da edição, política e autorização explícita; não presume comando de swarm ou cota.",
         },
-        twoPromptCommands: {
+        fourPromptCommands: {
           level: "implemented",
-          note: "Fluxos PRUMO BUILD e PRUMO FINISH incluídos nas regras e prompts MCP.",
+          note: "Fluxos dos quatro comandos incluídos nas regras e prompts MCP.",
         },
         manifest: {
           level: "implemented",
@@ -320,7 +317,7 @@ export function compatibilityMatrix(): CompatibilityRow[] {
       configPaths: ["plugin.json", "mcp_config.json", ".agents/rules/prumo.md"],
       evidence: [
         "Gravação, atualização e remoção cobertas em tests/install.test.ts.",
-        "Plugin validado e instalado com agy 1.6.6: comandos listados, servidor iniciado e pasta aberta informada.",
+        "agy plugin validate --strict reconheceu quatro skills e um servidor no plugin gerado.",
         "O trecho gerado usa o formato de mcp_config.json, distinto do mcp.json portátil.",
       ],
       limitations: [
@@ -344,7 +341,7 @@ export function compatibilityMatrix(): CompatibilityRow[] {
         },
         instructions: {
           level: "implemented",
-          note: "Bloco manual de instruções INSTRUCTIONS.md com fluxos PRUMO BUILD e PRUMO FINISH.",
+          note: "Bloco manual de instruções INSTRUCTIONS.md com fluxos dos quatro comandos.",
         },
         rules: {
           level: "unsupported",
@@ -358,9 +355,9 @@ export function compatibilityMatrix(): CompatibilityRow[] {
           level: "unsupported",
           note: "Sem delegação nativa garantida para subagentes locais.",
         },
-        twoPromptCommands: {
+        fourPromptCommands: {
           level: "implemented",
-          note: "Prompts prontos para copiar/colar em INSTRUCTIONS.md.",
+          note: "Instruções manuais em INSTRUCTIONS.md.",
         },
         manifest: {
           level: "experimental",
@@ -389,7 +386,7 @@ export function compatibilityMatrix(): CompatibilityRow[] {
         },
         skills: {
           level: "tested",
-          note: "Carregamento progressivo de skills via ferramenta prumo_skills.",
+          note: "Catálogo de metadados e procedimentos sob demanda.",
         },
         instructions: {
           level: "implemented",
@@ -407,9 +404,9 @@ export function compatibilityMatrix(): CompatibilityRow[] {
           level: "unsupported",
           note: "Orquestração nativa de subagentes pertence ao cliente MCP.",
         },
-        twoPromptCommands: {
+        fourPromptCommands: {
           level: "implemented",
-          note: "Prompts MCP prumo_build e prumo_finish.",
+          note: "Quatro prompts e quatro ferramentas homônimas.",
         },
         manifest: {
           level: "unsupported",
@@ -468,24 +465,26 @@ function extractSteps(markdown: string): string[] {
 }
 
 export function getPromptTemplate(
-  flow: "build" | "finish",
+  flow: Flow,
   vars?: { goal?: string; root?: string },
 ): PromptTemplate {
-  const isBuild = flow === "build";
-  const filename = isBuild ? "prumo-build.md" : "prumo-finish.md";
+  if (!flows.includes(flow)) throw Error("Fluxo desconhecido");
+  const filename = "prumo-" + flow + ".md";
   const filePath = join(base, "prompts", filename);
   if (!existsSync(filePath)) {
     throw Error("Template de prompt ausente: " + filename);
   }
-  const raw = readFileSync(filePath, "utf8").replaceAll("\r\n", "\n");
+  const raw = [filePath, join(base, "prompts/common.md")]
+    .map((f) => readFileSync(f, "utf8").replaceAll("\r\n", "\n"))
+    .join("\n");
   const goal = vars?.goal?.trim() || "<descreva o objetivo>";
   const root = vars?.root?.trim() || "<caminho do projeto>";
-  const text = raw.replaceAll("{{GOAL}}", goal).replaceAll("{{ROOT}}", root);
+  const text = raw.replace(/{{(GOAL|ROOT|FLOW)}}/g, (_, key) =>
+    key === "GOAL" ? goal : key === "FLOW" ? flow : root,
+  );
   return {
-    id: isBuild ? "prumo_build" : "prumo_finish",
-    title: isBuild
-      ? "PRUMO BUILD — Planejar e implementar"
-      : "PRUMO FINISH — Auditar e concluir",
+    id: `prumo-${flow}`,
+    title: descriptions[flow],
     steps: extractSteps(raw),
     text,
   };
@@ -553,11 +552,16 @@ const data = (
   mergeStrategy,
 });
 
-function claudeCommand(flow: "build" | "finish") {
-  const [description, hint] =
-    flow === "build"
-      ? ["Planeja, implementa e valida um objetivo", "[objetivo]"]
-      : ["Revisa, corrige e conclui o plano atual", "[observação]"];
+export function skillTemplate(flow: Flow) {
+  const { text } = getPromptTemplate(flow, {
+    goal: "pedido do usuário junto ao comando",
+    root: "pasta aberta no ambiente",
+  });
+  return `---\nname: prumo-${flow}\ndescription: ${descriptions[flow]}\n---\n\n${text}`;
+}
+function claudeCommand(flow: Flow) {
+  const description = descriptions[flow],
+    hint = "[objetivo]";
   const prompt = getPromptTemplate(flow, {
     goal: "$ARGUMENTS",
     root: "pasta atual",
@@ -579,6 +583,13 @@ function hostFiles(
             `# prumo:start\n${config as string}\n# prumo:end\n`,
             "merge",
           ),
+          ...flows.map((f) =>
+            text(
+              ".agents/skills/prumo-" + f + "/SKILL.md",
+              skillTemplate(f),
+              "create-only",
+            ),
+          ),
           text("AGENTS.md", template("codex/AGENTS.snippet.md"), "merge"),
         ],
         notes: [
@@ -590,7 +601,7 @@ function hostFiles(
         files: [
           data(".mcp.json", config, "merge"),
           text("CLAUDE.md", template("claude-code/CLAUDE.snippet.md"), "merge"),
-          ...(["build", "finish"] as const).map((flow) =>
+          ...flows.map((flow) =>
             text(
               `.claude/commands/prumo-${flow}.md`,
               claudeCommand(flow),
@@ -613,6 +624,13 @@ function hostFiles(
     case "antigravity":
       return {
         files: [
+          ...flows.map((f) =>
+            text(
+              ".agents/skills/prumo-" + f + "/SKILL.md",
+              skillTemplate(f),
+              "create-only",
+            ),
+          ),
           text(
             ".agents/rules/prumo.md",
             template("antigravity/rules/prumo.md"),
@@ -633,6 +651,13 @@ function hostFiles(
       const dir = ".prumo-integration/chatgpt/";
       return {
         files: [
+          ...flows.map((f) =>
+            text(
+              dir + "skills/prumo-" + f + "/SKILL.md",
+              skillTemplate(f),
+              "create-only",
+            ),
+          ),
           data(dir + "plugin.json", files["plugin.json"], "review"),
           data(dir + "mcp.json", files["mcp.json"], "review"),
           text(
@@ -642,7 +667,7 @@ function hostFiles(
           ),
         ],
         notes: [
-          "Experimental: MCP local só se aplica ao aplicativo de computador. A versão web exige um servidor HTTPS.",
+          "Experimental: MCP local só se aplica ao aplicativo de computador. O MCP personalizado remoto requer conexão separada.",
         ],
       };
     }
@@ -665,10 +690,9 @@ export function adapterBundle(
     host,
     overall: compatibilityMatrix().find((row) => row.host === host)!.overall,
     mcpConfig: config,
-    prompts: {
-      build: getPromptTemplate("build", { root }),
-      finish: getPromptTemplate("finish", { root }),
-    },
+    prompts: Object.fromEntries(
+      flows.map((f) => [f, getPromptTemplate(f, { root })]),
+    ) as Record<Flow, PromptTemplate>,
     ...hostFiles(host, config),
   };
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// End-to-end scenarios A-H on throwaway projects. Usage:
+// End-to-end scenarios A-N on throwaway projects. Usage:
 //   node scripts/scenarios.mjs [--out FILE] [--only A,C] [--keep]
 // Every command goes through the built MCP server (official client) or the CLI.
 // The code edits a coding agent would make are scripted here, so this proves the
@@ -24,6 +24,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 const { values } = parseArgs({
   options: {
     out: { type: "string" },
+    baseline: { type: "string" },
     only: { type: "string" },
     keep: { type: "boolean" },
   },
@@ -62,10 +63,25 @@ class Host {
     await host.client.connect(host.transport);
     return host;
   }
+  async start(flow, goal) {
+    this.flow = "prumo-" + flow;
+    const response = await this.client.callTool({
+      name: this.flow,
+      arguments: { goal },
+    });
+    assert.ok(!response.isError, response.content[0].text);
+    this.chars += response.content[0].text.length;
+    const result = response.structuredContent.result;
+    assert.match(result.instructions, new RegExp("/" + this.flow));
+    return result;
+  }
   async call(op, args = {}) {
     const r = await this.client.callTool({
-      name: "prumo_" + op,
-      arguments: args,
+      name:
+        op === "finish" || op === "review"
+          ? "prumo-finish"
+          : (this.flow ?? "prumo-build"),
+      arguments: { action: op, input: args },
     });
     this.chars += r.content[0].text.length;
     if (r.isError) throw Error(r.content[0].text);
@@ -186,9 +202,9 @@ try {
 `,
       });
       const host = await Host.open(root);
-      await host.call("init");
       const goal =
         "Criar landing page responsiva para uma cafeteria com chamada para reserva";
+      await host.start("build", goal);
       await host.call("plan", {
         contract: contract(
           goal,
@@ -337,6 +353,7 @@ export function ProductList({ products }: { products: Product[] }) {
       });
       const host = await Host.open(root);
       await host.call("init");
+      await host.start("debug", "Investigue o desconto");
       const goal =
         "Corrigir erro no cálculo do desconto do carrinho: 10% está zerando o total";
       await host.call("plan", {
@@ -368,6 +385,12 @@ export function ProductList({ products }: { products: Product[] }) {
         lease: assignments[0].lease,
         decision: "EXTEND",
         reason: "O divisor do percentual estava errado",
+        diagnosis: {
+          symptom: "10% zera total",
+          hypothesis: "Divisor incorreto",
+          cause: "Divide por 10 em vez de 100",
+          regression: "2000 com 10% deve resultar em 1800",
+        },
         evidence: [],
       };
       log.evidence.push(
@@ -550,7 +573,7 @@ export function ProductList({ products }: { products: Product[] }) {
             ...parts.map((p, i) =>
               task(
                 "T" + (i + 1),
-                "Criar módulo " + p,
+                "Criar módulo de backend " + p,
                 [`src/${p}.mjs`],
                 ["R" + (i + 1)],
               ),
@@ -610,7 +633,7 @@ export function ProductList({ products }: { products: Product[] }) {
         "Índice novo",
         [{ criterion: "R4", file: "src/index.mjs", observation: "Exporta" }],
       );
-      log.agents = 3;
+      log.workerProcesses = 3;
       log.evidence.push(
         `três processos simultâneos por ${overlap} ms, nenhuma entrega perdida`,
         "T4 só foi liberada depois de T1",
@@ -765,6 +788,262 @@ export function ProductList({ products }: { products: Product[] }) {
       return host;
     },
   },
+
+  I: {
+    title: "Refatorar com caracterização e métricas",
+    expected: "Mesmos resultados antes e depois da extração",
+    async run(root, log) {
+      put(root, {
+        "discount.mjs":
+          "export function price(n){ if(n>=100) return n*0.9; return n; }\nexport function other(n){ if(n>=100) return n*0.9; return n; }",
+        "test.mjs":
+          "import assert from 'node:assert/strict'; import {price,other} from './discount.mjs'; for(const f of [price,other])assert.deepEqual([0,99,100,200].map(f),[0,99,90,180]);",
+        "prumo.checks.json": checks(["behavior", "regression", "test.mjs"]),
+      });
+      const host = await Host.open(root);
+      await host.start("refator", "Reduzir duplicação em discount");
+      await host.call("plan", {
+        goal: "Simplificar discount sem alterar exports",
+      });
+      assert.ok((await host.check())[0].passed);
+      const [j] = (await host.call("build", { actor: "main" })).assignments;
+      put(root, {
+        "discount.mjs":
+          "export function price(n){ return n>=100?n*0.9:n; }\nexport {price as other};",
+      });
+      assert.ok((await host.check())[0].passed);
+      await host.call("report", {
+        task: j.id,
+        lease: j.lease,
+        decision: "EXTRACT",
+        reason: "Regra comum em price",
+        comparison: {
+          before: "Duas funções",
+          after: "Uma regra",
+          behavior: "Dois exports e mesmos quatro valores",
+        },
+        evidence: [
+          {
+            criterion: "R1",
+            file: "discount.mjs",
+            observation: "Mesma saída nas fronteiras",
+          },
+        ],
+      });
+      const done = (await host.call("status", { view: "full" })).jobs[0];
+      assert.ok(done.result.complexity < done.baseline.complexity);
+      log.evidence.push(
+        "Complexidade somada " +
+          done.baseline.complexity +
+          " → " +
+          done.result.complexity +
+          ", quatro entradas em cada exportação",
+      );
+      return host;
+    },
+  },
+  J: {
+    title: "Auditoria sem histórico de entrega incompleta",
+    expected: "Recusar entrega incompleta, corrigir e repetir verificação",
+    async run(root, log) {
+      put(root, {
+        "index.html": "<h1>Loja</h1>",
+        "prumo.checks.json": checks([
+          "cta",
+          "functionality",
+          "-e",
+          "if(!require('fs').readFileSync('index.html','utf8').includes('<button>Comprar</button>'))process.exit(1)",
+        ]),
+      });
+      const host = await Host.open(root);
+      const start = await host.start("finish", "Auditar compra");
+      assert.equal(start.status.tasks.length, 0);
+      await host.call("plan", {
+        contract: contract(
+          "Auditar compra",
+          [requirement("R1", "Mostrar botão", "cta")],
+          [task("T1", "Verificar botão", ["index.html"], ["R1"])],
+        ),
+      });
+      assert.equal((await host.check())[0].passed, false);
+      await assert.rejects(host.call("finish"), /pendentes/);
+      await host.deliver(
+        "main",
+        { "index.html": "<h1>Loja</h1><button>Comprar</button>" },
+        "EXTEND",
+        "Faltava botão de compra",
+        [],
+      );
+      log.evidence.push(
+        "Check de presença do botão falhou e passou depois da correção",
+      );
+      return host;
+    },
+  },
+  K: {
+    title: "Incompatibilidade de skills",
+    expected:
+      "Recusar conflito, preservar estado e selecionar conjunto compatível",
+    async run(root, log) {
+      const host = await Host.open(root);
+      await host.call("init");
+      const c = contract(
+        "Criar API",
+        [requirement("R1", "API")],
+        [
+          task("T1", "Criar API", ["api.mjs"], ["R1"], {
+            skills: ["backend-development", "threejs-optimization"],
+          }),
+        ],
+      );
+      await assert.rejects(host.call("plan", { contract: c }), /Conflito/);
+      assert.equal((await host.call("status")).tasks.length, 0);
+      delete c.tasks[0].skills;
+      await host.call("plan", { contract: c });
+      await host.deliver(
+        "main",
+        { "api.mjs": "export const health=()=>true;" },
+        "CREATE",
+        "Módulo novo",
+        [{ criterion: "R1", file: "api.mjs", observation: "health exportado" }],
+      );
+      log.evidence.push(
+        "backend-development com threejs-optimization recusado",
+      );
+      return host;
+    },
+  },
+  L: {
+    title: "Estagnação e mudança de hipótese",
+    expected: "Impedir terceira repetição cega",
+    async run(root, log) {
+      const host = await Host.open(root);
+      await host.call("init");
+      await host.call("plan", { goal: "Criar título" });
+      for (let i = 0; i < 2; i++) {
+        const [j] = (await host.call("build", { actor: "main" })).assignments;
+        await host.call("report", {
+          task: j.id,
+          lease: j.lease,
+          error: "Não foi encontrado template",
+        });
+      }
+      await assert.rejects(host.call("build", { actor: "main" }), /Estagnação/);
+      await host.call("replan", {
+        task: "T1",
+        description: "Criar HTML sem template",
+        reason: "Projeto vazio",
+      });
+      await host.deliver(
+        "main",
+        { "index.html": "<h1>Loja</h1>" },
+        "CREATE",
+        "HTML direto",
+        [
+          {
+            criterion: "R1",
+            file: "index.html",
+            observation: "Título presente",
+          },
+        ],
+      );
+      log.evidence.push("Repetição recusada, replanejamento concluído");
+      return host;
+    },
+  },
+  M: {
+    title: "Quatro comandos públicos",
+    expected: "Mesmos quatro nomes em MCP, ajuda e plugin",
+    async run(root, log) {
+      const host = await Host.open(root);
+      const names = [
+        "prumo-build",
+        "prumo-debug",
+        "prumo-finish",
+        "prumo-refator",
+      ];
+      assert.deepEqual(
+        (await host.client.listTools()).tools.map((t) => t.name).sort(),
+        names,
+      );
+      assert.deepEqual(
+        (await host.client.listPrompts()).prompts.map((t) => t.name).sort(),
+        names,
+      );
+      const help = (await run(process.execPath, [entry, "--help"])).stdout;
+      assert.deepEqual(
+        help
+          .split(/\r?\n/)
+          .filter((l) => l.startsWith("/"))
+          .map((l) => l.slice(1))
+          .sort(),
+        names,
+      );
+      const plugin = JSON.parse(
+        (await run(process.execPath, [entry, "plugin", join(root, "plugin")]))
+          .stdout,
+      );
+      assert.deepEqual(
+        plugin.files
+          .filter((f) => f.endsWith("SKILL.md"))
+          .map((f) => f.split("/")[2])
+          .sort(),
+        names,
+      );
+      await host.call("init");
+      await host.call("plan", { goal: "Registrar interface" });
+      await host.deliver(
+        "main",
+        { "commands.txt": names.join("\n") },
+        "REUSE",
+        "Nomes registrados",
+        [
+          {
+            criterion: "R1",
+            file: "commands.txt",
+            observation: "Quatro comandos",
+          },
+        ],
+      );
+      log.evidence.push(names.join(", "));
+      return host;
+    },
+  },
+  N: {
+    title: "Reuso direto de função existente",
+    expected: "Recomendar REUSE e usar a implementação existente",
+    async run(root, log) {
+      put(root, {
+        "total.mjs":
+          "export function total(xs){return xs.reduce((a,b)=>a+b,0)}",
+      });
+      const host = await Host.open(root);
+      const { analysis } = await host.start("build", "total");
+      assert.equal(analysis.recommendation, "REUSE");
+      await host.call("plan", { goal: "Usar total no relatório" });
+      await host.deliver(
+        "main",
+        {
+          "report.mjs":
+            "import {total} from './total.mjs'; export const report=xs=>'Total '+total(xs);",
+        },
+        "REUSE",
+        "total já soma a lista",
+        [{ criterion: "R1", file: "report.mjs", observation: "Importa total" }],
+      );
+      await run(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          "import {report} from './report.mjs';if(report([1,2])!=='Total 3')process.exit(1)",
+        ],
+        { cwd: root },
+      );
+      log.reused.push("total.mjs:total");
+      return host;
+    },
+  },
 };
 
 async function play(id) {
@@ -817,9 +1096,29 @@ async function play(id) {
 }
 
 const ids = values.only?.split(",") ?? Object.keys(scenarios);
-const results = await Promise.all(ids.map(play));
-const text =
-  JSON.stringify({ node: process.version, scenarios: results }, null, 2) + "\n";
+const results = [];
+for (let i = 0; i < ids.length; i += 8)
+  results.push(...(await Promise.all(ids.slice(i, i + 8).map(play))));
+const report = { node: process.version, scenarios: results };
+if (values.baseline) {
+  const original = JSON.parse(readFileSync(values.baseline, "utf8")).scenarios;
+  const comparable = results.filter((r) => original.some((b) => b.id === r.id));
+  assert.ok(comparable.length, "Sem cenários correspondentes");
+  const measure = (rows) => ({
+    passed: rows.filter((r) => r.result === "passou").length,
+    total: rows.length,
+    durationMs: rows.reduce((n, r) => n + r.durationMs, 0),
+    responseChars: rows.reduce((n, r) => n + r.responseChars, 0),
+    tokens: null,
+  });
+  report.comparison = {
+    ids: comparable.map((r) => r.id),
+    before: measure(comparable.map((r) => original.find((b) => b.id === r.id))),
+    after: measure(comparable),
+  };
+  console.log("Comparação dos cenários comuns", report.comparison);
+}
+const text = JSON.stringify(report, null, 2) + "\n";
 if (values.out) writeFileSync(values.out, text);
 for (const r of results)
   console.log(

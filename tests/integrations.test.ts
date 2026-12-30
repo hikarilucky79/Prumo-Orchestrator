@@ -89,8 +89,8 @@ test("adapterBundle produces host bundles and getPromptTemplate interpolates var
     const bundle = adapterBundle(host, "dist/apps/cli/index.js", "demo-root");
     expect(bundle.host).toBe(host);
     expect(bundle.files.length).toBeGreaterThan(0);
-    expect(bundle.prompts.build.id).toBe("prumo_build");
-    expect(bundle.prompts.finish.id).toBe("prumo_finish");
+    expect(bundle.prompts.build.id).toBe("prumo-build");
+    expect(bundle.prompts.finish.id).toBe("prumo-finish");
     expect(bundle.notes.length).toBeGreaterThan(0);
   }
   expect(() => adapterBundle("unknown", "cli.js", "root")).toThrow();
@@ -99,7 +99,7 @@ test("adapterBundle produces host bundles and getPromptTemplate interpolates var
     goal: "Criar módulo de pagamento",
     root: "C:\\proj",
   });
-  expect(build.id).toBe("prumo_build");
+  expect(build.id).toBe("prumo-build");
   expect(build.steps.length).toBeGreaterThanOrEqual(10);
   expect(build.text).toContain("Criar módulo de pagamento");
   expect(build.text).toContain("C:\\proj");
@@ -108,7 +108,7 @@ test("adapterBundle produces host bundles and getPromptTemplate interpolates var
     goal: "Finalizar módulo de pagamento",
     root: "C:\\proj",
   });
-  expect(finish.id).toBe("prumo_finish");
+  expect(finish.id).toBe("prumo-finish");
   expect(finish.steps.length).toBeGreaterThanOrEqual(8);
   expect(finish.text).toContain("Finalizar módulo de pagamento");
 });

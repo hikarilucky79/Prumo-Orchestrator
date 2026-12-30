@@ -188,6 +188,15 @@ function hostsOf(host: string): HostId[] {
   return [found];
 }
 
+// Codex and Antigravity share the same project skills.
+function firstPath(
+  file: AdapterBundleFile,
+  index: number,
+  files: AdapterBundleFile[],
+) {
+  return files.findIndex((f) => f.relativePath === file.relativePath) === index;
+}
+
 export function configure(
   root: string,
   host: string,
@@ -198,6 +207,7 @@ export function configure(
   const backup = new Backup(root, "configure " + host);
   const files = bundles
     .flatMap((b) => b.files)
+    .filter(firstPath)
     .map((file) => {
       const path = target(root, file.relativePath);
       const exists = existsSync(path);
@@ -230,6 +240,8 @@ export function configure(
 }
 
 function withoutPrumo(file: AdapterBundleFile, old: Text): Change {
+  if (file.mergeStrategy === "create-only" && old.text !== file.content)
+    return { action: "kept", detail: "Conteúdo personalizado preservado" };
   if (file.mergeStrategy !== "merge") return { action: "removed" };
   if (file.format === "json") {
     const parsed = parseServers(old.text);
@@ -273,33 +285,35 @@ export function unconfigure(
       content: "",
       mergeStrategy: "review" as const,
     },
-  ].map((file) => {
-    const path = target(root, file.relativePath);
-    if (!existsSync(path))
-      return { path: file.relativePath, action: "missing" };
-    const old = readText(path);
-    const change = old
-      ? withoutPrumo(file, old)
-      : review("O arquivo não está em UTF-8; remova manualmente");
-    if (change.action === "removed" && !dryRun) {
-      backup.save(file.relativePath);
-      if (change.text) writeFileSync(path, encode(change.text, old!));
-      else {
-        rmSync(path);
-        for (
-          let dir = dirname(file.relativePath);
-          dir !== ".";
-          dir = dirname(dir)
-        )
-          folders.add(dir);
+  ]
+    .filter(firstPath)
+    .map((file) => {
+      const path = target(root, file.relativePath);
+      if (!existsSync(path))
+        return { path: file.relativePath, action: "missing" };
+      const old = readText(path);
+      const change = old
+        ? withoutPrumo(file, old)
+        : review("O arquivo não está em UTF-8; remova manualmente");
+      if (change.action === "removed" && !dryRun) {
+        backup.save(file.relativePath);
+        if (change.text) writeFileSync(path, encode(change.text, old!));
+        else {
+          rmSync(path);
+          for (
+            let dir = dirname(file.relativePath);
+            dir !== ".";
+            dir = dirname(dir)
+          )
+            folders.add(dir);
+        }
       }
-    }
-    return {
-      path: file.relativePath,
-      action: change.action,
-      ...(change.detail && { detail: change.detail }),
-    };
-  });
+      return {
+        path: file.relativePath,
+        action: change.action,
+        ...(change.detail && { detail: change.detail }),
+      };
+    });
   for (const dir of [...folders].sort((a, b) => b.length - a.length))
     if (!readdirSync(join(root, dir)).length) rmdirSync(join(root, dir));
 

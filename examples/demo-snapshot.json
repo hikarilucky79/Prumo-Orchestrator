@@ -2,9 +2,81 @@
   "status": {
     "revision": 14,
     "stage": "EXECUTING",
-    "profile": "BALANCED",
+    "profile": "ADVANCED",
     "goal": "Adicionar cupom de desconto ao carrinho da loja",
     "complexity": "medium",
+    "quality": [
+      {
+        "dimension": "functionality",
+        "status": "PASSED",
+        "evidence": "test"
+      },
+      {
+        "dimension": "correctness",
+        "status": "PASSED",
+        "evidence": "typecheck"
+      },
+      {
+        "dimension": "performance",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "architecture",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "organization",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "reuse",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "maintainability",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "security",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "accessibility",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "responsive",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "visual",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "testability",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "documentation",
+        "status": "NOT_VERIFIED",
+        "evidence": "Sem evidência atual"
+      },
+      {
+        "dimension": "requirements",
+        "status": "NOT_VERIFIED",
+        "evidence": "2/4"
+      }
+    ],
     "executionMode": "sequential-roles",
     "realDelegation": false,
     "parallelWaves": [["T1"], ["T2", "T3"], ["T4"]],
@@ -16,9 +88,9 @@
         "owner": "backend-developer",
         "attempts": 1,
         "errors": [],
-        "startedAt": "2026-12-30T18:00:55.313Z",
-        "finishedAt": "2026-12-30T18:00:55.362Z",
-        "durationMs": 49,
+        "startedAt": "2026-12-30T20:18:31.497Z",
+        "finishedAt": "2026-12-30T20:18:31.532Z",
+        "durationMs": 35,
         "tokens": {
           "input": 5200,
           "output": 1400,
@@ -31,9 +103,9 @@
         "owner": "researcher",
         "attempts": 2,
         "errors": ["Total negativo com desconto maior que a compra"],
-        "startedAt": "2026-12-30T18:00:55.551Z",
-        "finishedAt": "2026-12-30T18:00:55.609Z",
-        "durationMs": 58
+        "startedAt": "2026-12-30T20:18:31.679Z",
+        "finishedAt": "2026-12-30T20:18:31.727Z",
+        "durationMs": 48
       },
       {
         "id": "T3",
@@ -41,8 +113,8 @@
         "owner": "frontend-developer",
         "attempts": 1,
         "errors": [],
-        "deadline": 1798655455984,
-        "startedAt": "2026-12-30T18:00:55.984Z"
+        "deadline": 1798663712096,
+        "startedAt": "2026-12-30T20:18:32.096Z"
       },
       {
         "id": "T4",
@@ -96,8 +168,8 @@
         "detail": "exit",
         "code": 0,
         "hash": "bce181b77135d369b5322fd98d67bb42e856a2ad50384b4a3cfc9e8b001dfb50",
-        "at": "2026-12-30T18:00:55.868Z",
-        "durationMs": 184
+        "at": "2026-12-30T20:18:31.979Z",
+        "durationMs": 192
       },
       {
         "id": "typecheck",
@@ -107,8 +179,8 @@
         "detail": "exit",
         "code": 0,
         "hash": "bce181b77135d369b5322fd98d67bb42e856a2ad50384b4a3cfc9e8b001dfb50",
-        "at": "2026-12-30T18:00:55.917Z",
-        "durationMs": 48
+        "at": "2026-12-30T20:18:32.041Z",
+        "durationMs": 62
       }
     ],
     "skipped": [],
@@ -118,8 +190,8 @@
         "output": 1400,
         "measuredTasks": 1
       },
-      "totalDurationMs": 107,
-      "activeMs": 47,
+      "totalDurationMs": 83,
+      "activeMs": 46,
       "completedTasks": 2,
       "totalTasks": 4
     },
@@ -252,8 +324,12 @@
             "hash": "7ea3c31afc741862df3698a3f7145f7d090631c395a949122500a1293069a16b"
           }
         ],
-        "startedAt": "2026-12-30T18:00:55.313Z",
+        "level": "ADVANCED",
+        "strategies": ["S011", "S162"],
+        "changed": [],
+        "startedAt": "2026-12-30T20:18:31.497Z",
         "actor": "main",
+        "delegable": false,
         "decision": "CREATE",
         "reason": "Não havia regra de validade no projeto",
         "fileHashes": {
@@ -264,8 +340,8 @@
           "output": 1400,
           "source": "exemplo"
         },
-        "finishedAt": "2026-12-30T18:00:55.362Z",
-        "durationMs": 49
+        "finishedAt": "2026-12-30T20:18:31.532Z",
+        "durationMs": 35
       },
       {
         "id": "T2",
@@ -280,7 +356,7 @@
         "owner": "researcher",
         "selectionReasons": {
           "project-discovery": "Dependência necessária das skills selecionadas",
-          "code-reuse": "nenhum termo específico; base para qualquer alteração de código"
+          "code-reuse": "Solicitada explicitamente na tarefa"
         },
         "agentReason": "especialidade direta (project-discovery); skills compatíveis (project-discovery)",
         "state": "DONE",
@@ -294,15 +370,21 @@
             "hash": "47bfb3602bfb0ac0a5e89c4320f6471e8e7f94f1ae24b49a002be65ff1b9a678"
           }
         ],
-        "startedAt": "2026-12-30T18:00:55.551Z",
+        "level": "ADVANCED",
+        "strategies": ["S195", "S192", "S112", "S013", "S150"],
+        "changed": ["src/cart/total.ts"],
+        "startedAt": "2026-12-30T20:18:31.679Z",
         "actor": "main",
+        "delegable": false,
+        "stalled": false,
+        "failureHash": "f2f0214991e1aa6a3209406e5702d7dc05ec76383771c42d3e5b57bd32701853",
         "decision": "EXTEND",
         "reason": "cartTotal já somava os itens; foi mantido",
         "fileHashes": {
           "src/cart/total.ts": "47bfb3602bfb0ac0a5e89c4320f6471e8e7f94f1ae24b49a002be65ff1b9a678"
         },
-        "finishedAt": "2026-12-30T18:00:55.609Z",
-        "durationMs": 58
+        "finishedAt": "2026-12-30T20:18:31.727Z",
+        "durationMs": 48
       },
       {
         "id": "T3",
@@ -316,17 +398,21 @@
         "criteria": ["R3"],
         "owner": "frontend-developer",
         "selectionReasons": {
-          "frontend-design": "arquivos de interface (src/ui/CouponField.tsx)"
+          "frontend-design": "termos do pedido: ui; arquivos de interface (src/ui/CouponField.tsx); stack: react"
         },
         "agentReason": "especialidade direta (frontend-design); skills compatíveis (frontend-design); escopo de arquivos compatível",
         "state": "RUNNING",
         "attempts": 1,
         "errors": [],
         "proofs": [],
-        "lease": "efe3fd42-1c4f-419a-803d-ecf68274a003",
-        "deadline": 1798655455984,
-        "startedAt": "2026-12-30T18:00:55.984Z",
-        "actor": "main"
+        "level": "ADVANCED",
+        "strategies": ["S073", "S076", "S053", "S151", "S152"],
+        "changed": [],
+        "lease": "3b3a293f-226c-4cbb-8296-3323777cc569",
+        "deadline": 1798663712096,
+        "startedAt": "2026-12-30T20:18:32.096Z",
+        "actor": "main",
+        "delegable": false
       },
       {
         "id": "T4",
@@ -346,14 +432,33 @@
         "state": "PENDING",
         "attempts": 0,
         "errors": [],
-        "proofs": []
+        "proofs": [],
+        "level": "ADVANCED",
+        "strategies": ["S011", "S080", "S121", "S181", "S162"]
       }
     ],
+    "strategies": {
+      "S011": "Dedução",
+      "S162": "Critérios de aceitação",
+      "S195": "Revisão de premissas",
+      "S192": "Detecção de estagnação",
+      "S112": "Análise de causa raiz",
+      "S013": "Abdução",
+      "S150": "Isolamento de falhas",
+      "S073": "Extensão compatível",
+      "S076": "Reuso de componentes",
+      "S053": "Design Patterns",
+      "S151": "Design Thinking",
+      "S152": "Hierarquia visual",
+      "S080": "Reuso de fixtures",
+      "S121": "Test-Driven Development",
+      "S181": "Planejamento hierárquico"
+    },
     "selectionReasons": {
       "backend-development": "Solicitada explicitamente na tarefa",
       "project-discovery": "Dependência necessária das skills selecionadas",
-      "code-reuse": "nenhum termo específico; base para qualquer alteração de código",
-      "frontend-design": "arquivos de interface (src/ui/CouponField.tsx)",
+      "code-reuse": "Solicitada explicitamente na tarefa",
+      "frontend-design": "termos do pedido: ui; arquivos de interface (src/ui/CouponField.tsx); stack: react",
       "unit-testing": "Solicitada explicitamente na tarefa"
     },
     "notes": [
@@ -368,113 +473,113 @@
     ],
     "events": [
       {
-        "at": "2026-12-30T18:00:54.902Z",
+        "at": "2026-12-30T20:18:31.157Z",
         "event": "stage",
         "detail": "INITIALIZING"
       },
       {
-        "at": "2026-12-30T18:00:54.969Z",
+        "at": "2026-12-30T20:18:31.208Z",
         "event": "memory",
         "detail": "architecture"
       },
       {
-        "at": "2026-12-30T18:00:54.999Z",
+        "at": "2026-12-30T20:18:31.229Z",
         "event": "memory",
         "detail": "decision"
       },
       {
-        "at": "2026-12-30T18:00:55.034Z",
+        "at": "2026-12-30T20:18:31.254Z",
         "event": "stage",
         "detail": "ANALYZING"
       },
       {
-        "at": "2026-12-30T18:00:55.224Z",
+        "at": "2026-12-30T20:18:31.430Z",
         "event": "stage",
         "detail": "PLANNING"
       },
       {
-        "at": "2026-12-30T18:00:55.238Z",
+        "at": "2026-12-30T20:18:31.444Z",
         "event": "plan",
         "detail": "Adicionar cupom de desconto ao carrinho da loja"
       },
       {
-        "at": "2026-12-30T18:00:55.251Z",
+        "at": "2026-12-30T20:18:31.451Z",
         "event": "stage",
         "detail": "READY"
       },
       {
-        "at": "2026-12-30T18:00:55.313Z",
+        "at": "2026-12-30T20:18:31.497Z",
         "event": "claim",
         "detail": "T1 main"
       },
       {
-        "at": "2026-12-30T18:00:55.313Z",
+        "at": "2026-12-30T20:18:31.497Z",
         "event": "stage",
         "detail": "EXECUTING"
       },
       {
-        "at": "2026-12-30T18:00:55.362Z",
+        "at": "2026-12-30T20:18:31.532Z",
         "event": "report",
         "detail": "T1 CREATE Não havia regra de validade no projeto"
       },
       {
-        "at": "2026-12-30T18:00:55.412Z",
+        "at": "2026-12-30T20:18:31.574Z",
         "event": "claim",
         "detail": "T2 main"
       },
       {
-        "at": "2026-12-30T18:00:55.463Z",
+        "at": "2026-12-30T20:18:31.610Z",
         "event": "failure",
         "detail": "T2 Total negativo com desconto maior que a compra"
       },
       {
-        "at": "2026-12-30T18:00:55.463Z",
+        "at": "2026-12-30T20:18:31.610Z",
         "event": "stage",
         "detail": "BLOCKED"
       },
       {
-        "at": "2026-12-30T18:00:55.511Z",
+        "at": "2026-12-30T20:18:31.648Z",
         "event": "stage",
         "detail": "READY"
       },
       {
-        "at": "2026-12-30T18:00:55.551Z",
+        "at": "2026-12-30T20:18:31.679Z",
         "event": "claim",
         "detail": "T2 main"
       },
       {
-        "at": "2026-12-30T18:00:55.551Z",
+        "at": "2026-12-30T20:18:31.679Z",
         "event": "stage",
         "detail": "EXECUTING"
       },
       {
-        "at": "2026-12-30T18:00:55.609Z",
+        "at": "2026-12-30T20:18:31.727Z",
         "event": "report",
         "detail": "T2 EXTEND cartTotal já somava os itens; foi mantido"
       },
       {
-        "at": "2026-12-30T18:00:55.668Z",
+        "at": "2026-12-30T20:18:31.772Z",
         "event": "checks-start",
         "detail": ""
       },
       {
-        "at": "2026-12-30T18:00:55.941Z",
+        "at": "2026-12-30T20:18:32.057Z",
         "event": "check",
         "detail": "test true"
       },
       {
-        "at": "2026-12-30T18:00:55.941Z",
+        "at": "2026-12-30T20:18:32.057Z",
         "event": "check",
         "detail": "typecheck true"
       },
       {
-        "at": "2026-12-30T18:00:55.984Z",
+        "at": "2026-12-30T20:18:32.096Z",
         "event": "claim",
         "detail": "T3 main"
       }
     ],
     "principal": "main",
-    "next": "Conclua e relate: T3 (prumo_report)."
+    "next": "Conclua e relate: T3 (report)."
   },
   "analysis": {
     "parsed": 0,
@@ -511,7 +616,7 @@
     ],
     "candidates": [],
     "libraries": [],
-    "recommendation": "REFACTOR",
+    "recommendation": "EXTRACT",
     "reason": "Há corpos equivalentes. Compare-os e unifique antes de criar outro.",
     "library": []
   },
@@ -519,112 +624,112 @@
     "node": "v26.13.1",
     "platform": "win32",
     "schema": 2,
-    "profile": "BALANCED",
+    "profile": "ADVANCED",
     "skills": 25,
-    "agents": 14,
+    "agents": 16,
     "workflows": 12,
     "checks": ["test", "typecheck"]
   },
   "handoff": {
-    "markdown": "# Prumo\n\nAdicionar cupom de desconto ao carrinho da loja\n\nEstado: EXECUTING\n\n- T1 DONE · Definir a regra de validade do cupom\n\n- T2 DONE · Aplicar o desconto no total do carrinho · Total negativo com desconto maior que a compra\n\n- T3 RUNNING · Criar o campo de cupom no carrinho\n\n- T4 PENDING · Cobrir as regras com testes\n\nPróximas tarefas: nenhuma disponível\n\narchitecture — Regras de preço ficam em src/, sem dependência da interface.\n\ndecision — Valores são arredondados para centavos no total, não por item.\n\nConsulte QUALITY.json e PROGRESS.json antes de retomar.",
+    "markdown": "# Prumo\n\nAdicionar cupom de desconto ao carrinho da loja\n\nEstado: EXECUTING\n\nR1 VERIFIED · Vencido e esgotado são recusados\n\nR2 VERIFIED · O total nunca fica negativo\n\nR3 PENDING · Funciona com teclado e em 390 px\n\nR4 PENDING · Todos passam\n\ntest PASSED\n\ntypecheck PASSED\n\n- T1 DONE · Definir a regra de validade do cupom · ADVANCED, S011, S162, backend-development, Não havia regra de validade no projeto\n\n- T2 DONE · Aplicar o desconto no total do carrinho · ADVANCED, S195, S192, S112, S013, S150, project-discovery, code-reuse, cartTotal já somava os itens; foi mantido · Total negativo com desconto maior que a compra\n\n- T3 RUNNING · Criar o campo de cupom no carrinho · ADVANCED, S073, S076, S053, S151, S152, frontend-design\n\n- T4 PENDING · Cobrir as regras com testes · ADVANCED, S011, S080, S121, S181, S162, unit-testing\n\nPróximas tarefas: nenhuma disponível\n\narchitecture — Regras de preço ficam em src/, sem dependência da interface.\n\ndecision — Valores são arredondados para centavos no total, não por item.\n\nConsulte QUALITY.json e PROGRESS.json antes de retomar.",
     "events": [
       {
-        "at": "2026-12-30T18:00:54.969Z",
+        "at": "2026-12-30T20:18:31.208Z",
         "event": "memory",
         "detail": "architecture"
       },
       {
-        "at": "2026-12-30T18:00:54.999Z",
+        "at": "2026-12-30T20:18:31.229Z",
         "event": "memory",
         "detail": "decision"
       },
       {
-        "at": "2026-12-30T18:00:55.034Z",
+        "at": "2026-12-30T20:18:31.254Z",
         "event": "stage",
         "detail": "ANALYZING"
       },
       {
-        "at": "2026-12-30T18:00:55.224Z",
+        "at": "2026-12-30T20:18:31.430Z",
         "event": "stage",
         "detail": "PLANNING"
       },
       {
-        "at": "2026-12-30T18:00:55.238Z",
+        "at": "2026-12-30T20:18:31.444Z",
         "event": "plan",
         "detail": "Adicionar cupom de desconto ao carrinho da loja"
       },
       {
-        "at": "2026-12-30T18:00:55.251Z",
+        "at": "2026-12-30T20:18:31.451Z",
         "event": "stage",
         "detail": "READY"
       },
       {
-        "at": "2026-12-30T18:00:55.313Z",
+        "at": "2026-12-30T20:18:31.497Z",
         "event": "claim",
         "detail": "T1 main"
       },
       {
-        "at": "2026-12-30T18:00:55.313Z",
+        "at": "2026-12-30T20:18:31.497Z",
         "event": "stage",
         "detail": "EXECUTING"
       },
       {
-        "at": "2026-12-30T18:00:55.362Z",
+        "at": "2026-12-30T20:18:31.532Z",
         "event": "report",
         "detail": "T1 CREATE Não havia regra de validade no projeto"
       },
       {
-        "at": "2026-12-30T18:00:55.412Z",
+        "at": "2026-12-30T20:18:31.574Z",
         "event": "claim",
         "detail": "T2 main"
       },
       {
-        "at": "2026-12-30T18:00:55.463Z",
+        "at": "2026-12-30T20:18:31.610Z",
         "event": "failure",
         "detail": "T2 Total negativo com desconto maior que a compra"
       },
       {
-        "at": "2026-12-30T18:00:55.463Z",
+        "at": "2026-12-30T20:18:31.610Z",
         "event": "stage",
         "detail": "BLOCKED"
       },
       {
-        "at": "2026-12-30T18:00:55.511Z",
+        "at": "2026-12-30T20:18:31.648Z",
         "event": "stage",
         "detail": "READY"
       },
       {
-        "at": "2026-12-30T18:00:55.551Z",
+        "at": "2026-12-30T20:18:31.679Z",
         "event": "claim",
         "detail": "T2 main"
       },
       {
-        "at": "2026-12-30T18:00:55.551Z",
+        "at": "2026-12-30T20:18:31.679Z",
         "event": "stage",
         "detail": "EXECUTING"
       },
       {
-        "at": "2026-12-30T18:00:55.609Z",
+        "at": "2026-12-30T20:18:31.727Z",
         "event": "report",
         "detail": "T2 EXTEND cartTotal já somava os itens; foi mantido"
       },
       {
-        "at": "2026-12-30T18:00:55.668Z",
+        "at": "2026-12-30T20:18:31.772Z",
         "event": "checks-start",
         "detail": ""
       },
       {
-        "at": "2026-12-30T18:00:55.941Z",
+        "at": "2026-12-30T20:18:32.057Z",
         "event": "check",
         "detail": "test true"
       },
       {
-        "at": "2026-12-30T18:00:55.941Z",
+        "at": "2026-12-30T20:18:32.057Z",
         "event": "check",
         "detail": "typecheck true"
       },
       {
-        "at": "2026-12-30T18:00:55.984Z",
+        "at": "2026-12-30T20:18:32.096Z",
         "event": "claim",
         "detail": "T3 main"
       }
@@ -632,21 +737,25 @@
   },
   "profile": {
     "active": {
-      "description": "Contexto moderado e delegação seletiva.",
-      "contextBudget": 1500,
-      "maxSkills": 4,
-      "findings": 10,
-      "notes": 12,
+      "description": "Integração de camadas e critérios.",
+      "contextBudget": 2200,
+      "maxSkills": 5,
+      "findings": 15,
+      "notes": 20,
       "minParallelTasks": 2,
-      "maxParallel": 4,
+      "maxParallel": 6,
       "compact": true,
       "strictReview": false,
-      "name": "BALANCED"
+      "name": "ADVANCED"
     },
     "available": {
       "ECONOMY": "Menor contexto suficiente e execução sequencial.",
       "BALANCED": "Contexto moderado e delegação seletiva.",
-      "MAXIMUM": "Mais contexto, casos extremos ampliados e revisão independente quando há risco."
+      "MAXIMUM": "Mais contexto, casos extremos ampliados e revisão independente quando há risco.",
+      "FAST": "Menor contexto suficiente e execução sequencial.",
+      "STANDARD": "Contexto moderado e delegação seletiva.",
+      "ADVANCED": "Integração de camadas e critérios.",
+      "DEEP": "Fluxos extensos e análise de risco."
     }
   },
   "context": {

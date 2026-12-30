@@ -20,6 +20,21 @@ const text = (root: string, file: string) =>
 const actions = (result: ReturnType<typeof configure>) =>
   Object.fromEntries(result.files.map((f) => [f.path, f.action]));
 
+test("shared skills are processed once and custom content survives removal", () => {
+  const root = folder();
+  const path = ".agents/skills/prumo-build/SKILL.md";
+  write(root, { [path]: "# Minha skill\n" });
+  for (const result of [
+    configure(root, "all", entry),
+    unconfigure(root, entry),
+  ]) {
+    expect(result.files.filter((file) => file.path === path)).toMatchObject([
+      { action: "kept" },
+    ]);
+  }
+  expect(text(root, path)).toBe("# Minha skill\n");
+});
+
 test("configure is idempotent and unconfigure restores the project", () => {
   const root = folder();
   const before = {

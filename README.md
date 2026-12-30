@@ -1,5 +1,7 @@
 # Prumo Orchestrator
 
+[![verify](https://github.com/hikarilucky79/Prumo-Orchestrator/actions/workflows/verify.yml/badge.svg)](https://github.com/hikarilucky79/Prumo-Orchestrator/actions/workflows/verify.yml)
+
 O Prumo dá a um agente de programação um plano que sobrevive à conversa e uma regra simples: nada é concluído sem prova atual.
 
 Ele roda no seu computador, ao lado do Codex, do Claude Code, do Antigravity ou de qualquer cliente MCP. O agente continua escrevendo o código. O Prumo guarda requisitos, tarefas e evidências, aponta código que já existe no projeto e recusa a conclusão quando um teste falha ou um arquivo muda depois de aprovado.
@@ -12,7 +14,7 @@ Ele roda no seu computador, ao lado do Codex, do Claude Code, do Antigravity ou 
 
 ## Instalar
 
-Requer Windows 10 ou 11 e Node.js 24.12+ (linha 24) ou 26. Baixe este repositório (ou extraia o pacote) e execute dentro da pasta:
+Requer Windows 10 ou 11 e Node.js 24.12+ (linha 24) ou 26. Baixe o pacote pronto em [Releases](https://github.com/hikarilucky79/Prumo-Orchestrator/releases), ou clone este repositório, e execute dentro da pasta:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -AddToUserPath
@@ -36,14 +38,16 @@ prumo configure claude-code
 
 Para instalar uma vez e usar em todos os projetos, gere o plugin e siga o [guia do plugin](docs/guides/plugin.md).
 
-Depois faça dois pedidos ao agente:
+Escolha o comando que corresponde ao objetivo. Cada um funciona a partir do estado atual do projeto.
 
 ```text
 /prumo-build Adicionar filtro por categoria na lista de produtos
-/prumo-finish
+/prumo-debug Ao salvar o perfil, a aplicação fecha
+/prumo-refator Reduzir duplicação nos cálculos sem mudar a API
+/prumo-finish Priorizar experiência mobile e desempenho
 ```
 
-No Codex e no Antigravity, escreva `PRUMO BUILD:` seguido do objetivo e, depois, `PRUMO FINISH`.
+O build inclui implementação, integração e testes. A auditoria final é opcional e também funciona sem histórico. No Codex selecione a skill com `$`. No Claude Code instalado como plugin, o nome pode incluir `prumo:`. Veja [como invocar em cada ambiente](docs/guides/plugin.md#usar).
 
 Para acompanhar no navegador:
 
@@ -66,19 +70,9 @@ pedido → análise → plano → reserva → código → verificação → entr
 
 O Prumo não chama modelos nem escreve código. A qualidade da solução depende do agente que você usa.
 
-## Perfis de uso
+## Seleção automática
 
-| Perfil     | Quando usar                              | Contexto por página | Skills por tarefa | Tarefas simultâneas |
-| ---------- | ---------------------------------------- | ------------------: | ----------------: | ------------------: |
-| `ECONOMY`  | Mudanças pequenas ou limite de uso baixo |          700 tokens |                 2 |                   1 |
-| `BALANCED` | Dia a dia (padrão)                       |         1500 tokens |                 4 |               até 4 |
-| `MAXIMUM`  | Mudança ampla ou arriscada               |         4000 tokens |                 6 |              até 12 |
-
-```powershell
-prumo profile ECONOMY
-```
-
-As verificações exigidas são as mesmas nos três. Os limites podem ser ajustados um a um: veja a [referência](docs/API.md#perfis).
+O plano escolhe entre FAST, STANDARD, ADVANCED, DEEP e MAXIMUM conforme escopo e risco. Cada tarefa recebe uma seleção entre 200 estratégias, 25 skills internas e 16 especialidades. O agente segue as preferências expressas no pedido. A execução local dispensa APIs adicionais. O painel mostra as decisões, provas e lacunas de qualidade.
 
 ## Documentação
 
@@ -87,7 +81,7 @@ As verificações exigidas são as mesmas nos três. Os limites podem ser ajusta
 - [Plugin para todos os projetos](docs/guides/plugin.md)
 - [Exemplos de workflows](docs/guides/workflows.md), [criar uma skill](docs/guides/create-skill.md), [criar um agente](docs/guides/create-agent.md)
 - [Solução de problemas](docs/TROUBLESHOOTING.md)
-- [Referência de comandos](docs/API.md), [arquitetura](docs/ARCHITECTURE.md), [desempenho](docs/PERFORMANCE.md)
+- [Referência técnica](docs/API.md), [arquitetura](docs/ARCHITECTURE.md), [desempenho](docs/PERFORMANCE.md)
 - [Auditoria da versão 0.2.0](docs/FINAL-AUDIT.md) e [mudanças](CHANGELOG.md)
 
 ## Desenvolver
@@ -97,7 +91,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm verify
 ```
 
-`pnpm verify` roda tipos, lint, formatação, testes, build e testes do painel no navegador. `pnpm scenarios` executa os oito cenários de ponta a ponta, e `pnpm package` gera o pacote local em `release/`.
+`pnpm verify` roda tipos, lint, formatação, testes, build e testes do painel no navegador. `pnpm scenarios` executa os cenários em projetos descartáveis descritos na [validação](docs/VALIDATION.md), e `pnpm package` gera o pacote local em `release/`.
 
 ## Licença
 

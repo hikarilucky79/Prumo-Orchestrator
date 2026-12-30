@@ -16,7 +16,7 @@ const columns = {
   rules: "Regras",
   hooks: "Hooks",
   subagents: "Subagentes",
-  twoPromptCommands: "Dois prompts",
+  fourPromptCommands: "Quatro comandos",
   manifest: "Manifesto",
 };
 const matrix = compatibilityMatrix();

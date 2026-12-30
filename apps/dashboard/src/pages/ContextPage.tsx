@@ -60,7 +60,6 @@ export function ContextPage({
       <EmptyState
         title="Contexto indisponível"
         description="Inicialize o projeto para ver o que seria enviado a um agente."
-        commands={["prumo init", 'prumo plan "Seu objetivo"']}
       />
     );
   }

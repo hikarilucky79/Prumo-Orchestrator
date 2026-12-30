@@ -128,8 +128,8 @@ try {
     const { tools } = await client.listTools();
     const call = async (op, input = {}) => {
       const r = await client.callTool({
-        name: "prumo_" + op,
-        arguments: input,
+        name: op === "finish" ? "prumo-finish" : "prumo-build",
+        arguments: { action: op, input },
       });
       assert.ok(!r.isError, r.content[0].text);
       return r.structuredContent.result;

@@ -285,7 +285,7 @@
   {
     "name": "code-reuse",
     "category": "code",
-    "description": "Procura função, componente ou biblioteca já existente antes de criar código e decide REUSE, EXTEND, REFACTOR ou CREATE. Não use em documentação ou configuração.",
+    "description": "Procura função, componente ou biblioteca já existente antes de criar código e decide REUSE, ADAPT, EXTEND, EXTRACT ou CREATE. Não use em documentação ou configuração.",
     "version": "2.0.0",
     "when": [
       "reutilizar",

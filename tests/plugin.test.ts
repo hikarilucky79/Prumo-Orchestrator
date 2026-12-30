@@ -27,14 +27,29 @@ async function connect({ cwd, roots, env }: Options) {
   // The command that the generated plugin declares.
   const plugin = folder();
   writePlugin(plugin, entry);
+  for (const manifest of [".codex-plugin", ".claude-plugin"]) {
+    const config = JSON.parse(
+      readFileSync(join(plugin, "prumo", manifest, "plugin.json"), "utf8"),
+    );
+    expect(config.mcpServers).toBe("./mcp_config.json");
+  }
   const { command, args } = (
-    JSON.parse(readFileSync(join(plugin, "prumo/.mcp.json"), "utf8")) as {
+    JSON.parse(readFileSync(join(plugin, "prumo/mcp_config.json"), "utf8")) as {
       mcpServers: { prumo: { command: string; args: string[] } };
     }
   ).mcpServers.prumo;
   await client.connect(new StdioClientTransport({ command, args, cwd, env }));
   const call = async (op: string, input: Record<string, unknown> = {}) => {
-    const r = await client.callTool({ name: "prumo_" + op, arguments: input });
+    const r = await client.callTool({
+      name: "prumo-build",
+      arguments: {
+        action: op,
+        input: Object.fromEntries(
+          Object.entries(input).filter(([k]) => k !== "root"),
+        ),
+        root: input.root,
+      },
+    });
     const [first] = r.content as { text: string }[];
     if (r.isError) throw Error(first!.text);
     return first!.text;

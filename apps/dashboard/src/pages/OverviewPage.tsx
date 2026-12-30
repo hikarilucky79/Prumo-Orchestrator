@@ -89,12 +89,8 @@ export function OverviewPage({
         description={
           snapshot.initialized
             ? "Descreva um objetivo para criar o primeiro plano. O painel se atualiza sozinho."
-            : "Inicialize a memória local na pasta do projeto e crie um plano. O painel se atualiza sozinho."
+            : "Peça ao agente para iniciar o plano na pasta do projeto. O painel se atualiza sozinho."
         }
-        commands={[
-          ...(snapshot.initialized ? [] : ["prumo init"]),
-          'prumo plan "Descreva o objetivo"',
-        ]}
         action={
           <button
             type="button"
@@ -111,6 +107,8 @@ export function OverviewPage({
   const { jobs, checks, requirements } = status;
   const done = jobs.filter((j) => j.state === "DONE").length;
   const verified = requirements.filter((r) => r.state === "VERIFIED").length;
+  const completed = done + verified;
+  const total = jobs.length + requirements.length;
   const passed = checks.filter((c) => c.passed).length;
   const failed = checks.length - passed;
   const tokens = status.telemetry?.measuredTokens;
@@ -145,16 +143,16 @@ export function OverviewPage({
         )}
         <div className="mt-4 space-y-1.5">
           <div className="flex justify-between text-ui text-ink-soft">
-            <span>Tarefas concluídas</span>
+            <span>Tarefas e requisitos</span>
             <span className="font-mono-num text-ink">
-              {done}/{jobs.length}
+              {completed}/{total}
             </span>
           </div>
           <ProgressBar
-            value={done}
-            max={jobs.length}
-            tone={done === jobs.length ? "ok" : "violet"}
-            label="Tarefas concluídas"
+            value={completed}
+            max={total}
+            tone={completed === total ? "ok" : "violet"}
+            label="Tarefas concluídas e requisitos comprovados"
           />
         </div>
         {status.next && (

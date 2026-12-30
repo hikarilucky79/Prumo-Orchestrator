@@ -576,7 +576,7 @@ export function findings(index: Index, query = "", limit = 20) {
   const [recommendation, reason] =
     cloned || (!wanted.size && groups.length)
       ? ([
-          "REFACTOR",
+          "EXTRACT",
           "Há corpos equivalentes. Compare-os e unifique antes de criar outro.",
         ] as const)
       : best && best.coverage >= 0.75 && best.precision >= 0.5
@@ -584,12 +584,17 @@ export function findings(index: Index, query = "", limit = 20) {
             "REUSE",
             `${best.name} cobre o pedido pelo nome. Confirme o comportamento.`,
           ] as const)
-        : best
+        : best && best.coverage >= 0.5 && best.precision < 0.5
           ? ([
-              "EXTEND",
-              "Há símbolos relacionados. Verifique se podem ser adaptados.",
+              "ADAPT",
+              "Compare o formato de entrada e saída e adapte a fronteira local.",
             ] as const)
-          : (["CREATE", "Nenhum símbolo relacionado no índice."] as const);
+          : best
+            ? ([
+                "EXTEND",
+                "Há símbolos relacionados. Verifique se podem ser adaptados.",
+              ] as const)
+            : (["CREATE", "Nenhum símbolo relacionado no índice."] as const);
   const unused = all.filter(
     (s) =>
       !refs.has(s.name) &&

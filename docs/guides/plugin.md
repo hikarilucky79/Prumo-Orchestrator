@@ -42,11 +42,17 @@ Abra uma nova conversa em cada aplicativo.
 
 ## Usar
 
-| Ambiente    | Planejar e implementar        | Revisar e concluir    |
-| ----------- | ----------------------------- | --------------------- |
-| Claude Code | `/prumo:prumo-build` objetivo | `/prumo:prumo-finish` |
-| Codex       | `PRUMO BUILD:` objetivo       | `PRUMO FINISH`        |
-| Antigravity | `/prumo-build` objetivo       | `/prumo-finish`       |
+Os quatro nomes são `/prumo-build`, `/prumo-finish`, `/prumo-debug` e `/prumo-refator`. O seletor do host pode mudar a forma de invocar cada skill.
+
+| Ambiente               | Exemplo                                                                        | Referência oficial                                                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Claude Code em projeto | `/prumo-debug`                                                                 | [Skills e comandos](https://code.claude.com/docs/en/skills)                                                                                                        |
+| Claude Code com plugin | `/prumo:prumo-debug` quando o namespace é usado                                | [Plugins](https://code.claude.com/docs/en/plugins)                                                                                                                 |
+| Codex                  | Digite `$` e selecione `prumo-debug` ou `prumo:prumo-debug` conforme o seletor | [Skills](https://learn.chatgpt.com/docs/build-skills)                                                                                                              |
+| Antigravity            | `/prumo-debug`                                                                 | [Comandos de skills](https://antigravity.google/docs/slash-commands/)                                                                                              |
+| ChatGPT                | Selecione a skill com `@` quando disponível                                    | [Skills](https://learn.chatgpt.com/docs/build-skills) e [MCP personalizado](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) |
+
+Gere o plugin a partir deste build. O diretório `skills/` do código-fonte é um catálogo interno. Usar o repositório inteiro como plugin pode expor essas skills. Atualize o servidor e as skills juntos, pois o novo protocolo não registra os nomes MCP antigos. Uma instalação já em cache continua na versão anterior até a atualização.
 
 ## Como o projeto é encontrado
 

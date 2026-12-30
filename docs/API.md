@@ -1,14 +1,24 @@
-# Referência
+# Referência técnica
 
-A CLI e o servidor MCP usam as mesmas operações, validações e transações. No MCP, cada uma se chama `prumo_NOME` e recebe os argumentos como objeto JSON.
+A superfície pública contém exatamente `/prumo-build`, `/prumo-finish`, `/prumo-debug` e `/prumo-refator`. No MCP, prompts e ferramentas têm esses quatro nomes sem a barra. A chamada inicial aceita `goal` e, no servidor global, `root`. Ela inicia ou recupera a memória, inspeciona o projeto e devolve as instruções para o host. O agente do ambiente realiza as edições.
 
-```text
-prumo COMANDO [opções] [--root DIR] [--file ARGUMENTOS.json]
+## Integração interna
+
+A partir desta versão, um cliente que chamava `prumo_NOME` usa a ferramenta do fluxo com `{"action":"NOME","input":{}}`. Os servidores anteriores precisam ser atualizados junto das skills. O campo `input` passa pela validação estrita da operação. Só a ferramenta `prumo-finish` aceita a ação final. Nenhuma ferramenta executa verificações de shell.
+
+```json
+{
+  "name": "prumo-debug",
+  "arguments": {
+    "action": "plan",
+    "input": { "goal": "Falha ao salvar perfil" }
+  }
+}
 ```
 
-A saída da CLI é JSON. Em caso de erro, o JSON vai para stderr e o código de saída é 1. No PowerShell, prefira `--file` a passar JSON na linha de comando. O arquivo precisa estar dentro do projeto.
+A CLI mantém o transporte de manutenção e automação local para scripts existentes. A ajuda lista apenas os quatro fluxos. A invocação com barra no terminal imprime as instruções para o host. O menu do agente é o ponto de entrada para execução.
 
-## Operações
+## Operações internas
 
 | Operação       | Argumentos                                                           | Resultado                                                                 |
 | -------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -35,15 +45,19 @@ A saída da CLI é JSON. Em caso de erro, o JSON vai para stderr e o código de 
 | `profile`      | `name`, `limits`                                                     | Consulta ou troca o perfil                                                |
 | `doctor`       | —                                                                    | Versões, perfil e verificações                                            |
 | `capabilities` | —                                                                    | Matriz de compatibilidade e ferramentas instaladas                        |
-| `prompts`      | `flow`, `goal`                                                       | PRUMO BUILD ou PRUMO FINISH                                               |
+| `prompts`      | `flow`, `goal`                                                       | Instruções de um dos quatro fluxos                                        |
 
 `view` aceita `compact` ou `full`. No MCP o padrão segue o perfil: `compact` em `ECONOMY` e `BALANCED`, `full` em `MAXIMUM`. Na CLI o padrão é `full`.
 
-O servidor também publica os prompts MCP `prumo_build` e `prumo_finish`, com o argumento opcional `goal`.
+O plano registra o fluxo que o originou. Um report de debug inclui `diagnosis` com `symptom`, `hypothesis`, `cause`, `regression`. Em refator, envie `comparison` com `before`, `after`, `behavior`. Todos esses campos são textos curtos. A análise captura complexidade e grupos de duplicação no escopo antes e depois.
 
 `skills`, `agents`, `workflows`, `capabilities`, `prompts` e `doctor` funcionam antes de `prumo init`.
 
 No contrato, omita `skills` em uma tarefa para a seleção automática. Uma lista vazia significa nenhuma.
+
+Para iniciar outra entrega sem exigir /prumo-finish, o host pode informar `previousRevision` na ação plan depois de uma entrega em VALIDATING. O núcleo confere novamente todas as provas, rejeita uma revisão desatualizada e guarda até cinco resumos. A auditoria continua disponível para o plano atual.
+
+O contrato limita `maxDepth` a zero ou um nível. Para confirmar um agente real após a reserva use a ação build com actor do principal, task, lease e worker. Somente o principal reserva. As decisões novas são REUSE, ADAPT, EXTEND, EXTRACT e CREATE. REFACTOR continua legível em registros antigos.
 
 ### Exemplo de entrega
 
@@ -92,36 +106,33 @@ Estas ações executam código ou importam conteúdo. Por isso não existem no M
 
 `prumo.checks.json` é uma lista. Cada item roda `node` com os argumentos, na raiz do projeto, sem shell:
 
-| Campo       | Descrição                                                                                                                                                   |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`        | Nome usado no contrato                                                                                                                                      |
-| `kind`      | `typecheck`, `lint`, `build`, `test`, `security`, `performance`, `accessibility`, `responsive`, `regression`, `duplication`, `complexity` ou `requirements` |
-| `args`      | Argumentos do Node.js                                                                                                                                       |
-| `required`  | `true` por padrão. Uma obrigatória que falha impede a conclusão                                                                                             |
-| `timeoutMs` | 100 a 600000. Padrão: 60000                                                                                                                                 |
+| Campo       | Descrição                                                                                                                                                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`        | Nome usado no contrato                                                                                                                                                                                                                                                                            |
+| `kind`      | `typecheck`, `lint`, `build`, `test`, `security`, `performance`, `accessibility`, `responsive`, `regression`, `duplication`, `complexity`, `requirements`, `functionality`, `correctness`, `architecture`, `organization`, `reuse`, `maintainability`, `visual`, `testability` ou `documentation` |
+| `args`      | Argumentos do Node.js                                                                                                                                                                                                                                                                             |
+| `required`  | `true` por padrão. Uma obrigatória que falha impede a conclusão                                                                                                                                                                                                                                   |
+| `timeoutMs` | 100 a 600000. Padrão: 60000                                                                                                                                                                                                                                                                       |
 
 Só o código de saída, a duração e a situação são gravados. A saída do programa não é.
 
 ## Perfis
 
-| Limite             | `ECONOMY` | `BALANCED` | `MAXIMUM` |
-| ------------------ | --------: | ---------: | --------: |
-| `contextBudget`    |       700 |       1500 |      4000 |
-| `maxSkills`        |         2 |          4 |         6 |
-| `findings`         |         5 |         10 |        25 |
-| `notes`            |         5 |         12 |        40 |
-| `minParallelTasks` |         4 |          2 |         2 |
-| `maxParallel`      |         1 |          4 |        12 |
+O nível automático depende do fluxo, risco, quantidade de tarefas, requisitos e arquivos. Os limites por página são estimativas de três caracteres por token. O núcleo não altera parâmetros do modelo.
 
-`MAXIMUM` também exige um revisor diferente do autor em planos com três ou mais tarefas, risco alto ou arquivos de segurança.
+| Nível    | Contexto | Skills antes das dependências | Tarefas simultâneas | Estratégias até |
+| -------- | -------: | ----------------------------: | ------------------: | --------------: |
+| FAST     |      700 |                             2 |                   1 |               1 |
+| STANDARD |     1500 |                             4 |                   4 |               3 |
+| ADVANCED |     2200 |                             5 |                   6 |               5 |
+| DEEP     |     3000 |                             6 |                   8 |               7 |
+| MAXIMUM  |     4000 |                             6 |                  12 |               9 |
 
-Para mudar um limite no perfil atual, crie `limites.json` com `{ "limits": { "contextBudget": 2500 } }` e execute:
+Os perfis legados ECONOMY e BALANCED seguem aceitos no transporte interno. MAXIMUM exige revisor diferente em planos com três ou mais tarefas, risco alto ou arquivos de segurança. A ausência desse revisor é uma pendência real.
 
-```powershell
-prumo profile --file limites.json
-```
+## Qualidade
 
-Escolher um perfil pelo nome volta aos limites padrão dele. `contextBudget` é uma estimativa de três caracteres por token.
+A ação review admite `audit`, uma lista de itens com `dimension`, `status` e `evidence`. Confira os nomes em `status.quality` na visão completa. Cada dimensão mantém PASSED, FAILED, BLOCKED, NOT_VERIFIED ou NOT_APPLICABLE. Resultados de comandos são vinculados ao conteúdo verificado. Constatações manuais são declarações do revisor. Falhas e bloqueios declarados impedem aprovação. Sem prova aplicável, o estado continua NOT_VERIFIED. Nenhuma média substitui uma verificação obrigatória.
 
 ## Painel
 

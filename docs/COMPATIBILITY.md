@@ -7,19 +7,19 @@ Gerado por `node scripts/make-compat.mjs`. O mesmo conteúdo sai com `prumo capa
 - **Experimental:** depende de recursos do produto que não foram confirmados.
 - **Não suportado:** não existe ou não é oferecido.
 
-| Ambiente                    | Geral        | MCP stdio    | Skills       | Instruções   | Regras        | Hooks         | Subagentes    | Dois prompts | Manifesto     |
-| --------------------------- | ------------ | ------------ | ------------ | ------------ | ------------- | ------------- | ------------- | ------------ | ------------- |
-| OpenAI Codex CLI            | Implementado | Implementado | Implementado | Implementado | Não suportado | Experimental  | Experimental  | Implementado | Implementado  |
-| Claude Code                 | Implementado | Implementado | Implementado | Implementado | Implementado  | Experimental  | Implementado  | Implementado | Testado       |
-| Google Antigravity          | Implementado | Implementado | Implementado | Implementado | Implementado  | Experimental  | Experimental  | Implementado | Implementado  |
-| ChatGPT Desktop (Local MCP) | Experimental | Experimental | Experimental | Implementado | Não suportado | Não suportado | Não suportado | Implementado | Experimental  |
-| MCP Stdio (Genérico)        | Testado      | Testado      | Testado      | Implementado | Não suportado | Não suportado | Não suportado | Implementado | Não suportado |
+| Ambiente                    | Geral        | MCP stdio    | Skills       | Instruções   | Regras        | Hooks         | Subagentes    | Quatro comandos | Manifesto     |
+| --------------------------- | ------------ | ------------ | ------------ | ------------ | ------------- | ------------- | ------------- | --------------- | ------------- |
+| OpenAI Codex CLI            | Implementado | Implementado | Implementado | Implementado | Não suportado | Experimental  | Experimental  | Implementado    | Implementado  |
+| Claude Code                 | Implementado | Implementado | Implementado | Implementado | Implementado  | Experimental  | Implementado  | Implementado    | Testado       |
+| Google Antigravity          | Implementado | Implementado | Implementado | Implementado | Implementado  | Experimental  | Experimental  | Implementado    | Implementado  |
+| ChatGPT Desktop (Local MCP) | Experimental | Experimental | Experimental | Implementado | Não suportado | Não suportado | Não suportado | Implementado    | Experimental  |
+| MCP Stdio (Genérico)        | Testado      | Testado      | Testado      | Implementado | Não suportado | Não suportado | Não suportado | Implementado    | Não suportado |
 
 ## OpenAI Codex CLI
 
 **Evidência**
 
-- Plugin instalado: o Codex 0.178.0 executou prumo_init na pasta aberta (app-server, sem modelo).
+- Codex CLI 0.178.0 reconheceu o servidor stdio em um projeto descartável com CODEX_HOME isolado.
 - Codex CLI 0.178.0 leu a configuração gerada: `codex mcp list` e `codex mcp get prumo`.
 - Gravação, atualização e remoção cobertas em tests/install.test.ts.
 
@@ -34,7 +34,7 @@ Gerado por `node scripts/make-compat.mjs`. O mesmo conteúdo sai com `prumo capa
 **Evidência**
 
 - Manifesto aprovado por `claude plugin validate --strict .` (apenas aviso opcional de ícone).
-- Plugin instalado: a sessão do Claude Code 2.1.358 conectou o servidor com 24 ferramentas.
+- O validador estrito do Claude Code 2.1.358 reconheceu as quatro skills e o servidor do plugin gerado.
 - Claude Code 2.1.358 leu o servidor: `claude mcp get prumo` (aguardando a aprovação do usuário).
 - Comandos e agentes gerados aprovados por `claude plugin validate`.
 - Gravação, atualização e remoção cobertas em tests/install.test.ts.
@@ -50,7 +50,7 @@ Gerado por `node scripts/make-compat.mjs`. O mesmo conteúdo sai com `prumo capa
 **Evidência**
 
 - Gravação, atualização e remoção cobertas em tests/install.test.ts.
-- Plugin validado e instalado com agy 1.6.6: comandos listados, servidor iniciado e pasta aberta informada.
+- agy plugin validate --strict reconheceu quatro skills e um servidor no plugin gerado.
 - O trecho gerado usa o formato de mcp_config.json, distinto do mcp.json portátil.
 
 **Limites**

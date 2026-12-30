@@ -1,6 +1,6 @@
 ---
 name: code-reuse
-description: Procura função, componente ou biblioteca já existente antes de criar código e decide REUSE, EXTEND, REFACTOR ou CREATE. Não use em documentação ou configuração.
+description: Procura função, componente ou biblioteca já existente antes de criar código e decide REUSE, ADAPT, EXTEND, EXTRACT ou CREATE. Não use em documentação ou configuração.
 ---
 
 # Code Reuse
@@ -23,8 +23,8 @@ description: Procura função, componente ou biblioteca já existente antes de c
 2. Abra os candidatos nas linhas indicadas; nome parecido não prova equivalência.
 3. Compare entradas, saídas, efeitos e testes.
 4. Veja `libraries`: a dependência instalada pode resolver.
-5. Decida: `REUSE` usa como está; `EXTEND` acrescenta opção compatível; `REFACTOR` unifica clones; `CREATE` só sem candidato.
-6. Antes de `REFACTOR`, escreva teste que fixe o comportamento das duas versões.
+5. Decida: `REUSE` usa como está; `EXTEND` acrescenta opção compatível; `ADAPT` ajusta a borda, `EXTRACT` unifica clones; `CREATE` só sem candidato.
+6. Antes de `EXTRACT`, escreva teste que fixe o comportamento das duas versões.
 
 ## Saídas
 

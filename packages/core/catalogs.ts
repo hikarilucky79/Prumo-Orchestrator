@@ -195,7 +195,11 @@ export function selectSkillsContextual(
   opts: {
     goal: string;
     files?: string[];
+    preferred?: string;
     projectType?: string;
+    technologies?: string[];
+    stage?: string;
+    constraints?: string[];
     maxSkills?: number;
     /** Offers code-reuse when nothing matches. */
     fallback?: boolean;
@@ -216,7 +220,15 @@ export function selectSkillsContextual(
     Math.min(opts.maxSkills ?? 6, list.length || 1),
   );
   const files = opts.files ?? [];
-  const text = `${opts.goal} ${opts.projectType ?? ""}`;
+  const text = [opts.goal, opts.stage].join(" ");
+  const veto = [text, ...(opts.constraints ?? [])].join(" ");
+  const stack = terms(
+    [
+      opts.projectType,
+      ...(opts.technologies ?? []),
+      ...files.map((f) => f.split(".").at(-1)),
+    ].join(" "),
+  );
   const words = terms(text);
 
   type Scored = {
@@ -227,9 +239,13 @@ export function selectSkillsContextual(
 
   const candidates: Scored[] = [];
   for (const skill of list) {
-    if (excludedBy(skill, text)) continue;
+    if (excludedBy(skill, veto)) continue;
     let score = 0;
     const reasons: string[] = [];
+    if (opts.preferred === skill.name) {
+      score += 200;
+      reasons.push("especialidade do fluxo");
+    }
     const matched = skill.when.filter((phrase) => mentions(words, phrase));
     // "bug" and "defeito" are one concept and count once.
     const distinct = new Set(matched.map((m) => [...terms(m)].join(" ")));
@@ -245,6 +261,11 @@ export function selectSkillsContextual(
         score += 22;
         reasons.push(`${hint.label} (${file})`);
       }
+    }
+    const hints = score ? skill.when.filter((w) => mentions(stack, w)) : [];
+    if (hints.length) {
+      score += 10;
+      reasons.push("stack: " + hints.slice(0, 2).join(", "));
     }
     if (score > 0) {
       score += Math.round(skill.priority / 10);
@@ -269,7 +290,22 @@ export function selectSkillsContextual(
   const byName = new Map(list.map((s) => [s.name, s]));
 
   function canAddWithoutConflict(name: string) {
-    return detectSkillConflicts(list, [...selectedNames, name]).length === 0;
+    const all = new Set<string>(),
+      path = new Set<string>();
+    function compatible(n: string): boolean {
+      if (all.has(n)) return true;
+      const skill = byName.get(n);
+      if (!skill || path.has(n) || excludedBy(skill, veto)) return false;
+      path.add(n);
+      if (!skill.dependencies.every(compatible)) return false;
+      path.delete(n);
+      all.add(n);
+      return true;
+    }
+    return (
+      [...selectedNames, name].every(compatible) &&
+      !detectSkillConflicts(list, [...all]).length
+    );
   }
 
   for (const cand of candidates) {
@@ -475,7 +511,24 @@ export function selectAgentsForPlan(opts: {
     };
   const widest = Math.max(...parallelWaves.map((w) => w.length));
   const needed = opts.minParallelTasks ?? 2;
+  const agents = loadAgents();
+  const assignments = opts.tasks.map((t) => ({
+    taskId: t.id,
+    ...chooseAgent(t, agents),
+  }));
+  const profitable = parallelWaves.some(
+    (w) =>
+      w.length >= needed &&
+      w.some((id) => {
+        const t = opts.tasks.find((t) => t.id === id)!;
+        return (
+          t.files.length <= 20 &&
+          assignments.some((a) => a.taskId === id && a.agentId !== "main")
+        );
+      }),
+  );
   const obstacles = [
+    profitable ? "" : "custo de contexto sem especialização independente",
     opts.platformSupportsSubagents ? "" : "o host não declarou subagentes",
     opts.subagentsAuthorized ? "" : "a delegação não foi autorizada",
     opts.maxAgents > 1 ? "" : "maxAgents é 1",
@@ -487,7 +540,6 @@ export function selectAgentsForPlan(opts: {
   const risk = highRisk(opts.risks)
     ? " Há risco elevado: prefira revisão por outro agente ou pessoa."
     : "";
-  const agents = loadAgents();
   return {
     complexity,
     executionMode: delegate ? "native-subagents" : "sequential-roles",
@@ -497,10 +549,7 @@ export function selectAgentsForPlan(opts: {
         ? `Até ${Math.min(widest, opts.maxAgents)} tarefas independentes podem ocorrer juntas.`
         : `Execução sequencial: ${obstacles.join("; ")}.`) + risk,
     parallelWaves,
-    assignments: opts.tasks.map((t) => ({
-      taskId: t.id,
-      ...chooseAgent(t, agents),
-    })),
+    assignments,
   };
 }
 

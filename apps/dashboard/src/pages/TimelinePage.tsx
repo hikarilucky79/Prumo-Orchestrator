@@ -45,7 +45,6 @@ export function TimelinePage({ snapshot }: { snapshot: DashboardSnapshot }) {
       <EmptyState
         title="Sem eventos registrados"
         description="A linha do tempo mostra reservas, entregas e verificações do projeto."
-        commands={["prumo init", 'prumo plan "Seu objetivo"']}
       />
     );
   }

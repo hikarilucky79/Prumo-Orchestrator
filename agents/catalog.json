@@ -134,7 +134,7 @@
   },
   {
     "id": "ui-ux-designer",
-    "name": "UI/UX Designer",
+    "name": "UI Designer",
     "specialty": "design-system",
     "responsibilities": [
       "Definir hierarquia visual, fluxos de usuário, microinterações e consistência do sistema de design.",
@@ -452,5 +452,35 @@
     ],
     "executionLimits": "Não misturar novas funcionalidades com refatoração estrutural sem necessidade explícita.",
     "skills": ["refactoring", "code-reuse", "unit-testing", "final-review"]
+  },
+  {
+    "id": "ux-designer",
+    "name": "UX Designer",
+    "specialty": "responsive-design",
+    "responsibilities": ["Mapear ações, erros e recuperação na jornada."],
+    "activationConditions": ["Fluxo mobile, fricção ou navegação."],
+    "allowedTools": ["context", "skills", "analyze", "report"],
+    "fileScope": ["**/*.{html,tsx,jsx,vue,svelte}"],
+    "requiredContext": ["Jornada e dispositivos prioritários"],
+    "expectedResult": "Jornada concluída por teclado e toque",
+    "completionCriteria": ["Jornada concluída por teclado e toque"],
+    "executionLimits": "Respeitar arquivos da reserva e devolver evidências ao principal sem delegar.",
+    "skills": ["responsive-design", "accessibility"]
+  },
+  {
+    "id": "debugging-specialist",
+    "name": "Debugging Specialist",
+    "specialty": "debugging",
+    "responsibilities": [
+      "Isolar desvios, testar hipóteses e comprovar a causa."
+    ],
+    "activationConditions": ["Falha reproduzível ou regressão."],
+    "allowedTools": ["context", "skills", "analyze", "report"],
+    "fileScope": ["**/*"],
+    "requiredContext": ["Entrada mínima, esperado e observado"],
+    "expectedResult": "Reprodução corrigida com teste de regressão",
+    "completionCriteria": ["Reprodução corrigida com teste de regressão"],
+    "executionLimits": "Respeitar arquivos da reserva e devolver evidências ao principal sem delegar.",
+    "skills": ["debugging", "unit-testing"]
   }
 ]

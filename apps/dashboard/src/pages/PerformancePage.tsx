@@ -17,7 +17,6 @@ export function PerformancePage({ snapshot }: { snapshot: DashboardSnapshot }) {
       <EmptyState
         title="Sem métricas de desempenho"
         description="As durações aparecem aqui depois da primeira tarefa."
-        commands={["prumo init", 'prumo plan "Seu objetivo"']}
       />
     );
   }

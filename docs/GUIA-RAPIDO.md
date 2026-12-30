@@ -19,10 +19,6 @@ cd C:\projetos\minha-loja
 ```
 
 ```powershell
-prumo init
-```
-
-```powershell
 prumo configure claude-code
 ```
 
@@ -53,13 +49,9 @@ No Claude Code:
 /prumo-build Mostrar "Esgotado" quando o estoque for zero
 ```
 
-O agente analisa, planeja, implementa e entrega. Quando ele pedir as verificações, revise `prumo.checks.json` e rode no terminal:
+O agente planeja, implementa e valida. Ele revisa os scripts antes de executá-los com a sua autorização no ambiente. Para investigar uma falha, use `/prumo-debug`. Para simplificar preservando o comportamento, use `/prumo-refator`.
 
-```powershell
-prumo check --trust
-```
-
-Para revisar e concluir:
+Para revisar e concluir uma entrega, inclusive sem plano anterior, envie
 
 ```text
 /prumo-finish
@@ -75,8 +67,6 @@ Abra o endereço mostrado. A visão geral diz qual é o próximo passo e o que e
 
 ## Parar e voltar depois
 
-Feche o terminal quando quiser. Na próxima conversa, peça ao agente para chamar `prumo_status` e seguir o campo `next`. Se ele foi interrompido no meio de uma tarefa, rode antes `prumo resume`.
+Reabra a mesma pasta com o mesmo estado em `.prumo/` e peça ao agente para continuar com o comando original. Em caso de queda, confirme que a execução antiga parou. O agente pode retomar com uma nova reserva sem repetir as tarefas comprovadas.
 
-## Pedido pequeno?
-
-Para trocar um texto ou uma cor, peça direto ao agente, sem Prumo. O plano compensa quando há várias etapas, risco de regressão ou chance de a conversa ser interrompida.
+Mudanças pequenas usam uma tarefa com o principal.

@@ -80,7 +80,7 @@ function seedPopulatedProject(root: string) {
       files: ["result.md"],
       dependsOn: ["T2"],
       skills: ["quality-assurance"],
-      criteria: ["R3"],
+      criteria: ["R3", "R4"],
     },
   ];
   base.requirements = [
@@ -99,6 +99,7 @@ function seedPopulatedProject(root: string) {
       id: "R3",
       description: "Critérios de qualidade revisados",
     },
+    { ...firstReq, id: "R4", description: "Foco nos controles revisado" },
   ];
   dispatch(root, "plan", { contract: base });
 
@@ -170,6 +171,14 @@ test("navigates all 13 pages without errors, checks desktop/mobile layout and ca
       page.getByText("Implementar painel de controle responsivo").first(),
     ).toBeVisible();
 
+    // Two of three tasks and two of four requirements are complete.
+    await expect(page.getByText("4/7", { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("progressbar", {
+        name: "Tarefas concluídas e requisitos comprovados",
+      }),
+    ).toHaveAttribute("aria-valuenow", "57");
+
     for (const p of ALL_PAGES) {
       await page.locator(`nav a[href="#/${p.id}"]`).first().click();
       await expect(page.locator("header h1")).toHaveText(p.title);
@@ -177,6 +186,15 @@ test("navigates all 13 pages without errors, checks desktop/mobile layout and ca
         "aria-current",
         "page",
       );
+      if (p.id === "quality") {
+        await expect(page.getByText("Cobertura da revisão")).toBeVisible();
+        await expect(page.getByText("Estratégias por tarefa")).toBeVisible();
+        await expect(page.getByText("NOT_VERIFIED").first()).toBeVisible();
+        await expect(page.getByText(/Reuso de estilos/)).toBeVisible();
+        await expect(
+          page.getByText(/Erro numérico|Reprodução mínima/),
+        ).toHaveCount(0);
+      }
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth + 1,
       );
@@ -276,12 +294,30 @@ test("handles uninitialized empty state, demo banner and error retry flow", asyn
     // 1. Uninitialized project empty state
     await page.goto(server.url, { waitUntil: "networkidle" });
     await expect(page.getByText(/não inicializado/i)).toBeVisible();
-    await expect(page.getByText(/prumo init/i).first()).toBeVisible();
+    for (const p of ALL_PAGES) {
+      await page.goto(`${server.url}/#/${p.id}`);
+      await expect(page.locator("header h1")).toHaveText(p.title);
+      await expect(page.getByText(/prumo (init|analyze|plan)\b/i)).toHaveCount(
+        0,
+      );
+      if (!["agents", "skills", "workflows", "settings"].includes(p.id))
+        await expect(
+          page.getByText("/prumo-build Descreva o objetivo", { exact: true }),
+        ).toBeVisible();
+    }
 
     // 2. Demo mode explicit amber banner
-    await page.goto(`${server.url}/?demo=1#/overview`, {
-      waitUntil: "networkidle",
+    const snapshot = Promise.withResolvers<void>();
+    await page.route("**/api/snapshot?demo=1", async (route) => {
+      await snapshot.promise;
+      await route.continue();
     });
+    await page.goto(`${server.url}/?demo=1#/overview`);
+    try {
+      await expect(page.getByText("Carregando o projeto…")).toBeVisible();
+    } finally {
+      snapshot.resolve();
+    }
     await expect(
       page.getByText(/MODO DEMONSTRAÇÃO — dados ilustrativos isolados/),
     ).toBeVisible();

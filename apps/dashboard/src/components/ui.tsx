@@ -316,15 +316,15 @@ export function ErrorBanner({
   );
 }
 
+const buildExample = "/prumo-build Descreva o objetivo";
+
 export function EmptyState({
   title,
   description,
-  commands,
   action,
 }: {
   title: string;
   description: string;
-  commands?: string[];
   action?: ReactNode;
 }) {
   return (
@@ -334,21 +334,12 @@ export function EmptyState({
         <p className="mt-1.5 text-ui leading-relaxed text-ink-soft">
           {description}
         </p>
-        {commands && commands.length > 0 && (
-          <div className="mt-4 space-y-2">
-            {commands.map((cmd) => (
-              <div
-                key={cmd}
-                className="flex items-center justify-between gap-3 rounded-md border border-line bg-canvas px-3 py-2"
-              >
-                <code className="overflow-x-auto font-mono-num text-ui text-ink">
-                  {cmd}
-                </code>
-                <CopyButton text={cmd} label="Copiar" />
-              </div>
-            ))}
-          </div>
-        )}
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-md border border-line bg-canvas px-3 py-2">
+          <code className="overflow-x-auto font-mono-num text-ui text-ink">
+            {buildExample}
+          </code>
+          <CopyButton text={buildExample} label="Copiar" />
+        </div>
         {action && <div className="mt-5 flex flex-wrap gap-2">{action}</div>}
       </div>
     </div>

@@ -32,7 +32,10 @@ export function loadSkill(name: string, imports: Imported[]) {
   if (external) return external.body;
   if (!builtins.some((s) => s.name === name))
     throw Error("Skill ausente: " + name);
-  return read(base, "skills/" + name + "/SKILL.md");
+  return read(base, "skills/" + name + "/SKILL.md").replace(
+    /\bprumo_([a-z]+)\b/g,
+    "$1",
+  );
 }
 export function importSkill(dir: string, imports: Imported[]) {
   const meta = skillMetadataSchema.parse(
@@ -204,8 +207,15 @@ export function draft(
   index: Index,
   list: SkillMetadata[],
   profile?: ActiveProfile,
+  flow: Contract["flow"] = "build",
 ) {
-  const words = terms(goal);
+  const intent = {
+    build: "",
+    debug: "bug",
+    refator: "refatorar",
+    finish: "auditoria",
+  }[flow];
+  const words = terms(intent || goal);
   const [, projectType, acceptance, skill] = projectTypes.find(([w]) =>
     [...terms(w)].some((t) => words.has(t)),
   ) ?? [
@@ -215,24 +225,20 @@ export function draft(
     "code-reuse",
   ];
   const maxSkills = profile?.maxSkills ?? 4;
-  const contextual = selectSkillsContextual(list, { goal, maxSkills });
-  const selectedSkills: string[] = [];
-  for (const name of [skill, ...contextual.selected.map((s) => s.name)]) {
-    const meta = list.find((s) => s.name === name);
-    if (
-      meta &&
-      selectedSkills.length < maxSkills &&
-      !selectedSkills.includes(name) &&
-      !excludedBy(meta, goal) &&
-      !detectSkillConflicts(list, [...selectedSkills, name]).length
-    )
-      selectedSkills.push(name);
-  }
   const manifest = Object.entries(index)
     .filter(([path]) => path.endsWith("package.json"))
     .flatMap(([, e]) => e.dependencies);
+  const selectedSkills = selectSkillsContextual(list, {
+    goal,
+    preferred: skill,
+    projectType,
+    technologies: manifest,
+    stage: intent,
+    maxSkills,
+  }).selected.map((item) => item.name);
   return contract.parse({
     goal,
+    flow,
     projectType,
     expected: goal,
     features: [goal],
@@ -327,22 +333,28 @@ export function prepare(
       throw Error("Critério desconhecido");
     if (t.owner && t.owner !== "main" && !agents.some((a) => a.id === t.owner))
       throw Error("Agente desconhecido");
-    const taskGoal = c.goal + " " + t.description;
-    const chosen =
-      t.skills ??
-      selectSkillsContextual(list, {
-        goal: c.tasks.length > 1 ? t.description : taskGoal,
-        files: t.files,
-        maxSkills: opts?.maxSkills ?? 4,
-        fallback: false,
-      }).selected.map((s) => s.name);
-    const skills = resolveSkills(list, chosen, taskGoal);
+    const taskGoal = [c.goal, t.description, ...c.constraints].join(" ");
     const contextual = selectSkillsContextual(list, {
-      goal: c.goal + " " + t.description,
+      goal: [c.tasks.length > 1 ? t.description : taskGoal, ...t.outputs].join(
+        " ",
+      ),
       files: t.files,
       projectType: c.projectType,
-      maxSkills: Math.max(6, chosen.length),
+      technologies: c.technologies,
+      stage:
+        c.flow === "debug"
+          ? "bug"
+          : c.flow === "refator"
+            ? "refatorar"
+            : c.flow === "finish"
+              ? "revisão final"
+              : "",
+      constraints: [c.goal, ...c.constraints],
+      maxSkills: opts?.maxSkills ?? 4,
+      fallback: false,
     });
+    const chosen = t.skills ?? contextual.selected.map((s) => s.name);
+    const skills = resolveSkills(list, chosen, taskGoal);
     const reasonBySkill = new Map(
       contextual.selected.map((item) => [item.name, item.reason]),
     );
@@ -366,7 +378,7 @@ export function prepare(
       owner: t.owner,
     })),
     risks: c.risks,
-    maxAgents: c.maxAgents,
+    maxAgents: c.maxDepth === 0 ? 1 : c.maxAgents,
     platformSupportsSubagents: opts?.platformSupportsSubagents ?? false,
     subagentsAuthorized: opts?.subagentsAuthorized ?? false,
     minParallelTasks: opts?.minParallelTasks,

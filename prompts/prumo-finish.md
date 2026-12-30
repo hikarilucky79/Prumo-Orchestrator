@@ -1,29 +1,10 @@
-# PRUMO FINISH
+# /prumo-finish
 
-Revise a entrega, corrija o que estiver errado e conclua o plano somente com evidências atuais.
-
-- Projeto: `{{ROOT}}`
-- Observação: {{GOAL}}
-
-## Regras
-
-- Não conclua com requisito pendente, verificação falhando ou arquivo alterado depois da última validação.
-- Relate apenas problemas confirmados, com arquivo, linha e impacto.
-- Só chame a revisão de independente se outra pessoa ou outro agente a fez.
-
-## Etapas
-
-1. **Reler o contrato** — chame `prumo_status` e siga `next`. Use `view: "full"` apenas se precisar das evidências.
-2. **Inspecionar a mudança** — leia o diff real. Procure arquivos fora do escopo, restos temporários e erros sem tratamento.
-3. **Procurar regressões** — confira quem usa os contratos, tipos e rotas alterados.
-4. **Revisar a experiência** — se houver interface, teste teclado, telas estreitas e estados vazio, carregando e erro.
-5. **Revisar a segurança** — confira entradas externas, caminhos, permissões e credenciais.
-6. **Revisar o desempenho** — procure leituras repetidas, listas sem limite e trabalho desnecessário no caminho principal.
-7. **Corrigir** — para cada problema confirmado, chame `prumo_optimize` com a tarefa e o motivo, reserve com `prumo_build`, corrija e entregue com `prumo_report`.
-8. **Validar de novo** — rode os testes e, no terminal, `prumo check --trust`. Qualquer edição posterior invalida o resultado.
-9. **Atualizar a documentação** — somente a que a mudança tornou incorreta.
-10. **Concluir** — registre `prumo_review` com o que foi conferido e os problemas em aberto (`issues`). Depois chame `prumo_finish`. Se for recusado, a mensagem diz o que falta.
-
-## Resposta final
-
-Informe o estado final, cada requisito com sua evidência, os problemas corrigidos, o resultado das verificações e o que não foi testado.
+1. **Delimitar** — recupere pedido, decisões, tarefas, erros, provas e testes com status completo e handoff. Sem plano ou após entrega concluída, derive escopo verificável do projeto atual e crie um contrato de auditoria. Não fabrique um pedido anterior. Respeite prioridades adicionais.
+2. **Auditar funcionalidade** — confronte requisitos com o diff, dependentes e fluxos reais. Confira integrações, persistência, casos extremos, erros e entradas inválidas. Resolva tarefas pendentes antes de concluir.
+3. **Auditar arquitetura** — confira coesão, acoplamento, dependências circulares, duplicações, complexidade, abstrações, organização, reuso e manutenção.
+4. **Auditar interface** — quando aplicável teste hierarquia, tipografia, contraste, espaço, consistência, teclado, responsividade, microinterações, estados vazios, carregamento e erros.
+5. **Medir desempenho** — procure retenção de memória, CPU, renderização, rede e consultas redundantes, inicialização, bundle, recursos e algoritmos. Otimize com medidas comparáveis.
+6. **Revisar segurança** — verifique permissões, validação, exposição de dados, configuração, dependências e tratamento de erros.
+7. **Estabilizar** — para defeito confirmado use optimize com task e reason se entregue, reserve, corrija e prove. Evite retoques cosméticos. Atualize documentação afetada e repita tipos, lint, build, testes unitários, integração, E2E e regressões aplicáveis. Respeite o fluxo original em report.
+8. **Concluir** — registre review com actor, observation, issues e audit[{dimension,status,evidence}] nas dimensões de status.quality. Use PASSED, FAILED, BLOCKED, NOT_VERIFIED ou NOT_APPLICABLE e justifique. Só declare independência com revisor real distinto. Em impasse documente o bloqueio. Sem pendências, use finish e confirme COMPLETED.

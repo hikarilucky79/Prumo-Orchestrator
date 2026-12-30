@@ -78,3 +78,13 @@ O repositório analisado é tratado como não confiável.
 | Pacotes maliciosos            | Versões travadas e scripts de instalação desativados                                   |
 
 Limites conhecidos: o detector de segredos reconhece formatos comuns, não todos. Outro programa do mesmo usuário pode ler ou alterar `.prumo`. As verificações rodam com as permissões do usuário, sem isolamento.
+
+## Quatro fluxos
+
+`flows.ts` define nomes e descrições compartilhados. `prompts/common.md` reúne o ciclo de trabalho do host. O servidor MCP usa os mesmos validadores Zod e transações da CLI. A ferramenta inicial funciona mesmo sem memória. As ações seguintes preservam o fluxo de origem, inclusive quando finish retoma um debug.
+
+`reasoning.ts` cria na primeira seleção um índice invertido dos termos de `strategies/catalog.txt`. Cada grupo define categoria, pré-requisito, condição para evitar e validação. Cada linha define identificador estável, nome, gatilhos, procedimento e resultado. As relações são bidirecionais. A ordenação favorece termos do escopo, finalidade do fluxo, falhas e risco. Prioridade e custo relativo de 1 a 3 ajustam a classificação. Os orçamentos limitam quantas técnicas chegam à reserva. São instruções operacionais, sem chamadas de modelo por técnica. O host verifica as pré-condições semânticas.
+
+A delegação requer especialização útil, arquivos independentes e limite de contexto. O plano registra elegibilidade. Apenas a confirmação do host identifica um executor. A camada de protocolo não autentica as identidades declaradas. Uma falha repetida na mesma versão exige replanejamento. Tentativas continuam limitadas após a mudança de hipótese.
+
+A tabela opcional `skill_body` separa os procedimentos importados dos metadados. Conteúdos antigos embutidos no checkpoint são separados na próxima transação. As 25 skills nativas continuam em arquivos. A memória legível inclui as 14 dimensões de qualidade e o resumo de transferência, com origem e provas no mesmo SQLite. Para compartilhar estado use a mesma versão do servidor nos ambientes.

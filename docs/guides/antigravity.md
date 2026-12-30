@@ -21,13 +21,7 @@ A entrada vale para um projeto, porque contém o caminho dele. Para usar outro, 
 
 ## Usar
 
-```text
-PRUMO BUILD: adicionar filtro por categoria na lista de produtos
-```
-
-```text
-PRUMO FINISH
-```
+O configurador grava as quatro skills em `.agents/skills/`. Escolha `/prumo-build`, `/prumo-debug`, `/prumo-refator` ou `/prumo-finish` no menu de comandos.
 
 ## O que foi testado
 

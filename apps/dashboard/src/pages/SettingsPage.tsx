@@ -19,7 +19,7 @@ const CAP_KEYS = [
   { key: "rules", label: "Regras" },
   { key: "hooks", label: "Hooks" },
   { key: "subagents", label: "Subagentes" },
-  { key: "twoPromptCommands", label: "Prompts" },
+  { key: "fourPromptCommands", label: "Prompts" },
   { key: "manifest", label: "Manifesto" },
 ] as const;
 
@@ -158,12 +158,8 @@ export function SettingsPage({
             ))}
           </dl>
           <p className="border-t border-line px-4 py-3 text-xs text-ink-muted">
-            As verificações obrigatórias são iguais em todos os perfis. Para
-            trocar, use{" "}
-            <code className="font-mono-num text-ink-soft">
-              prumo profile ECONOMY
-            </code>
-            , BALANCED ou MAXIMUM.
+            As verificações obrigatórias são iguais em todos os perfis. O plano
+            ajusta a profundidade de FAST a MAXIMUM.
           </p>
         </Panel>
       )}

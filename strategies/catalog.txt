@@ -1,0 +1,220 @@
+#computacional|Requisitos observáveis|Mudança literal sem lógica|Conferir cobertura das entradas e saídas
+S001|Decomposição|módulo funcionalidade build|Separe entregas por resultado observável|Partes verificáveis
+S002|Abstração|abstração padrão|Isole o contrato estável das variações|Detalhes locais
+S003|Generalização|variante comum|Valide a regra em dois casos distintos|Regra compartilhável
+S004|Reconhecimento de padrões|similar padrão|Compare formas e efeitos recorrentes|Padrão confirmado
+S005|Simulação manual|estado passo|Trace uma entrada pequena até a saída|Traço reproduzível
+S006|Redução|problema conhecido|Transforme a entrada num caso resolvido|Solução equivalente
+S007|Modelagem de estados|fluxo transição|Enumere estados e transições válidas|Fluxo explícito
+S008|Representação|formato estrutura|Escolha a estrutura pelas operações dominantes|Modelo adequado
+S009|Divisão por fronteiras|limite camada|Marque entradas que cruzam camadas|Responsabilidades claras
+S010|Casos mínimos|mínimo exemplo|Remova variáveis sem mudar o resultado|Exemplo pequeno
+#lógica|Premissas identificáveis|Premissas inacessíveis|Tentar refutar com um contraexemplo
+S011|Dedução|regra dedução|Aplique cada premissa ao caso concreto|Conclusão necessária
+S012|Indução|amostra indução|Compare exemplos e busque uma exceção|Hipótese delimitada
+S013|Abdução|sintoma hipótese|Escolha a explicação com menos suposições|Hipótese testável
+S014|Invariantes|estado invariante|Verifique a propriedade antes e após cada passo|Estado válido
+S015|Contradição|impossível conflito|Assuma o oposto e derive incompatibilidades|Premissa descartada
+S016|Tabela de decisão|condição permissão|Cruze condições e ações possíveis|Regras completas
+S017|Álgebra booleana|booleano predicado|Simplifique condições comparando tabelas verdade|Predicado equivalente
+S018|Pré-condições|entrada inválida|Declare o que precisa valer na entrada|Falha antecipada
+S019|Pós-condições|retorno saída|Confira os efeitos de cada retorno|Saída válida
+S020|Exaustividade|enum variante|Cubra todos os membros da união|Nenhum caso perdido
+#matemática|Domínio e unidades definidos|Ausência de grandezas ou relações|Comparar com oráculo pequeno e limites
+S021|Análise dimensional|unidade tempo|Converta unidades na fronteira|Escala consistente
+S022|Aritmética fixa|preço moeda|Calcule em unidades mínimas inteiras|Total exato
+S023|Erro numérico|precisão decimal|Propague limites de erro no cálculo|Tolerância explícita
+S024|Combinatória|combinação permutação|Calcule cardinalidade antes de enumerar|Espaço conhecido
+S025|Probabilidade condicional|probabilidade risco|Separe taxas base de eventos condicionais|Estimativa calibrada
+S026|Estatística robusta|medição amostra|Compare mediana e percentis do mesmo cenário|Dispersão visível
+S027|Teoria dos grafos|grafo rede|Modele nós e arestas dirigidas|Relações navegáveis
+S028|Teoria dos conjuntos|conjunto duplicação|Compare interseção e diferença de coleções|Itens únicos
+S029|Análise de intervalos|intervalo faixa|Defina extremos inclusivos e exclusivos|Fronteiras corretas
+S030|Transformações geométricas|3d matriz|Fixe referencial e ordem das matrizes|Coordenadas coerentes
+#algoritmos|Tamanho da entrada e restrições|Operação trivial já atendida pela biblioteca|Comparar tempo, memória e saída com versão simples
+S031|Divide and Conquer|dividir partição|Resolva subpartes disjuntas e combine resultados|Problema reduzido
+S032|Programação dinâmica|subproblema recorrência tabulação|Tabule soluções sobrepostas na ordem das dependências|Recorrência sem repetição
+S033|Memoização|memoização repetição|Guarde resultados puros por chave completa|Menos recomputação
+S034|Busca binária|ordenado busca|Reduza pela metade o intervalo monotônico|Busca logarítmica
+S035|Busca em largura|distância caminho|Expanda vizinhos por nível em grafo sem peso|Menor número de passos
+S036|Busca em profundidade|ciclo árvore|Visite descendentes marcando a pilha ativa|Ciclos identificados
+S037|Ordenação topológica|dependência dag|Retire vértices sem predecessores em sequência|Ordem executável
+S038|Algoritmo guloso|guloso escolha|Demonstre propriedade de troca antes da decisão local|Escolha ótima justificável
+S039|Janela deslizante|janela sequência|Atualize os extremos mantendo agregado parcial|Varredura linear
+S040|Complexidade temporal e espacial|complexidade algoritmo assintótico|Conte operações e alocações por tamanho de entrada|Limites assintóticos
+#paradigmas|Estilo e contratos locais conhecidos|Reescrita global sem ganho|Comparar efeitos e tipos nos chamadores
+S041|Programação funcional|puro transformação|Separe transformação pura dos efeitos|Função determinística
+S042|Orientação a objetos|classe objeto|Agrupe estado e comportamento relacionado|Objeto coeso
+S043|Programação declarativa|declarativo consulta|Expresse o resultado como relação ou regra|Intenção explícita
+S044|Programação imperativa|mutação ordem|Ordene efeitos em passos locais explícitos|Sequência previsível
+S045|Programação reativa|evento stream|Modele assinaturas e descarte ao sair|Atualização consistente
+S046|Composição sobre herança|herança composição|Injete comportamento por colaboradores|Hierarquia reduzida
+S047|Encapsulamento|encapsular privado|Oculte dados mutáveis atrás de operações válidas|Estado protegido
+S048|Polimorfismo|variante estratégia|Substitua condicionais repetidas por contrato comum|Extensão localizada
+S049|Tipos algébricos|tipo união|Represente alternativas com discriminante|Estados impossíveis excluídos
+S050|Imutabilidade|imutável compartilhado|Publique valores estáveis sem mutação posterior|Leitura previsível
+#arquitetura|Mapa de dependências|Mudança interna sem impacto em fronteiras|Inspecionar grafo e testar contratos externos
+S051|Clean Architecture|arquitetura camada|Direcione dependências externas para portas do domínio|Domínio isolado
+S052|Domain-Driven Design|domínio negócio|Delimite contextos e nomeie conceitos com o produto|Linguagem consistente
+S053|Design Patterns|padrão design|Compare problema recorrente com padrão e alternativa direta|Estrutura justificada
+S054|Inversão de dependências|acoplamento inversão|Faça consumidores definirem a porta necessária|Dependência invertida
+S055|Separação de responsabilidades|responsabilidade refator|Separe motivos independentes de mudança|Maior coesão
+S056|Modularização|módulo modular|Agrupe consumidores da mesma política|API menor
+S057|Arquitetura orientada a eventos|evento assíncrono|Defina produtores, assinantes e garantias de entrega|Integração desacoplada
+S058|Adaptador|adaptador integração|Traduza formatos no limite externo|Modelo interno preservado
+S059|Detecção de ciclos|circular ciclo|Trace o caminho de volta e extraia o contrato compartilhado|Grafo acíclico
+S060|Registro de decisão|alternativa arquitetura|Anote contexto, opções, decisão e consequências|Escolha auditável
+#engenharia|Contrato ou comportamento atual|Mudança sem código ou contrato|Executar suíte de consumidores e revisar diff
+S061|SOLID|classe responsabilidade|Separe responsabilidades e teste substituição de implementações|Interfaces coesas
+S062|DRY|duplicação repetido|Centralize a mesma regra com os mesmos motivos de mudança|Uma fonte de verdade
+S063|KISS|simplificar refator|Elimine indireções e compare caminhos de execução|Menor complexidade
+S064|YAGNI|desnecessário abstração|Remova extensões sem consumidor após busca estrutural|Menos código ocioso
+S065|Design by Contract|contrato api|Documente e verifique condições de entrada e saída|Obrigações claras
+S066|Tipagem estática|tipo typescript|Estreite tipos desconhecidos antes do uso|Erros detectáveis no compilador
+S067|Extração de função|função extrair|Nomeie um bloco coeso e explicite parâmetros|Função testável
+S068|Refatoração incremental|refator refatoração|Mude uma responsabilidade e rode a caracterização|Comportamento preservado
+S069|Análise de código morto|inutilizado remover|Procure referências dinâmicas e públicas antes de apagar|Remoção segura
+S070|Documentação executável|documentação readme|Execute exemplos no ambiente limpo|Instruções reproduzíveis
+#reutilização|Inventário de código e dependências|Candidato incompatível com os contratos|Testar candidato contra consumidores antigos e novos
+S071|Reuso direto|reuse reutilizar|Compare assinatura, efeitos e limites no chamador|Uso sem cópia
+S072|Adaptação local|adaptar formato|Converta argumentos na borda do consumidor|Contrato original intacto
+S073|Extensão compatível|adicionar estender|Acrescente comportamento preservando padrões existentes|Novos casos atendidos
+S074|Extração compartilhada|clone duplicação|Compare corpos e isole a responsabilidade comum|Duplicação reduzida
+S075|Busca estrutural|símbolo ast|Localize declarações, referências e testes pela árvore|Mapa de candidatos
+S076|Reuso de componentes|componente frontend|Confira propriedades, slots e estados suportados|Interface consistente
+S077|Reuso de hooks|hook react|Compare dependências e ciclo de vida antes de compartilhar|Efeitos controlados
+S078|Biblioteca instalada|pacote biblioteca|Confirme versão, licença e API local|Dependência adicional evitada
+S079|Reuso de estilos|token estilo css tema|Associe valores aos tokens semânticos existentes|Estilo integrado
+S080|Reuso de fixtures|fixture teste|Reaproveite construtores isolando estado mutável|Teste independente
+#otimização|Carga representativa e medida inicial|Ausência de gargalo mensurável|Repetir a mesma carga e comparar distribuição
+S081|Profiling|desempenho lento cpu|Capture amostras durante o fluxo mais usado|Gargalo localizado
+S082|Orçamento de memória|memória heap|Meça pico e retenção depois de liberar recursos|Limite de alocação
+S083|Carregamento sob demanda|inicialização bundle|Adie recursos fora do primeiro uso|Menor custo inicial
+S084|Processamento em lote|lote requisição|Agrupe chamadas respeitando a latência máxima|Menos viagens
+S085|Cache com invalidação|cache índice|Associe cada entrada à versão das fontes|Reuso atualizado
+S086|Virtualização|lista renderização|Renderize somente itens visíveis e margem|Custo limitado pela janela
+S087|Processamento incremental|incremental alteração|Recalcule apenas dependentes alterados|Menor trabalho repetido
+S088|Eliminação de alocações|alocação coleta|Remova temporários no trecho quente|Menos pressão de coleta
+S089|Compressão|compressão tamanho|Compare custo de compactar com bytes poupados|Transferência menor
+S090|Benchmark controlado|benchmark tempo|Fixe entrada e ambiente e repita medições|Comparação reproduzível
+#concorrência|Tarefas ou recursos compartilhados|Fluxo puramente sequencial sem disputa|Intercalar operações sob carga e verificar invariantes
+S091|Exclusão mútua|corrida lock|Proteja a menor região crítica|Escrita serializada
+S092|Controle otimista|versão conflito|Compare versão imediatamente antes de confirmar|Atualização preservada
+S093|Paralelismo limitado|paralelo concorrência|Limite tarefas em voo pela capacidade do recurso|Concorrência previsível
+S094|Contrapressão|fila produtor|Pause o produtor quando a fila atingir o limite|Fila limitada
+S095|Cancelamento cooperativo|cancelar abort|Propague sinal e libere recursos na saída|Trabalho interrompível
+S096|Ordenação de bloqueios|deadlock bloqueio|Adquira recursos sempre na mesma ordem|Sem espera circular
+S097|Passagem de mensagens|worker mensagem|Troque mensagens imutáveis com identificação|Estado isolado
+S098|Operações atômicas|atômico contador|Use primitiva indivisível para ler e atualizar|Contagem consistente
+S099|Concorrência estruturada|promessa assíncrono|Aguarde ou cancele todos os filhos ao sair|Sem tarefas órfãs
+S100|Particionamento de trabalho|partição paralelo|Distribua faixas disjuntas com custo similar|Carga equilibrada
+#dados|Esquema e consultas conhecidos|Sem persistência ou transformação|Validar integridade, plano de consulta e reversão
+S101|Normalização|tabela redundância|Separe relações por dependência funcional|Menos anomalias
+S102|Índice composto|sql índice|Ordene chaves pelos filtros e confira o plano|Menos varreduras
+S103|Transações|sqlite transação|Confirme alterações relacionadas numa única transação|Persistência íntegra
+S104|Migração reversível|migração esquema|Teste atualização e restauração sobre cópia|Dados recuperáveis
+S105|Integridade referencial|chave relação|Defina restrições e política de remoção|Sem referências órfãs
+S106|Paginação por cursor|paginação cursor|Use chave estável com desempate único|Páginas sem saltos
+S107|Análise de N+1|consulta banco|Conte consultas por registro e carregue relações em lote|Consultas limitadas
+S108|Evolução de esquema|versão formato|Leia formato anterior e grave versão explícita|Compatibilidade de leitura
+S109|Validação de ingestão|importar ingestão|Separe registros inválidos antes de persistir|Lote consistente
+S110|Deduplicação de dados|duplicado registro|Escolha chave de identidade e regra de precedência|Registros únicos
+#depuração|Sintoma e resultado esperado|Ausência de falha ou divergência|Repetir reprodução antes e depois e executar regressão
+S111|Reprodução mínima|debug bug erro|Fixe ambiente, entrada e sequência que falham|Falha reproduzível
+S112|Análise de causa raiz|debug falha causa|Trace o primeiro desvio e prove a relação causal|Causa distinta do sintoma
+S113|Bisseção|regressão versão|Compare revisões em cópia isolada dividindo o intervalo|Primeira versão afetada
+S114|Rastreamento de fluxo|log stack|Correlacione chamadas com identificador sanitizado|Caminho do erro
+S115|Teste de hipótese|hipótese debug|Preveja um efeito e altere uma variável por vez|Explicação confirmada ou rejeitada
+S116|Isolamento de componentes|isolamento integração|Substitua uma fronteira por resposta controlada|Componente responsável
+S117|Diagnóstico de vazamento|memória vazamento|Compare objetos retidos após ciclos idênticos|Retentor identificado
+S118|Reprodução de corrida|intermitente corrida|Controle relógio e ordem de conclusão|Intercalação causadora
+S119|Comparação de ambiente|configuração compilação|Compare versões, flags e dependências sem segredos|Divergência ambiental
+S120|Análise de regressões|regressão falha|Contraste comportamento com última referência válida|Mudança causadora
+#testes|Resultado esperado observável|Oráculo indefinido|Forçar uma falha conhecida e conferir detecção
+S121|Test-Driven Development|tdd teste|Escreva teste vermelho, implemente o mínimo e refatore|Teste verde discriminante
+S122|Behavior-Driven Development|bdd comportamento|Descreva contexto, ação e resultado em exemplo executável|Aceite legível
+S123|Caracterização|refator legado|Capture saídas e efeitos atuais antes de editar|Referência de comportamento
+S124|Valores de fronteira|limite borda|Teste abaixo, no limite e acima|Extremos cobertos
+S125|Partições de equivalência|entrada classe|Teste representante de cada classe válida e inválida|Cobertura sem repetição
+S126|Testes de propriedade|propriedade invariante|Gere entradas e reduza contraexemplos|Propriedade verificada
+S127|Teste de contrato|api contrato|Execute expectativas do consumidor no provedor|Compatibilidade comprovada
+S128|Teste de integração|integração persistência|Exercite componentes reais com recurso descartável|Fronteira validada
+S129|Teste ponta a ponta|e2e jornada|Percorra a ação principal pela interface pública|Jornada comprovada
+S130|Teste de regressão|debug regressão|Fixe o cenário original e confira o erro antes da correção|Recorrência detectável
+#segurança|Fronteira de confiança definida|Sem nova exposição ou dado sensível|Testar permissões negativas e revisar saídas sanitizadas
+S131|Validação de entrada|entrada segurança|Recuse formato inesperado antes de processar|Entrada conforme esquema
+S132|Privilégio mínimo|permissão acesso|Conceda somente ações exigidas pelo recurso|Acesso limitado
+S133|Autorização por objeto|autorização conta|Valide titularidade em cada operação|Contas isoladas
+S134|Minimização de dados|privacidade dado|Retenha apenas campos necessários e por prazo definido|Menor exposição
+S135|Redação de logs|segredo log|Remova credenciais antes de serializar|Diagnóstico sanitizado
+S136|Consultas parametrizadas|sql parâmetro|Separe parâmetros do texto da consulta|Dados tratados como valores
+S137|Codificação de saída|html saída|Use renderização textual no contexto de destino|Texto inerte
+S138|Sessões seguras|sessão autenticação|Verifique expiração e revogação no servidor|Sessão encerrável
+S139|Dependências confiáveis|dependência segurança|Confira origem, lockfile e avisos aplicáveis|Versões rastreáveis
+S140|Falha segura|permissão erro|Negue a operação quando faltar decisão de acesso|Acesso conservador
+#resiliência|Modos de falha conhecidos|Operação local sem falha recuperável|Simular indisponibilidade e restaurar serviço
+S141|Idempotência|repetição reenvio|Associe uma chave única ao efeito confirmado|Uma aplicação por pedido
+S142|Timeout|rede timeout|Atribua prazo e libere recursos ao expirar|Espera limitada
+S143|Retentativa com recuo|transitório rede|Repita apenas operações seguras com espera crescente e limite|Recuperação limitada
+S144|Circuit breaker|indisponível serviço|Interrompa chamadas após falhas consecutivas e teste recuperação|Falhas contidas
+S145|Degradação controlada|fallback indisponível|Preserve fluxo essencial sem dependência opcional|Serviço parcial explícito
+S146|Checkpoint|retomar interrupção|Persista posição e valide a versão ao retomar|Continuidade segura
+S147|Escrita atômica|arquivo atômico|Grave temporário no mesmo volume e renomeie|Arquivo completo
+S148|Restauração|backup recuperação|Restaure cópia em área isolada e confira integridade|Recuperação comprovada
+S149|Observabilidade|monitoramento métrica|Registre eventos, duração e resultado sanitizados|Estado verificável
+S150|Isolamento de falhas|falha parcial|Limite o impacto por recurso independente|Fluxos vizinhos preservados
+#interface|Fluxo visual ou interativo|Projeto sem interface|Testar teclado, telas estreitas e estados adversos
+S151|Design Thinking|ux design|Observe a tarefa, prototipe e teste a hipótese de uso|Fluxo orientado à pessoa
+S152|Hierarquia visual|landing visual design|Priorize título e ação principal por escala e contraste|Foco claro
+S153|Responsividade|mobile responsivo|Teste larguras extremas e conteúdo longo|Layout sem corte
+S154|Acessibilidade por teclado|acessibilidade teclado|Percorra controles e confira foco visível|Jornada sem mouse
+S155|Semântica acessível|aria formulário|Associe rótulos, erros e nomes aos controles nativos|Controles identificáveis
+S156|Contraste|contraste cor|Meça texto, controles e estados sobre o fundo real|Leitura verificável
+S157|Tipografia|fonte tipografia|Ajuste escala e comprimento de linha sob zoom|Texto legível
+S158|Ritmo espacial|espaçamento layout|Alinhe grupos pela escala de espaçamento existente|Agrupamento coerente
+S159|Estados de interface|carregamento vazio|Exercite espera, ausência, erro e nova tentativa|Feedback recuperável
+S160|Microinterações|animação interação|Dê retorno imediato e respeite movimento reduzido|Resposta perceptível
+#produto|Necessidade do usuário|Manutenção puramente interna|Percorrer jornada e confrontar critérios de aceitação
+S161|Jornada do usuário|jornada fluxo|Mapeie entrada, ação, confirmação e retorno|Fluxo completo
+S162|Critérios de aceitação|requisito build|Converta intenção em sinais observáveis|Resultado verificável
+S163|Escopo mínimo|escopo mínimo|Retenha o menor fluxo que entrega o objetivo|Entrega utilizável
+S164|Priorização por impacto|prioridade impacto|Ordene por benefício, dependência e risco|Ordem justificada
+S165|Trabalho a realizar|produto necessidade|Identifique a tarefa que motiva o pedido|Objetivo concreto
+S166|Teste de usabilidade|usabilidade ux|Observe execução sem instrução adicional|Atritos identificados
+S167|Métrica de sucesso|métrica sucesso|Defina evento, denominador e janela de medida|Indicador interpretável
+S168|Análise de abandono|conversão abandono|Compare transições do funil com dados disponíveis|Etapa problemática
+S169|Conteúdo orientado à ação|landing texto|Nomeie ação, efeito e próximo passo|Chamada compreensível
+S170|Descoberta de restrições|restrição ambiente|Confira plataforma, recursos e políticas antes da escolha|Solução viável
+#estratégia|Decisão com alternativas|Escolha trivial já prescrita|Conferir decisão contra restrições e cenário adverso
+S171|Primeiros princípios|restrição fundamento|Separe requisitos essenciais de convenções acidentais|Premissas claras
+S172|Pensamento inverso|risco falha|Liste formas de falhar e derive salvaguardas|Riscos mitigáveis
+S173|Pensamento lateral|alternativa bloqueio|Reformule o objetivo e procure outra via compatível|Alternativa viável
+S174|Pensamento sistêmico|integração sistema|Trace impactos entre consumidores e recursos|Efeitos mapeados
+S175|Pensamento de segunda ordem|impacto consequência|Projete consequências da mudança nas próximas operações|Custos futuros visíveis
+S176|Avaliação de trade-offs|arquitetura alternativa|Compare opções pelos mesmos critérios de custo e risco|Decisão justificável
+S177|Pré-mortem|risco migração|Imagine a entrega falhando e enumere sinais prévios|Plano preventivo
+S178|Análise de sensibilidade|incerteza custo|Varie premissas críticas dentro de limites plausíveis|Decisão robusta
+S179|Custo de oportunidade|prioridade custo|Compare benefício com trabalho deslocado|Prioridade fundamentada
+S180|Reversibilidade|reversão migração|Planeje retorno e verifique compatibilidade dos dados|Mudança reversível
+#orquestração|Escopo e responsáveis conhecidos|Tarefa única de baixo risco|Conferir reservas, dependências e resultados consolidados
+S181|Planejamento hierárquico|plano tarefas|Vincule objetivo, entregas, tarefas e critérios|Plano rastreável
+S182|Delegação seletiva|agente delegação|Compare custo de contexto e benefício especialista|Responsabilidade adequada
+S183|Ondas independentes|paralelo agente|Agrupe apenas arquivos disjuntos com pré-requisitos concluídos|Execução sem choque
+S184|Reserva temporária|reserva lease|Entregue identificador e prazo e recuse retorno expirado|Posse inequívoca
+S185|Contexto mínimo|contexto agente|Envie trechos, restrições e critérios da tarefa|Menos contexto redundante
+S186|Consolidação|agente integração|Confronte retornos com contratos e teste em conjunto|Alterações integradas
+S187|Revisão independente|finish revisão|Separe autoria da verificação quando disponível|Parecer atribuível
+S188|Cancelamento em cascata|cancelar dependência|Interrompa trabalhadores e invalide reservas dependentes|Sem retorno tardio
+S189|Transferência de contexto|handoff retomar|Registre progresso e confira revisão na troca de host|Retomada informada
+S190|Partição de escopo|arquivo conflito|Atribua cada arquivo a uma única reserva por vez|Edição exclusiva
+#metacognição|Evidências da execução|Ausência de histórico ou resultado|Conferir próxima ação com as evidências atuais
+S191|Replanejamento adaptativo|replanejar bloqueio|Altere hipótese ou ordem conforme a nova evidência|Próximo passo viável
+S192|Detecção de estagnação|repetição falha|Compare erros e versões antes de repetir|Tentativa inútil evitada
+S193|Retrospectiva|finish aprendizado|Registre decisão reutilizável e seu limite|Conhecimento duradouro
+S194|Calibração de confiança|incerteza evidência|Separe fatos medidos de inferências|Relato calibrado
+S195|Revisão de premissas|hipótese replanejar|Revalide a suposição que orientou a última mudança|Premissa atualizada
+S196|Verificação de cobertura|finish requisito|Relacione cada requisito à prova atual e liste lacunas|Pendências explícitas
+S197|Critério de parada|limite tentativa|Pare ao satisfazer critérios ou documentar bloqueio real|Execução finita
+S198|Compactação de contexto|contexto resumo|Preserve decisões e descarte repetições antigas|Resumo recuperável
+S199|Análise de desvio|estimativa medição|Compare custo previsto e medido e ajuste o orçamento|Previsão revisada
+S200|Auditoria de evidências|finish auditoria|Confira hash, escopo e data de cada prova|Entrega rastreável

@@ -58,10 +58,17 @@ export function AgentsPage({ snapshot }: { snapshot: DashboardSnapshot }) {
           {executionModeLabel(snapshot.status?.executionMode)}.
         </strong>{" "}
         {realDelegation
-          ? "O host informou suporte e autorização para subagentes neste plano."
+          ? "Delegação autorizada. Os cartões mostram tarefas por especialidade. A página Qualidade identifica executores informados pelo host."
           : "Estes papéis orientam o agente principal, que executa uma tarefa por vez. Nenhum subagente foi criado."}
       </p>
 
+      {jobs
+        .filter((j) => j.state === "RUNNING" && j.worker)
+        .map((j) => (
+          <p key={j.id} className="break-all text-ui">
+            Executor confirmado · {j.worker} · {j.id}
+          </p>
+        ))}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SearchInput
           value={query}
@@ -102,7 +109,7 @@ export function AgentsPage({ snapshot }: { snapshot: DashboardSnapshot }) {
                 {isAssignedRunning ? (
                   <Badge tone="blue">
                     <StatusDot tone="blue" pulse />
-                    Em uso
+                    Tarefa em andamento
                   </Badge>
                 ) : st && st.done > 0 ? (
                   <Badge tone="ok">{st.done} concluída(s)</Badge>

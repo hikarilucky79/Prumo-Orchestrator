@@ -15,7 +15,14 @@ import { join } from "node:path";
 import { digest, sensitive } from "./safety.js";
 import { catalog, type Imported } from "./planner.js";
 import type { ProfileState } from "./profiles.js";
-import type { Stage, Job, Contract, Check } from "./schema.js";
+import {
+  dimensions,
+  type AuditItem,
+  type Stage,
+  type Job,
+  type Contract,
+  type Check,
+} from "./schema.js";
 import type { Entry, FileCache, FileMeta, Index } from "./analysis.js";
 
 const schemaVersion = 2;
@@ -25,6 +32,13 @@ export type State = {
   stage: Stage;
   revision: number;
   contract?: Contract;
+  previous?: {
+    revision: number;
+    goal: string;
+    stage: Stage;
+    proofs: string[];
+    checks: string[];
+  }[];
   jobs: Job[];
   complexity?: string;
   executionMode?: "main-only" | "native-subagents" | "sequential-roles";
@@ -51,6 +65,7 @@ export type State = {
     actor: string;
     observation: string;
     issues: string[];
+    audit?: AuditItem[];
     hash: string;
   };
   principal?: string;
@@ -96,6 +111,52 @@ export function requirements(s: State) {
     }) ?? []
   );
 }
+const coverage: Partial<Record<Check["kind"], AuditItem["dimension"]>> = {
+  test: "functionality",
+  typecheck: "correctness",
+  regression: "correctness",
+  lint: "organization",
+  duplication: "reuse",
+  complexity: "maintainability",
+};
+export function quality(s: State): AuditItem[] {
+  const reqs = requirements(s);
+  return dimensions.map((dimension) => {
+    const manual = s.review?.audit?.find((a) => a.dimension === dimension);
+    const checks = s.checks.filter(
+      (c) => (coverage[c.kind] ?? c.kind) === dimension && c.hash === s.hash,
+    );
+    const failed = checks.find((c) => !c.passed);
+    if (failed)
+      return {
+        dimension,
+        status: failed.detail === "exit" ? "FAILED" : "BLOCKED",
+        evidence: failed.id + " · " + failed.detail,
+      };
+    if (manual && manual.status !== "PASSED") return manual;
+    if (dimension === "requirements") {
+      const count = reqs.filter((r) => r.state === "VERIFIED").length;
+      return {
+        dimension,
+        status:
+          reqs.length > 0 && count === reqs.length
+            ? "PASSED"
+            : s.stage === "FAILED"
+              ? "FAILED"
+              : s.stage === "BLOCKED"
+                ? "BLOCKED"
+                : "NOT_VERIFIED",
+        evidence: count + "/" + reqs.length,
+      };
+    }
+    if (manual) return manual;
+    return {
+      dimension,
+      status: checks.length ? "PASSED" : "NOT_VERIFIED",
+      evidence: checks.map((c) => c.id).join(", ") || "Sem evidência atual",
+    };
+  });
+}
 export function summary(s: State, includeLiveTiming = true) {
   const measured = s.jobs.filter(
     (j) =>
@@ -125,9 +186,11 @@ export function summary(s: State, includeLiveTiming = true) {
   return {
     revision: s.revision,
     stage: s.stage,
-    profile: s.profile?.name ?? "BALANCED",
+    profile: s.profile?.name ?? s.jobs[0]?.level ?? "STANDARD",
     goal: s.contract?.goal,
     complexity: s.complexity,
+    flow: s.contract?.flow,
+    quality: quality(s),
     executionMode: s.executionMode,
     realDelegation: s.realDelegation ?? false,
     parallelWaves: s.parallelWaves ?? [],
@@ -177,6 +240,11 @@ export function handoff(s: State) {
     "# Prumo",
     s.contract?.goal ?? "Sem objetivo",
     "Estado: " + s.stage,
+    ...(s.previous ?? [])
+      .slice(-3)
+      .map((p) => "Anterior · " + p.goal + " · " + p.stage),
+    ...requirements(s).map((r) => r.id + " " + r.state + " · " + r.acceptance),
+    ...s.checks.map((c) => c.id + " " + (c.passed ? "PASSED" : "FAILED")),
     ...s.jobs.map(
       (t) =>
         "- " +
@@ -185,6 +253,10 @@ export function handoff(s: State) {
         t.state +
         " · " +
         t.description +
+        " · " +
+        [t.level, ...(t.strategies ?? []), ...t.skills, t.worker, t.reason]
+          .filter(Boolean)
+          .join(", ") +
         (t.errors.length ? " · " + t.errors.join(", ") : ""),
     ),
     "Próximas tarefas: " +
@@ -257,6 +329,7 @@ function projections(s: State): Record<string, Projection> {
       key: always,
       render: () =>
         json({
+          dimensions: quality(s),
           requirements: requirements(s),
           checks: s.checks,
           review: s.review,
@@ -530,6 +603,20 @@ export function transaction<T>(
         files: { value: source.files },
       }) as State;
     const s = attach(row ? (JSON.parse(row.data) as object) : initial(), table);
+    // Existing v2 checkpoints can still carry inline instructions.
+    for (const imported of s.imports)
+      if (!Object.hasOwn(imported, "body")) {
+        Object.defineProperty(imported, "body", {
+          get() {
+            const text = db
+              .prepare("SELECT body FROM skill_body WHERE name=?")
+              .get(imported.meta.name)?.body;
+            if (typeof text !== "string" || sensitive.test(text))
+              throw Error("Corpo de skill indisponível");
+            return text;
+          },
+        });
+      }
     if (!row) event(s, "stage", s.stage);
     // Repair a prior interrupted export before applying a new command.
     const exported: Exports = row ? sync(dir, s, JSON.parse(row.exports)) : {};
@@ -538,6 +625,18 @@ export function transaction<T>(
         .prepare("UPDATE checkpoint SET exports=? WHERE id=1")
         .run(JSON.stringify(exports));
     const result = run(s);
+    for (const skill of s.imports)
+      if (Object.prototype.propertyIsEnumerable.call(skill, "body")) {
+        if (sensitive.test(skill.body)) throw Error("Remova segredos da skill");
+        db.exec(
+          "CREATE TABLE IF NOT EXISTS skill_body(name TEXT PRIMARY KEY,body TEXT NOT NULL)",
+        );
+        db.prepare("INSERT INTO skill_body VALUES(?,?)").run(
+          skill.meta.name,
+          skill.body,
+        );
+        Object.defineProperty(skill, "body", { enumerable: false });
+      }
     if (row && row.data === JSON.stringify(s)) {
       if (row.exports !== JSON.stringify(exported)) save(exported);
       db.exec("COMMIT");
