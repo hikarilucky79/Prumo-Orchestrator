@@ -1,0 +1,77 @@
+{
+  "version": "0.1.0",
+  "note": "Repetição logo após medir a 0.2.0, para conferir a variação da máquina",
+  "at": "2026-12-30T07:38:31.196Z",
+  "node": "v26.13.1",
+  "cpu": "AMD Ryzen 3 PRO 5350GE with Radeon Graphics",
+  "cores": 8,
+  "memoryGb": 14,
+  "startup": {
+    "nodeBare": {
+      "median": 44.1,
+      "min": 41.9,
+      "max": 57.7,
+      "n": 9
+    },
+    "cliHelp": {
+      "median": 368.1,
+      "min": 357,
+      "max": 388.8,
+      "n": 9
+    },
+    "cliStatus": {
+      "median": 503.9,
+      "min": 486.6,
+      "max": 534.7,
+      "n": 9
+    },
+    "mcpInitialize": {
+      "median": 481.2,
+      "min": 455.8,
+      "max": 549.7,
+      "n": 7
+    },
+    "mcpToolsListChars": 13309
+  },
+  "sizes": {
+    "small": {
+      "files": 50,
+      "indexColdMs": 221.2,
+      "indexed": 51,
+      "indexUnchangedMs": 295,
+      "indexOneChangedMs": 219.4,
+      "searchMs": 235,
+      "persistMs": 58.7,
+      "planMs": 410.4,
+      "statusMs": 129.8,
+      "contextMs": 131.6,
+      "mcpChars": {
+        "plan": 85499,
+        "analyze": 73477,
+        "analyzeQuery": 78757,
+        "status": 14838,
+        "skillsList": 16059,
+        "agents": 17241,
+        "workflows": 20634,
+        "build": 79826
+      },
+      "concurrentClaims8Ms": 3289.6,
+      "concurrentClaimsOk": 8,
+      "payloadChars": {
+        "analyze": 73477,
+        "plan": 85499,
+        "status": 14838,
+        "skillsList": 16059,
+        "agents": 17241,
+        "workflows": 20634,
+        "build": 79826,
+        "reportAck": 398
+      },
+      "dashboardSnapshotChars": 154284,
+      "dashboardSnapshotMs": 812.9,
+      "dashboardPushMs": 1141.1,
+      "rssGrowthMb": 44.1,
+      "stateDbKb": 448
+    }
+  }
+}

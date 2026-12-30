@@ -1,0 +1,723 @@
+[
+  {
+    "id": "app-from-scratch",
+    "name": "Aplicação do Zero",
+    "description": "Fluxo completo para descobrir requisitos, definir arquitetura, implementar backend e frontend, validar e preparar entrega.",
+    "projectTypes": ["web-app", "fullstack", "saas", "software"],
+    "adaptationHints": [
+      "Pular etapas de banco ou E2E quando o repositório alvo não utilizar esses recursos.",
+      "Dividir frontend e backend em tarefas sem sobreposição de arquivos para habilitar paralelismo real."
+    ],
+    "stages": [
+      {
+        "id": "discovery",
+        "name": "Descoberta e Requisitos",
+        "agent": "planner",
+        "skills": [
+          "project-discovery",
+          "requirements-analysis",
+          "context-management"
+        ],
+        "expectedOutput": "Requisitos numerados, restrições e mapa do ambiente inicial.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "architecture",
+        "name": "Arquitetura e Plano",
+        "agent": "architect",
+        "skills": [
+          "architecture-design",
+          "implementation-planning",
+          "dependency-analysis"
+        ],
+        "expectedOutput": "Contratos entre módulos, ordem das tarefas e decisões técnicas.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "backend",
+        "name": "Implementação de Backend",
+        "agent": "backend-developer",
+        "skills": ["backend-development", "security-review"],
+        "expectedOutput": "Serviços e rotas validados com contratos estritos.",
+        "checks": ["typecheck", "test"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando o projeto possuir backend ou API."
+      },
+      {
+        "id": "database",
+        "name": "Esquema e Persistência",
+        "agent": "database-engineer",
+        "skills": ["database-optimization"],
+        "expectedOutput": "Persistência validada com índices e compatibilidade verificada.",
+        "checks": ["test"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando o projeto possuir camada de banco de dados."
+      },
+      {
+        "id": "frontend",
+        "name": "Implementação de Frontend",
+        "agent": "frontend-developer",
+        "skills": [
+          "frontend-design",
+          "responsive-design",
+          "design-system",
+          "accessibility"
+        ],
+        "expectedOutput": "Interface responsiva e acessível cobrindo estados reais e vazios.",
+        "checks": ["typecheck", "build"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando o projeto possuir interface gráfica."
+      },
+      {
+        "id": "qa",
+        "name": "Verificação e Testes",
+        "agent": "qa-engineer",
+        "skills": ["unit-testing", "integration-testing", "quality-assurance"],
+        "expectedOutput": "Suíte executada com evidência para cada requisito.",
+        "checks": ["lint", "test"],
+        "parallelizable": false
+      },
+      {
+        "id": "review",
+        "name": "Revisão Final e Documentação",
+        "agent": "code-reviewer",
+        "skills": ["final-review", "documentation"],
+        "expectedOutput": "Parecer final e documentação de uso atualizada.",
+        "checks": ["build"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "feature-implementation",
+    "name": "Implementação de Funcionalidade",
+    "description": "Entrega incremental de uma nova funcionalidade com reaproveitamento de código, validação e revisão.",
+    "projectTypes": ["feature", "web-app", "api", "cli", "software"],
+    "adaptationHints": [
+      "Priorizar REUSE/EXTEND antes de criar novos arquivos.",
+      "Executar checks proporcionais aos módulos modificados."
+    ],
+    "stages": [
+      {
+        "id": "scope",
+        "name": "Análise de Escopo e Reutilização",
+        "agent": "planner",
+        "skills": [
+          "requirements-analysis",
+          "code-reuse",
+          "implementation-planning"
+        ],
+        "expectedOutput": "Lista de requisitos, candidatos à reutilização e plano mínimo.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "implement",
+        "name": "Implementação",
+        "agent": "backend-developer",
+        "skills": ["backend-development", "dependency-analysis"],
+        "expectedOutput": "Alteração mínima funcional preservando contratos existentes.",
+        "checks": ["typecheck"],
+        "parallelizable": false
+      },
+      {
+        "id": "ui-update",
+        "name": "Integração na Interface",
+        "agent": "frontend-developer",
+        "skills": ["frontend-design", "responsive-design", "accessibility"],
+        "expectedOutput": "Fluxo conectado na UI com estados de carregamento e erro.",
+        "checks": ["build"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando a funcionalidade exigir alterações de frontend/UI."
+      },
+      {
+        "id": "verify",
+        "name": "Testes e QA",
+        "agent": "qa-engineer",
+        "skills": ["unit-testing", "integration-testing", "quality-assurance"],
+        "expectedOutput": "Testes novos e existentes aprovados cobrindo casos de borda.",
+        "checks": ["test", "lint"],
+        "parallelizable": false
+      },
+      {
+        "id": "final-review",
+        "name": "Revisão Final",
+        "agent": "code-reviewer",
+        "skills": ["final-review", "documentation"],
+        "expectedOutput": "Diff revisado sem regressões e docs sincronizadas.",
+        "checks": ["typecheck", "build"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "bug-fix",
+    "name": "Correção de Bug",
+    "description": "Reprodução determinística, isolamento da causa raiz, correção mínima e prevenção de regressão.",
+    "projectTypes": ["bug", "hotfix", "maintenance", "software"],
+    "adaptationHints": [
+      "Nunca alterar código antes de reproduzir a falha ou isolar evidência concreta.",
+      "Adicionar teste de regressão específico para a causa raiz."
+    ],
+    "stages": [
+      {
+        "id": "reproduce",
+        "name": "Reprodução e Diagnóstico",
+        "agent": "backend-developer",
+        "skills": ["debugging", "context-management"],
+        "expectedOutput": "Reprodução mínima e causa raiz confirmada.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "fix",
+        "name": "Correção Mínima",
+        "agent": "backend-developer",
+        "skills": ["debugging", "code-reuse"],
+        "expectedOutput": "Patch focal sem efeitos colaterais em consumidores.",
+        "checks": ["typecheck"],
+        "parallelizable": false
+      },
+      {
+        "id": "regression-test",
+        "name": "Teste de Regressão",
+        "agent": "qa-engineer",
+        "skills": ["unit-testing", "integration-testing"],
+        "expectedOutput": "Teste que falhava antes e passa após a correção.",
+        "checks": ["test", "lint"],
+        "parallelizable": false
+      },
+      {
+        "id": "review",
+        "name": "Revisão do Patch",
+        "agent": "code-reviewer",
+        "skills": ["final-review"],
+        "expectedOutput": "Confirmação de ausência de regressão e escopo limpo.",
+        "checks": ["build"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "ui-redesign",
+    "name": "Redesign de Interface",
+    "description": "Evolução visual e de experiência preservando contratos de dados, responsividade e acessibilidade.",
+    "projectTypes": ["ui", "frontend", "dashboard", "landing-page"],
+    "adaptationHints": [
+      "Consolidar tokens antes de editar múltiplas telas.",
+      "Validar desktop e mobile sem overflow horizontal."
+    ],
+    "stages": [
+      {
+        "id": "ux-audit",
+        "name": "Auditoria Visual e de Tokens",
+        "agent": "ui-ux-designer",
+        "skills": ["design-system", "visual-review", "accessibility"],
+        "expectedOutput": "Mapa de tokens, problemas visuais e proposta de hierarquia.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "ui-build",
+        "name": "Implementação Visual",
+        "agent": "frontend-developer",
+        "skills": ["frontend-design", "design-system", "responsive-design"],
+        "expectedOutput": "Componentes atualizados com todos os estados interativos.",
+        "checks": ["typecheck", "build"],
+        "parallelizable": false
+      },
+      {
+        "id": "a11y-review",
+        "name": "Revisão de Acessibilidade",
+        "agent": "accessibility-reviewer",
+        "skills": ["accessibility", "visual-review"],
+        "expectedOutput": "Roteiro de teclado, foco e contraste verificado.",
+        "checks": [],
+        "parallelizable": true
+      },
+      {
+        "id": "e2e-visual",
+        "name": "Verificação E2E",
+        "agent": "qa-engineer",
+        "skills": ["e2e-testing", "quality-assurance"],
+        "expectedOutput": "Fluxos principais testados em navegador real.",
+        "checks": ["test"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando houver suíte E2E (Playwright/Cypress) configurada."
+      },
+      {
+        "id": "final-check",
+        "name": "Revisão Final",
+        "agent": "code-reviewer",
+        "skills": ["final-review"],
+        "expectedOutput": "Aprovação final sem regressão funcional ou visual.",
+        "checks": ["lint", "build"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "performance-optimization",
+    "name": "Otimização de Desempenho",
+    "description": "Diagnóstico baseado em medições reais, otimização direcionada e validação antes/depois.",
+    "projectTypes": ["performance", "web-app", "api", "3d", "database"],
+    "adaptationHints": [
+      "Registrar baseline antes de alterar qualquer código.",
+      "Executar etapa de banco ou 3D apenas quando o projeto utilizar essas camadas."
+    ],
+    "stages": [
+      {
+        "id": "baseline",
+        "name": "Baseline e Perfilamento",
+        "agent": "performance-engineer",
+        "skills": ["performance-optimization", "project-discovery"],
+        "expectedOutput": "Cenário repetível e métricas iniciais registradas.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "db-opt",
+        "name": "Otimização de Banco e Queries",
+        "agent": "database-engineer",
+        "skills": ["database-optimization", "performance-optimization"],
+        "expectedOutput": "Consultas e índices ajustados com integridade preservada.",
+        "checks": ["test"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando houver camada de banco de dados."
+      },
+      {
+        "id": "three-opt",
+        "name": "Otimização 3D/WebGL",
+        "agent": "performance-engineer",
+        "skills": ["threejs-optimization", "visual-review"],
+        "expectedOutput": "Draw calls, geometria e render loop otimizados.",
+        "checks": ["build"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando o projeto usar Three.js ou WebGL."
+      },
+      {
+        "id": "verify-perf",
+        "name": "Validação de Ganhos e Regressão",
+        "agent": "qa-engineer",
+        "skills": ["performance-optimization", "integration-testing"],
+        "expectedOutput": "Comparação antes/depois e confirmação de comportamento íntegro.",
+        "checks": ["typecheck", "test", "build"],
+        "parallelizable": false
+      },
+      {
+        "id": "review",
+        "name": "Revisão Final",
+        "agent": "code-reviewer",
+        "skills": ["final-review"],
+        "expectedOutput": "Relatório com ganhos comprovados e limites residuais.",
+        "checks": ["lint"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "refactoring",
+    "name": "Refatoração Segura",
+    "description": "Simplificação estrutural, remoção de duplicação e redução de complexidade mantendo contratos públicos.",
+    "projectTypes": ["refactoring", "maintenance", "legacy", "software"],
+    "adaptationHints": [
+      "Garantir testes cobrindo o comportamento atual antes da extração.",
+      "Executar mudanças em lotes pequenos e reversíveis."
+    ],
+    "stages": [
+      {
+        "id": "analysis",
+        "name": "Mapa de Duplicações e Acoplamento",
+        "agent": "architect",
+        "skills": ["code-reuse", "architecture-design", "dependency-analysis"],
+        "expectedOutput": "Alvos priorizados com consumidores mapeados.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "baseline-tests",
+        "name": "Rede de Segurança de Testes",
+        "agent": "qa-engineer",
+        "skills": ["unit-testing", "quality-assurance"],
+        "expectedOutput": "Testes existentes verdes cobrindo entradas normais e de borda.",
+        "checks": ["test"],
+        "parallelizable": false
+      },
+      {
+        "id": "refactor",
+        "name": "Refatoração Incremental",
+        "agent": "refactoring-specialist",
+        "skills": ["refactoring", "code-reuse"],
+        "expectedOutput": "Módulos simplificados sem mudança de API pública.",
+        "checks": ["typecheck", "test", "lint"],
+        "parallelizable": false
+      },
+      {
+        "id": "review",
+        "name": "Revisão de Regressão",
+        "agent": "code-reviewer",
+        "skills": ["final-review"],
+        "expectedOutput": "Diff enxuto comprovando preservação de comportamento.",
+        "checks": ["build"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "full-audit",
+    "name": "Auditoria Completa",
+    "description": "Inspeção abrangente de arquitetura, segurança, acessibilidade, performance, qualidade e documentação.",
+    "projectTypes": ["audit", "review", "fullstack", "software"],
+    "adaptationHints": [
+      "Executar frentes independentes em paralelo somente quando subagentes nativos estiverem autorizados.",
+      "Reportar achados com evidência de arquivo/linha; nunca inventar severidade."
+    ],
+    "stages": [
+      {
+        "id": "inventory",
+        "name": "Inventário Técnico",
+        "agent": "researcher",
+        "skills": [
+          "project-discovery",
+          "dependency-analysis",
+          "context-management"
+        ],
+        "expectedOutput": "Mapa completo da stack, dependências e pontos críticos.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "security",
+        "name": "Auditoria de Segurança",
+        "agent": "security-reviewer",
+        "skills": ["security-review"],
+        "expectedOutput": "Matriz de fronteiras de confiança e vulnerabilidades confirmadas.",
+        "checks": [],
+        "parallelizable": true
+      },
+      {
+        "id": "a11y",
+        "name": "Auditoria de Acessibilidade e UX",
+        "agent": "accessibility-reviewer",
+        "skills": ["accessibility", "visual-review", "responsive-design"],
+        "expectedOutput": "Achados de teclado, foco, contraste e responsividade.",
+        "checks": [],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando o projeto possuir interface gráfica."
+      },
+      {
+        "id": "perf",
+        "name": "Auditoria de Desempenho",
+        "agent": "performance-engineer",
+        "skills": ["performance-optimization"],
+        "expectedOutput": "Gargalos prováveis e recomendações mensuráveis.",
+        "checks": [],
+        "parallelizable": true
+      },
+      {
+        "id": "qa",
+        "name": "Auditoria de Qualidade e Testes",
+        "agent": "qa-engineer",
+        "skills": ["quality-assurance", "unit-testing", "integration-testing"],
+        "expectedOutput": "Lacunas de cobertura e resultado real dos checks.",
+        "checks": ["typecheck", "lint", "test", "build"],
+        "parallelizable": false
+      },
+      {
+        "id": "report",
+        "name": "Consolidação e Parecer Final",
+        "agent": "code-reviewer",
+        "skills": ["final-review", "documentation"],
+        "expectedOutput": "Relatório priorizado com plano de remediação objetivo.",
+        "checks": [],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "landing-page",
+    "name": "Landing Page",
+    "description": "Criação de página institucional ou de produto com identidade própria, responsividade, acessibilidade e otimização.",
+    "projectTypes": ["landing-page", "marketing", "frontend"],
+    "adaptationHints": [
+      "Validar CTA, navegação por teclado e breakpoints mobile/desktop.",
+      "Executar otimização 3D somente se houver hero WebGL/Three.js."
+    ],
+    "stages": [
+      {
+        "id": "design",
+        "name": "Direção Visual e Estrutura",
+        "agent": "ui-ux-designer",
+        "skills": ["design-system", "requirements-analysis"],
+        "expectedOutput": "Seções, hierarquia visual, paleta e tokens definidos.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "build",
+        "name": "Implementação da Página",
+        "agent": "frontend-developer",
+        "skills": ["frontend-design", "responsive-design", "accessibility"],
+        "expectedOutput": "Landing page responsiva e navegável por teclado.",
+        "checks": ["typecheck", "build"],
+        "parallelizable": false
+      },
+      {
+        "id": "media-3d",
+        "name": "Otimização de Cena 3D",
+        "agent": "performance-engineer",
+        "skills": ["threejs-optimization"],
+        "expectedOutput": "Assets e cena 3D otimizados para carregamento rápido.",
+        "checks": ["build"],
+        "parallelizable": false,
+        "optionalWhen": "Apenas quando a página utilizar Three.js ou WebGL."
+      },
+      {
+        "id": "qa-visual",
+        "name": "Revisão Visual e Acessibilidade",
+        "agent": "accessibility-reviewer",
+        "skills": ["visual-review", "accessibility", "responsive-design"],
+        "expectedOutput": "Contraste, foco e layout validados em múltiplas larguras.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "release",
+        "name": "Revisão Final",
+        "agent": "code-reviewer",
+        "skills": ["final-review"],
+        "expectedOutput": "Entrega pronta com checklist de publicação.",
+        "checks": ["lint", "build"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "dashboard-development",
+    "name": "Desenvolvimento de Dashboard",
+    "description": "Construção de painel analítico ou operacional com densidade útil, estados reais, filtros e acessibilidade.",
+    "projectTypes": ["dashboard", "admin", "analytics", "frontend"],
+    "adaptationHints": [
+      "Nunca preencher dados fictícios em modo de produção; usar estado vazio claro.",
+      "Garantir navegação lateral acessível e responsiva em mobile."
+    ],
+    "stages": [
+      {
+        "id": "data-contract",
+        "name": "Contrato de Dados e Estados",
+        "agent": "architect",
+        "skills": ["architecture-design", "requirements-analysis"],
+        "expectedOutput": "Contrato de snapshot, estados vazio/erro/demo e rotas definidas.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "server-api",
+        "name": "Endpoints Locais / API",
+        "agent": "backend-developer",
+        "skills": ["backend-development", "security-review"],
+        "expectedOutput": "Endpoints seguros com validação e atualização em tempo real.",
+        "checks": ["typecheck"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando o projeto incluir backend ou servidor local."
+      },
+      {
+        "id": "ui-system",
+        "name": "Sistema Visual e Telas",
+        "agent": "frontend-developer",
+        "skills": ["design-system", "frontend-design", "responsive-design"],
+        "expectedOutput": "Páginas implementadas com hierarquia clara e zero overflow.",
+        "checks": ["typecheck", "build"],
+        "parallelizable": true
+      },
+      {
+        "id": "a11y-visual",
+        "name": "Acessibilidade e Revisão Visual",
+        "agent": "accessibility-reviewer",
+        "skills": ["accessibility", "visual-review"],
+        "expectedOutput": "Navegação por teclado, ARIA e contraste validados.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "testing",
+        "name": "Testes de Integração e E2E",
+        "agent": "qa-engineer",
+        "skills": ["integration-testing", "e2e-testing", "quality-assurance"],
+        "expectedOutput": "Fluxos principais, estado vazio e erros verificados.",
+        "checks": ["test", "lint", "build"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "api-development",
+    "name": "Desenvolvimento de API",
+    "description": "Projeto e implementação de APIs REST, RPC ou MCP com validação de esquema, segurança e testes de contrato.",
+    "projectTypes": ["api", "backend", "mcp", "service"],
+    "adaptationHints": [
+      "Validar entradas e saídas na fronteira e documentar códigos de erro.",
+      "Executar etapa de banco apenas se a API persistir dados em banco SQL/NoSQL."
+    ],
+    "stages": [
+      {
+        "id": "contract",
+        "name": "Contratos e Arquitetura",
+        "agent": "architect",
+        "skills": ["architecture-design", "requirements-analysis"],
+        "expectedOutput": "Endpoints, esquemas de entrada/saída e política de erros.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "implementation",
+        "name": "Implementação dos Serviços",
+        "agent": "backend-developer",
+        "skills": ["backend-development", "security-review"],
+        "expectedOutput": "Rotas implementadas com validação estrita e idempotência.",
+        "checks": ["typecheck"],
+        "parallelizable": false
+      },
+      {
+        "id": "database",
+        "name": "Otimização de Persistência",
+        "agent": "database-engineer",
+        "skills": ["database-optimization"],
+        "expectedOutput": "Queries, transações e índices revisados.",
+        "checks": ["test"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando houver camada de banco de dados."
+      },
+      {
+        "id": "tests",
+        "name": "Testes Unitários e de Integração",
+        "agent": "qa-engineer",
+        "skills": ["unit-testing", "integration-testing"],
+        "expectedOutput": "Cobertura de sucesso, entrada inválida e falhas.",
+        "checks": ["test", "lint"],
+        "parallelizable": false
+      },
+      {
+        "id": "docs-review",
+        "name": "Documentação e Revisão Final",
+        "agent": "documentation-writer",
+        "skills": ["documentation", "final-review"],
+        "expectedOutput": "Contratos documentados com exemplos reproduzíveis.",
+        "checks": ["build"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "3d-application",
+    "name": "Aplicação 3D / WebGL",
+    "description": "Construção e otimização de aplicações interativas 3D com Three.js/WebGL mantendo fluidez, fallback e UX acessível.",
+    "projectTypes": ["3d", "webgl", "threejs", "interactive"],
+    "adaptationHints": [
+      "Separar tarefas de cena 3D (frontend/performance) de qualquer tarefa de backend ou banco.",
+      "Medir draw calls, geometria, texturas e disposal de memória antes de concluir."
+    ],
+    "stages": [
+      {
+        "id": "architecture",
+        "name": "Arquitetura da Cena e Orçamento",
+        "agent": "architect",
+        "skills": [
+          "architecture-design",
+          "requirements-analysis",
+          "dependency-analysis"
+        ],
+        "expectedOutput": "Estrutura de cena, ciclo de vida de recursos e metas de desempenho.",
+        "checks": [],
+        "parallelizable": false
+      },
+      {
+        "id": "scene-build",
+        "name": "Implementação da Cena e UI",
+        "agent": "frontend-developer",
+        "skills": ["frontend-design", "responsive-design", "accessibility"],
+        "expectedOutput": "Experiência 3D integrada com controles acessíveis e fallback.",
+        "checks": ["typecheck", "build"],
+        "parallelizable": false
+      },
+      {
+        "id": "three-optimization",
+        "name": "Otimização Three.js / GPU",
+        "agent": "performance-engineer",
+        "skills": ["threejs-optimization", "performance-optimization"],
+        "expectedOutput": "Redução de draw calls, uso correto de dispose e fluidez medida.",
+        "checks": ["build"],
+        "parallelizable": false
+      },
+      {
+        "id": "backend-sync",
+        "name": "API de Persistência ou Assets",
+        "agent": "backend-developer",
+        "skills": ["backend-development", "security-review"],
+        "expectedOutput": "Serviço separado para carregar/salvar cenas ou estados.",
+        "checks": ["test"],
+        "parallelizable": true,
+        "optionalWhen": "Apenas quando houver backend ou API para ativos/estado."
+      },
+      {
+        "id": "visual-qa",
+        "name": "Revisão Visual e Final",
+        "agent": "code-reviewer",
+        "skills": ["visual-review", "final-review"],
+        "expectedOutput": "Cena validada visualmente, sem vazamentos ou erros de console.",
+        "checks": ["lint", "test", "build"],
+        "parallelizable": false
+      }
+    ]
+  },
+  {
+    "id": "release-preparation",
+    "name": "Preparação de Release",
+    "description": "Verificação final antes de publicar: segurança, suíte completa, documentação, checklist e revisão independente.",
+    "projectTypes": ["release", "deployment", "qa", "software"],
+    "adaptationHints": [
+      "Nunca pular build, lint, typecheck ou revisão de segurança antes da tag.",
+      "Documentar claramente limitações conhecidas e itens experimentais."
+    ],
+    "stages": [
+      {
+        "id": "quality-gate",
+        "name": "Gate de Qualidade e Testes",
+        "agent": "qa-engineer",
+        "skills": ["quality-assurance", "unit-testing", "integration-testing"],
+        "expectedOutput": "Checks obrigatórios executados com resultados reais.",
+        "checks": ["typecheck", "lint", "test", "build"],
+        "parallelizable": false
+      },
+      {
+        "id": "security-check",
+        "name": "Revisão de Segurança",
+        "agent": "security-reviewer",
+        "skills": ["security-review", "dependency-analysis"],
+        "expectedOutput": "Dependências e fronteiras revisadas sem bloqueadores críticos.",
+        "checks": [],
+        "parallelizable": true
+      },
+      {
+        "id": "docs-update",
+        "name": "Documentação e Notas de Entrega",
+        "agent": "documentation-writer",
+        "skills": ["documentation", "context-management"],
+        "expectedOutput": "README, changelog e instruções de rollback conferidos.",
+        "checks": [],
+        "parallelizable": true
+      },
+      {
+        "id": "final-signoff",
+        "name": "Aprovação Final",
+        "agent": "code-reviewer",
+        "skills": ["final-review"],
+        "expectedOutput": "Parecer final go/no-go baseado em evidências reais.",
+        "checks": ["build"],
+        "parallelizable": false
+      }
+    ]
+  }
+]

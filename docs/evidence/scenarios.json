@@ -1,0 +1,202 @@
+{
+  "node": "v26.13.1",
+  "scenarios": [
+    {
+      "id": "A",
+      "title": "Landing page responsiva",
+      "expected": "Uma tarefa sem subagentes, página verificada em 390, 768 e 1440 px e plano concluído.",
+      "result": "passou",
+      "obtained": "COMPLETED, 2 requisito(s) comprovado(s), modo main-only",
+      "durationMs": 8110,
+      "tasks": 1,
+      "skills": [
+        "frontend-design",
+        "responsive-design"
+      ],
+      "decisions": [
+        "CREATE"
+      ],
+      "responseChars": 7380,
+      "agents": 0,
+      "reused": [],
+      "failures": [],
+      "evidence": [
+        "layout: aprovada"
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Nova funcionalidade em projeto com componentes prontos",
+      "expected": "A análise aponta Button, Card e formatCurrency; a entrega os importa e não cria duplicatas.",
+      "result": "passou",
+      "obtained": "COMPLETED, 1 requisito(s) comprovado(s), modo main-only",
+      "durationMs": 5528,
+      "tasks": 1,
+      "skills": [
+        "frontend-design"
+      ],
+      "decisions": [
+        "REUSE"
+      ],
+      "responseChars": 7422,
+      "agents": 0,
+      "reused": [
+        "Button",
+        "Card",
+        "formatCurrency"
+      ],
+      "failures": [],
+      "evidence": [
+        "test: aprovada",
+        "grupos duplicados: 0 antes, 0 depois"
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Correção de defeito com teste de regressão",
+      "expected": "O teste falha antes da correção, a entrega é recusada, e só passa depois de corrigir a causa.",
+      "result": "passou",
+      "obtained": "COMPLETED, 1 requisito(s) comprovado(s), modo main-only",
+      "durationMs": 6211,
+      "tasks": 1,
+      "skills": [
+        "debugging",
+        "unit-testing"
+      ],
+      "decisions": [
+        "EXTEND"
+      ],
+      "responseChars": 6856,
+      "agents": 0,
+      "reused": [],
+      "failures": [
+        "teste de regressão falhou antes da correção (esperado)"
+      ],
+      "evidence": [
+        "entrega sem validar de novo recusada: Verificação exigida: test",
+        "test: falhou antes, aprovada depois"
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Interrupção e retomada",
+      "expected": "O servidor é encerrado à força no meio da segunda tarefa. Um novo processo retoma sem refazer a primeira.",
+      "result": "passou",
+      "obtained": "COMPLETED, 3 requisito(s) comprovado(s), modo sequential-roles",
+      "durationMs": 3887,
+      "tasks": 3,
+      "skills": [
+        "documentation"
+      ],
+      "decisions": [
+        "CREATE"
+      ],
+      "responseChars": 16910,
+      "agents": 0,
+      "reused": [],
+      "failures": [
+        "processo encerrado com T2 reservada (provocado)"
+      ],
+      "evidence": [
+        "entrega com a reserva antiga recusada: Reserva inválida ou expirada: T2 está PENDING. Reserve de novo com build.",
+        "tentativas por tarefa: 1, 2, 1 (T1 não foi refeita)"
+      ]
+    },
+    {
+      "id": "E",
+      "title": "Transferência entre dois adaptadores",
+      "expected": "O trabalho começa pela configuração gerada para o Codex e termina pela do Claude Code, com decisão e evidências preservadas.",
+      "result": "passou",
+      "obtained": "COMPLETED, 2 requisito(s) comprovado(s), modo sequential-roles",
+      "durationMs": 5083,
+      "tasks": 2,
+      "skills": [
+        "documentation"
+      ],
+      "decisions": [
+        "CREATE"
+      ],
+      "responseChars": 8830,
+      "agents": 0,
+      "reused": [],
+      "failures": [],
+      "evidence": [
+        "resumo transferido: 263 caracteres",
+        "decisão presente no contexto de T2"
+      ],
+      "note": "Usa as configurações reais dos dois adaptadores com o cliente MCP oficial. Nenhuma sessão de modelo foi aberta."
+    },
+    {
+      "id": "F",
+      "title": "Tarefas independentes em paralelo",
+      "expected": "Três tarefas sem arquivos em comum são reservadas juntas; a que divide arquivo espera. Quatro processos entregam sem conflito.",
+      "result": "passou",
+      "obtained": "COMPLETED, 4 requisito(s) comprovado(s), modo native-subagents",
+      "durationMs": 5124,
+      "tasks": 4,
+      "skills": [],
+      "decisions": [
+        "CREATE"
+      ],
+      "responseChars": 12507,
+      "agents": 3,
+      "reused": [],
+      "failures": [],
+      "evidence": [
+        "três processos simultâneos por 1703 ms, nenhuma entrega perdida",
+        "T4 só foi liberada depois de T1"
+      ],
+      "note": "Os três trabalhadores são processos locais, não agentes de um modelo."
+    },
+    {
+      "id": "G",
+      "title": "Pedido pequeno",
+      "expected": "Uma tarefa, nenhum subagente e no máximo duas skills.",
+      "result": "passou",
+      "obtained": "COMPLETED, 1 requisito(s) comprovado(s), modo main-only",
+      "durationMs": 2102,
+      "tasks": 1,
+      "skills": [
+        "debugging"
+      ],
+      "decisions": [
+        "EXTEND"
+      ],
+      "responseChars": 9529,
+      "agents": 0,
+      "reused": [],
+      "failures": [],
+      "evidence": [
+        "main-only mesmo com subagentes disponíveis e autorizados"
+      ]
+    },
+    {
+      "id": "H",
+      "title": "Falha de validação bloqueia a conclusão",
+      "expected": "Prova inexistente, verificação falhando e edição posterior impedem a conclusão.",
+      "result": "passou",
+      "obtained": "COMPLETED, 2 requisito(s) comprovado(s), modo main-only",
+      "durationMs": 8029,
+      "tasks": 1,
+      "skills": [
+        "documentation"
+      ],
+      "decisions": [
+        "EXTEND"
+      ],
+      "responseChars": 7866,
+      "agents": 0,
+      "reused": [],
+      "failures": [
+        "verificação test falhou (provocado)"
+      ],
+      "evidence": [
+        "entrega com verificação falhando: Verificação exigida: test",
+        "conclusão com tarefa aberta: Tarefas ou evidências pendentes: T1",
+        "prova em arquivo que não existe: Evidência de arquivo ausente ou incompatível: R2",
+        "conclusão sem revisão: Revisão ausente, obsoleta ou com pendências",
+        "conclusão após editar arquivo aprovado: Tarefas ou evidências pendentes: T1"
+      ]
+    }
+  ]
+}

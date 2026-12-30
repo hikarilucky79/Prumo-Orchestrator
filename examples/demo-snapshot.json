@@ -1,0 +1,659 @@
+{
+  "status": {
+    "revision": 14,
+    "stage": "EXECUTING",
+    "profile": "BALANCED",
+    "goal": "Adicionar cupom de desconto ao carrinho da loja",
+    "complexity": "medium",
+    "executionMode": "sequential-roles",
+    "realDelegation": false,
+    "parallelWaves": [["T1"], ["T2", "T3"], ["T4"]],
+    "order": ["T1", "T2", "T3", "T4"],
+    "tasks": [
+      {
+        "id": "T1",
+        "state": "DONE",
+        "owner": "backend-developer",
+        "attempts": 1,
+        "errors": [],
+        "startedAt": "2026-12-30T18:00:55.313Z",
+        "finishedAt": "2026-12-30T18:00:55.362Z",
+        "durationMs": 49,
+        "tokens": {
+          "input": 5200,
+          "output": 1400,
+          "source": "exemplo"
+        }
+      },
+      {
+        "id": "T2",
+        "state": "DONE",
+        "owner": "researcher",
+        "attempts": 2,
+        "errors": ["Total negativo com desconto maior que a compra"],
+        "startedAt": "2026-12-30T18:00:55.551Z",
+        "finishedAt": "2026-12-30T18:00:55.609Z",
+        "durationMs": 58
+      },
+      {
+        "id": "T3",
+        "state": "RUNNING",
+        "owner": "frontend-developer",
+        "attempts": 1,
+        "errors": [],
+        "deadline": 1798655455984,
+        "startedAt": "2026-12-30T18:00:55.984Z"
+      },
+      {
+        "id": "T4",
+        "state": "PENDING",
+        "owner": "qa-engineer",
+        "attempts": 0,
+        "errors": []
+      }
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "description": "Validar o cupom",
+        "kind": "functional",
+        "acceptance": "Vencido e esgotado são recusados",
+        "evidence": "artifact",
+        "state": "VERIFIED"
+      },
+      {
+        "id": "R2",
+        "description": "Aplicar o desconto",
+        "kind": "functional",
+        "acceptance": "O total nunca fica negativo",
+        "evidence": "artifact",
+        "state": "VERIFIED"
+      },
+      {
+        "id": "R3",
+        "description": "Campo de cupom",
+        "kind": "functional",
+        "acceptance": "Funciona com teclado e em 390 px",
+        "evidence": "artifact",
+        "state": "PENDING"
+      },
+      {
+        "id": "R4",
+        "description": "Testes de regressão",
+        "kind": "functional",
+        "acceptance": "Todos passam",
+        "evidence": "check",
+        "check": "test",
+        "state": "PENDING"
+      }
+    ],
+    "checks": [
+      {
+        "id": "test",
+        "kind": "test",
+        "required": true,
+        "passed": true,
+        "detail": "exit",
+        "code": 0,
+        "hash": "bce181b77135d369b5322fd98d67bb42e856a2ad50384b4a3cfc9e8b001dfb50",
+        "at": "2026-12-30T18:00:55.868Z",
+        "durationMs": 184
+      },
+      {
+        "id": "typecheck",
+        "kind": "typecheck",
+        "required": true,
+        "passed": true,
+        "detail": "exit",
+        "code": 0,
+        "hash": "bce181b77135d369b5322fd98d67bb42e856a2ad50384b4a3cfc9e8b001dfb50",
+        "at": "2026-12-30T18:00:55.917Z",
+        "durationMs": 48
+      }
+    ],
+    "skipped": [],
+    "telemetry": {
+      "measuredTokens": {
+        "input": 5200,
+        "output": 1400,
+        "measuredTasks": 1
+      },
+      "totalDurationMs": 107,
+      "activeMs": 47,
+      "completedTasks": 2,
+      "totalTasks": 4
+    },
+    "contract": {
+      "goal": "Adicionar cupom de desconto ao carrinho da loja",
+      "projectType": "e-commerce",
+      "expected": "Quem compra aplica um cupom e vê o total atualizado",
+      "features": [
+        "Validação de cupom",
+        "Total com desconto",
+        "Campo no carrinho"
+      ],
+      "scope": ["src/cart", "src/coupon", "src/ui"],
+      "constraints": ["Preservar o cálculo atual do total"],
+      "technologies": ["React", "TypeScript", "Zod"],
+      "behaviors": ["Cupom vencido mostra uma mensagem clara"],
+      "edgeCases": ["Carrinho vazio", "Cupom maior que o total"],
+      "risks": ["Total negativo"],
+      "missing": [],
+      "strategy": "Estender cartTotal e reutilizar ProductCard",
+      "testing": ["test", "typecheck"],
+      "done": "Critérios comprovados e revisão aceita",
+      "requirements": [
+        {
+          "id": "R1",
+          "description": "Validar o cupom",
+          "kind": "functional",
+          "acceptance": "Vencido e esgotado são recusados",
+          "evidence": "artifact"
+        },
+        {
+          "id": "R2",
+          "description": "Aplicar o desconto",
+          "kind": "functional",
+          "acceptance": "O total nunca fica negativo",
+          "evidence": "artifact"
+        },
+        {
+          "id": "R3",
+          "description": "Campo de cupom",
+          "kind": "functional",
+          "acceptance": "Funciona com teclado e em 390 px",
+          "evidence": "artifact"
+        },
+        {
+          "id": "R4",
+          "description": "Testes de regressão",
+          "kind": "functional",
+          "acceptance": "Todos passam",
+          "evidence": "check",
+          "check": "test"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "T1",
+          "description": "Definir a regra de validade do cupom",
+          "inputs": [],
+          "outputs": ["src/coupon/validate.ts"],
+          "files": ["src/coupon/validate.ts"],
+          "dependsOn": [],
+          "priority": 50,
+          "skills": ["backend-development"],
+          "criteria": ["R1"]
+        },
+        {
+          "id": "T2",
+          "description": "Aplicar o desconto no total do carrinho",
+          "inputs": [],
+          "outputs": ["src/cart/total.ts"],
+          "files": ["src/cart/total.ts"],
+          "dependsOn": ["T1"],
+          "priority": 50,
+          "skills": ["code-reuse"],
+          "criteria": ["R2"]
+        },
+        {
+          "id": "T3",
+          "description": "Criar o campo de cupom no carrinho",
+          "inputs": [],
+          "outputs": ["src/ui/CouponField.tsx"],
+          "files": ["src/ui/CouponField.tsx"],
+          "dependsOn": ["T1"],
+          "priority": 50,
+          "skills": ["frontend-design"],
+          "criteria": ["R3"]
+        },
+        {
+          "id": "T4",
+          "description": "Cobrir as regras com testes",
+          "inputs": [],
+          "outputs": ["Resultado conferido"],
+          "files": [],
+          "dependsOn": ["T2", "T3"],
+          "priority": 50,
+          "skills": ["unit-testing"],
+          "criteria": ["R4"]
+        }
+      ],
+      "checks": ["test", "typecheck"],
+      "maxAgents": 2,
+      "maxAttempts": 3,
+      "timeoutMs": 1800000,
+      "independentReview": false
+    },
+    "jobs": [
+      {
+        "id": "T1",
+        "description": "Definir a regra de validade do cupom",
+        "inputs": [],
+        "outputs": ["src/coupon/validate.ts"],
+        "files": ["src/coupon/validate.ts"],
+        "dependsOn": [],
+        "priority": 50,
+        "skills": ["backend-development"],
+        "criteria": ["R1"],
+        "owner": "backend-developer",
+        "selectionReasons": {
+          "backend-development": "Solicitada explicitamente na tarefa"
+        },
+        "agentReason": "especialidade direta (backend-development); skills compatíveis (backend-development)",
+        "state": "DONE",
+        "attempts": 1,
+        "errors": [],
+        "proofs": [
+          {
+            "criterion": "R1",
+            "file": "src/coupon/validate.ts",
+            "observation": "Trata cupom inexistente, vencido e esgotado",
+            "hash": "7ea3c31afc741862df3698a3f7145f7d090631c395a949122500a1293069a16b"
+          }
+        ],
+        "startedAt": "2026-12-30T18:00:55.313Z",
+        "actor": "main",
+        "decision": "CREATE",
+        "reason": "Não havia regra de validade no projeto",
+        "fileHashes": {
+          "src/coupon/validate.ts": "7ea3c31afc741862df3698a3f7145f7d090631c395a949122500a1293069a16b"
+        },
+        "tokens": {
+          "input": 5200,
+          "output": 1400,
+          "source": "exemplo"
+        },
+        "finishedAt": "2026-12-30T18:00:55.362Z",
+        "durationMs": 49
+      },
+      {
+        "id": "T2",
+        "description": "Aplicar o desconto no total do carrinho",
+        "inputs": [],
+        "outputs": ["src/cart/total.ts"],
+        "files": ["src/cart/total.ts"],
+        "dependsOn": ["T1"],
+        "priority": 50,
+        "skills": ["project-discovery", "code-reuse"],
+        "criteria": ["R2"],
+        "owner": "researcher",
+        "selectionReasons": {
+          "project-discovery": "Dependência necessária das skills selecionadas",
+          "code-reuse": "nenhum termo específico; base para qualquer alteração de código"
+        },
+        "agentReason": "especialidade direta (project-discovery); skills compatíveis (project-discovery)",
+        "state": "DONE",
+        "attempts": 2,
+        "errors": ["Total negativo com desconto maior que a compra"],
+        "proofs": [
+          {
+            "criterion": "R2",
+            "file": "src/cart/total.ts",
+            "observation": "Desconto limitado ao valor da compra",
+            "hash": "47bfb3602bfb0ac0a5e89c4320f6471e8e7f94f1ae24b49a002be65ff1b9a678"
+          }
+        ],
+        "startedAt": "2026-12-30T18:00:55.551Z",
+        "actor": "main",
+        "decision": "EXTEND",
+        "reason": "cartTotal já somava os itens; foi mantido",
+        "fileHashes": {
+          "src/cart/total.ts": "47bfb3602bfb0ac0a5e89c4320f6471e8e7f94f1ae24b49a002be65ff1b9a678"
+        },
+        "finishedAt": "2026-12-30T18:00:55.609Z",
+        "durationMs": 58
+      },
+      {
+        "id": "T3",
+        "description": "Criar o campo de cupom no carrinho",
+        "inputs": [],
+        "outputs": ["src/ui/CouponField.tsx"],
+        "files": ["src/ui/CouponField.tsx"],
+        "dependsOn": ["T1"],
+        "priority": 50,
+        "skills": ["frontend-design"],
+        "criteria": ["R3"],
+        "owner": "frontend-developer",
+        "selectionReasons": {
+          "frontend-design": "arquivos de interface (src/ui/CouponField.tsx)"
+        },
+        "agentReason": "especialidade direta (frontend-design); skills compatíveis (frontend-design); escopo de arquivos compatível",
+        "state": "RUNNING",
+        "attempts": 1,
+        "errors": [],
+        "proofs": [],
+        "lease": "efe3fd42-1c4f-419a-803d-ecf68274a003",
+        "deadline": 1798655455984,
+        "startedAt": "2026-12-30T18:00:55.984Z",
+        "actor": "main"
+      },
+      {
+        "id": "T4",
+        "description": "Cobrir as regras com testes",
+        "inputs": [],
+        "outputs": ["Resultado conferido"],
+        "files": [],
+        "dependsOn": ["T2", "T3"],
+        "priority": 50,
+        "skills": ["unit-testing"],
+        "criteria": ["R4"],
+        "owner": "qa-engineer",
+        "selectionReasons": {
+          "unit-testing": "Solicitada explicitamente na tarefa"
+        },
+        "agentReason": "skills compatíveis (unit-testing)",
+        "state": "PENDING",
+        "attempts": 0,
+        "errors": [],
+        "proofs": []
+      }
+    ],
+    "selectionReasons": {
+      "backend-development": "Solicitada explicitamente na tarefa",
+      "project-discovery": "Dependência necessária das skills selecionadas",
+      "code-reuse": "nenhum termo específico; base para qualquer alteração de código",
+      "frontend-design": "arquivos de interface (src/ui/CouponField.tsx)",
+      "unit-testing": "Solicitada explicitamente na tarefa"
+    },
+    "notes": [
+      {
+        "category": "architecture",
+        "note": "Regras de preço ficam em src/, sem dependência da interface."
+      },
+      {
+        "category": "decision",
+        "note": "Valores são arredondados para centavos no total, não por item."
+      }
+    ],
+    "events": [
+      {
+        "at": "2026-12-30T18:00:54.902Z",
+        "event": "stage",
+        "detail": "INITIALIZING"
+      },
+      {
+        "at": "2026-12-30T18:00:54.969Z",
+        "event": "memory",
+        "detail": "architecture"
+      },
+      {
+        "at": "2026-12-30T18:00:54.999Z",
+        "event": "memory",
+        "detail": "decision"
+      },
+      {
+        "at": "2026-12-30T18:00:55.034Z",
+        "event": "stage",
+        "detail": "ANALYZING"
+      },
+      {
+        "at": "2026-12-30T18:00:55.224Z",
+        "event": "stage",
+        "detail": "PLANNING"
+      },
+      {
+        "at": "2026-12-30T18:00:55.238Z",
+        "event": "plan",
+        "detail": "Adicionar cupom de desconto ao carrinho da loja"
+      },
+      {
+        "at": "2026-12-30T18:00:55.251Z",
+        "event": "stage",
+        "detail": "READY"
+      },
+      {
+        "at": "2026-12-30T18:00:55.313Z",
+        "event": "claim",
+        "detail": "T1 main"
+      },
+      {
+        "at": "2026-12-30T18:00:55.313Z",
+        "event": "stage",
+        "detail": "EXECUTING"
+      },
+      {
+        "at": "2026-12-30T18:00:55.362Z",
+        "event": "report",
+        "detail": "T1 CREATE Não havia regra de validade no projeto"
+      },
+      {
+        "at": "2026-12-30T18:00:55.412Z",
+        "event": "claim",
+        "detail": "T2 main"
+      },
+      {
+        "at": "2026-12-30T18:00:55.463Z",
+        "event": "failure",
+        "detail": "T2 Total negativo com desconto maior que a compra"
+      },
+      {
+        "at": "2026-12-30T18:00:55.463Z",
+        "event": "stage",
+        "detail": "BLOCKED"
+      },
+      {
+        "at": "2026-12-30T18:00:55.511Z",
+        "event": "stage",
+        "detail": "READY"
+      },
+      {
+        "at": "2026-12-30T18:00:55.551Z",
+        "event": "claim",
+        "detail": "T2 main"
+      },
+      {
+        "at": "2026-12-30T18:00:55.551Z",
+        "event": "stage",
+        "detail": "EXECUTING"
+      },
+      {
+        "at": "2026-12-30T18:00:55.609Z",
+        "event": "report",
+        "detail": "T2 EXTEND cartTotal já somava os itens; foi mantido"
+      },
+      {
+        "at": "2026-12-30T18:00:55.668Z",
+        "event": "checks-start",
+        "detail": ""
+      },
+      {
+        "at": "2026-12-30T18:00:55.941Z",
+        "event": "check",
+        "detail": "test true"
+      },
+      {
+        "at": "2026-12-30T18:00:55.941Z",
+        "event": "check",
+        "detail": "typecheck true"
+      },
+      {
+        "at": "2026-12-30T18:00:55.984Z",
+        "event": "claim",
+        "detail": "T3 main"
+      }
+    ],
+    "principal": "main",
+    "next": "Conclua e relate: T3 (prumo_report)."
+  },
+  "analysis": {
+    "parsed": 0,
+    "skipped": [],
+    "files": 5,
+    "dependencies": ["react", "zod", "vitest"],
+    "patterns": ["function", "component"],
+    "duplicates": [
+      {
+        "match": "shape",
+        "locations": [
+          "src/cart/total.ts:1 cartTotal",
+          "src/orders/total.ts:1 orderTotal"
+        ]
+      }
+    ],
+    "duplicateGroups": 1,
+    "possiblyUnused": [
+      "src/cart/total.ts:1 cartTotal (exportado)",
+      "src/cart/total.ts:8 applyDiscount (exportado)",
+      "src/coupon/validate.ts:1 validateCoupon (exportado)",
+      "src/orders/total.ts:1 orderTotal (exportado)",
+      "src/ui/ProductCard.tsx:1 ProductCard (exportado)"
+    ],
+    "mostComplex": [
+      {
+        "name": "validateCoupon",
+        "kind": "function",
+        "file": "src/coupon/validate.ts",
+        "line": 1,
+        "end": 7,
+        "complexity": 8
+      }
+    ],
+    "candidates": [],
+    "libraries": [],
+    "recommendation": "REFACTOR",
+    "reason": "Há corpos equivalentes. Compare-os e unifique antes de criar outro.",
+    "library": []
+  },
+  "doctor": {
+    "node": "v26.13.1",
+    "platform": "win32",
+    "schema": 2,
+    "profile": "BALANCED",
+    "skills": 25,
+    "agents": 14,
+    "workflows": 12,
+    "checks": ["test", "typecheck"]
+  },
+  "handoff": {
+    "markdown": "# Prumo\n\nAdicionar cupom de desconto ao carrinho da loja\n\nEstado: EXECUTING\n\n- T1 DONE · Definir a regra de validade do cupom\n\n- T2 DONE · Aplicar o desconto no total do carrinho · Total negativo com desconto maior que a compra\n\n- T3 RUNNING · Criar o campo de cupom no carrinho\n\n- T4 PENDING · Cobrir as regras com testes\n\nPróximas tarefas: nenhuma disponível\n\narchitecture — Regras de preço ficam em src/, sem dependência da interface.\n\ndecision — Valores são arredondados para centavos no total, não por item.\n\nConsulte QUALITY.json e PROGRESS.json antes de retomar.",
+    "events": [
+      {
+        "at": "2026-12-30T18:00:54.969Z",
+        "event": "memory",
+        "detail": "architecture"
+      },
+      {
+        "at": "2026-12-30T18:00:54.999Z",
+        "event": "memory",
+        "detail": "decision"
+      },
+      {
+        "at": "2026-12-30T18:00:55.034Z",
+        "event": "stage",
+        "detail": "ANALYZING"
+      },
+      {
+        "at": "2026-12-30T18:00:55.224Z",
+        "event": "stage",
+        "detail": "PLANNING"
+      },
+      {
+        "at": "2026-12-30T18:00:55.238Z",
+        "event": "plan",
+        "detail": "Adicionar cupom de desconto ao carrinho da loja"
+      },
+      {
+        "at": "2026-12-30T18:00:55.251Z",
+        "event": "stage",
+        "detail": "READY"
+      },
+      {
+        "at": "2026-12-30T18:00:55.313Z",
+        "event": "claim",
+        "detail": "T1 main"
+      },
+      {
+        "at": "2026-12-30T18:00:55.313Z",
+        "event": "stage",
+        "detail": "EXECUTING"
+      },
+      {
+        "at": "2026-12-30T18:00:55.362Z",
+        "event": "report",
+        "detail": "T1 CREATE Não havia regra de validade no projeto"
+      },
+      {
+        "at": "2026-12-30T18:00:55.412Z",
+        "event": "claim",
+        "detail": "T2 main"
+      },
+      {
+        "at": "2026-12-30T18:00:55.463Z",
+        "event": "failure",
+        "detail": "T2 Total negativo com desconto maior que a compra"
+      },
+      {
+        "at": "2026-12-30T18:00:55.463Z",
+        "event": "stage",
+        "detail": "BLOCKED"
+      },
+      {
+        "at": "2026-12-30T18:00:55.511Z",
+        "event": "stage",
+        "detail": "READY"
+      },
+      {
+        "at": "2026-12-30T18:00:55.551Z",
+        "event": "claim",
+        "detail": "T2 main"
+      },
+      {
+        "at": "2026-12-30T18:00:55.551Z",
+        "event": "stage",
+        "detail": "EXECUTING"
+      },
+      {
+        "at": "2026-12-30T18:00:55.609Z",
+        "event": "report",
+        "detail": "T2 EXTEND cartTotal já somava os itens; foi mantido"
+      },
+      {
+        "at": "2026-12-30T18:00:55.668Z",
+        "event": "checks-start",
+        "detail": ""
+      },
+      {
+        "at": "2026-12-30T18:00:55.941Z",
+        "event": "check",
+        "detail": "test true"
+      },
+      {
+        "at": "2026-12-30T18:00:55.941Z",
+        "event": "check",
+        "detail": "typecheck true"
+      },
+      {
+        "at": "2026-12-30T18:00:55.984Z",
+        "event": "claim",
+        "detail": "T3 main"
+      }
+    ]
+  },
+  "profile": {
+    "active": {
+      "description": "Contexto moderado e delegação seletiva.",
+      "contextBudget": 1500,
+      "maxSkills": 4,
+      "findings": 10,
+      "notes": 12,
+      "minParallelTasks": 2,
+      "maxParallel": 4,
+      "compact": true,
+      "strictReview": false,
+      "name": "BALANCED"
+    },
+    "available": {
+      "ECONOMY": "Menor contexto suficiente e execução sequencial.",
+      "BALANCED": "Contexto moderado e delegação seletiva.",
+      "MAXIMUM": "Mais contexto, casos extremos ampliados e revisão independente quando há risco."
+    }
+  },
+  "context": {
+    "text": "Adicionar cupom de desconto ao carrinho da loja\nRegras de preço ficam em src/, sem dependência da interface.\nValores são arredondados para centavos no total, não por item.\nT1 CREATE: Não havia regra de validade no projeto\nT2 EXTEND: cartTotal já somava os itens; foi mantido\nsrc/cart/total.ts: function cartTotal L1-7, function applyDiscount L8-8\nsrc/coupon/validate.ts: function validateCoupon L1-7",
+    "estimatedTokens": 133,
+    "actualTokens": null,
+    "omittedFiles": 3,
+    "next": null
+  }
+}

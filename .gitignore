@@ -1,0 +1,14 @@
+node_modules/
+dist/
+apps/dashboard/dist/
+.prumo/
+.prumo-backups/
+coverage/
+playwright-report/
+test-results/
+.env*
+*.tsbuildinfo
+*.log
+bin/
+release/
+docs/history/

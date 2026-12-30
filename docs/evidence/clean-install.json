@@ -1,0 +1,47 @@
+{
+  "version": "0.2.0",
+  "node": "v26.13.1",
+  "steps": [
+    {
+      "step": "arquivo confere com o sha256",
+      "ms": 17
+    },
+    {
+      "step": "extração",
+      "ms": 5927
+    },
+    {
+      "step": "install.ps1 -AddToUserPath",
+      "ms": 895
+    },
+    {
+      "step": "doctor.ps1",
+      "ms": 1678
+    },
+    {
+      "step": "prumo init e configure all",
+      "ms": 692
+    },
+    {
+      "step": "servidor MCP pela configuração gerada",
+      "ms": 746,
+      "detail": "24 ferramentas, plano COMPLETED"
+    },
+    {
+      "step": "painel",
+      "ms": 837
+    },
+    {
+      "step": "persistência em novo processo",
+      "ms": 336
+    },
+    {
+      "step": "uninstall do projeto preserva a memória",
+      "ms": 926
+    },
+    {
+      "step": "uninstall.ps1",
+      "ms": 568
+    }
+  ]
+}

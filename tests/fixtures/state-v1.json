@@ -1,0 +1,249 @@
+{
+  "comment": "Gerado pela versão 0.1.0 real (esquema 1).",
+  "version": 1,
+  "schema": [
+    "CREATE TABLE checkpoint(id INTEGER PRIMARY KEY, data TEXT NOT NULL, exports TEXT NOT NULL)"
+  ],
+  "files": {
+    "src/soma.ts": "export function soma(a: number, b: number) {\n  return a + b;\n}\n",
+    "package.json": "{\"dependencies\":{\"zod\":\"4.0.0\"}}\n",
+    "prumo.checks.json": "[{\"id\":\"ok\",\"kind\":\"test\",\"args\":[\"-e\",\"process.exit(0)\"]}]\n"
+  },
+  "data": {
+    "revision": 8,
+    "stage": "REVIEWING",
+    "jobs": [
+      {
+        "id": "T1",
+        "description": "Criar soma",
+        "inputs": [],
+        "outputs": ["src/soma.ts"],
+        "files": ["src/soma.ts"],
+        "dependsOn": [],
+        "priority": 50,
+        "skills": [],
+        "criteria": ["R1"],
+        "owner": "main",
+        "selectionReasons": {},
+        "agentReason": "Tarefa única atribuída diretamente ao agente principal (owner: main).",
+        "state": "DONE",
+        "attempts": 1,
+        "errors": [],
+        "proofs": [
+          {
+            "criterion": "R1",
+            "file": "src/soma.ts",
+            "observation": "conferido",
+            "hash": "83ccbe0d52e4508b404e0290e6091401a404e71e680c0dcad2d74db70e21c6f6"
+          }
+        ],
+        "startedAt": "2026-12-30T07:06:06.729Z",
+        "actor": "autor",
+        "decision": "REUSE",
+        "reason": "já existia",
+        "filesHash": "bab9fdf2216861a95a94f22785bdb580d9f002c591b1a9c811f4cd092cbb8891",
+        "finishedAt": "2026-12-30T07:06:06.778Z",
+        "durationMs": 49
+      }
+    ],
+    "index": {
+      "package.json": {
+        "hash": "fab09721d9be2dc5ba98bb9b43435644c3cb6d5b91c52d149a305603a2a67dd6",
+        "symbols": [],
+        "dependencies": ["zod"],
+        "references": [],
+        "summary": "package.json | zod"
+      },
+      "src/soma.ts": {
+        "hash": "83ccbe0d52e4508b404e0290e6091401a404e71e680c0dcad2d74db70e21c6f6",
+        "symbols": [
+          {
+            "name": "soma",
+            "kind": "function",
+            "line": 1,
+            "complexity": 1,
+            "exact": "d0e520c8aab68a9b7ca621229640bac16d4cacfe3455ba19252677d539db3bbd",
+            "shape": "6fecb58935b5e46967078a08aa2ce8fba8ee0a33115a0c755da3ee14ca1a9405"
+          }
+        ],
+        "dependencies": [],
+        "references": ["a", "b"],
+        "summary": "src/soma.ts | function soma"
+      }
+    },
+    "hash": "da75a2e5364ff36211687fac2b6db89b0f04f9c8c8a7e91f30d131a98779c3b3",
+    "skipped": [],
+    "checks": [
+      {
+        "id": "ok",
+        "kind": "test",
+        "required": true,
+        "passed": true,
+        "detail": "exit",
+        "code": 0,
+        "hash": "da75a2e5364ff36211687fac2b6db89b0f04f9c8c8a7e91f30d131a98779c3b3",
+        "at": "2026-12-30T07:06:06.902Z",
+        "durationMs": 48
+      }
+    ],
+    "imports": [],
+    "events": [
+      {
+        "at": "2026-12-30T07:06:06.538Z",
+        "event": "stage",
+        "detail": "INITIALIZING"
+      },
+      {
+        "at": "2026-12-30T07:06:06.601Z",
+        "event": "memory",
+        "detail": "decision"
+      },
+      {
+        "at": "2026-12-30T07:06:06.641Z",
+        "event": "stage",
+        "detail": "ANALYZING"
+      },
+      {
+        "at": "2026-12-30T07:06:06.659Z",
+        "event": "stage",
+        "detail": "PLANNING"
+      },
+      {
+        "at": "2026-12-30T07:06:06.661Z",
+        "event": "plan",
+        "detail": "Somar valores"
+      },
+      {
+        "at": "2026-12-30T07:06:06.670Z",
+        "event": "stage",
+        "detail": "READY"
+      },
+      {
+        "at": "2026-12-30T07:06:06.729Z",
+        "event": "claim",
+        "detail": "T1 autor"
+      },
+      {
+        "at": "2026-12-30T07:06:06.729Z",
+        "event": "stage",
+        "detail": "EXECUTING"
+      },
+      {
+        "at": "2026-12-30T07:06:06.778Z",
+        "event": "report",
+        "detail": "T1 REUSE já existia"
+      },
+      {
+        "at": "2026-12-30T07:06:06.778Z",
+        "event": "stage",
+        "detail": "VALIDATING"
+      },
+      {
+        "at": "2026-12-30T07:06:06.833Z",
+        "event": "checks-start",
+        "detail": ""
+      },
+      {
+        "at": "2026-12-30T07:06:06.922Z",
+        "event": "check",
+        "detail": "ok true"
+      },
+      {
+        "at": "2026-12-30T07:06:06.969Z",
+        "event": "stage",
+        "detail": "REVIEWING"
+      },
+      {
+        "at": "2026-12-30T07:06:06.969Z",
+        "event": "review",
+        "detail": "revisor conferido"
+      }
+    ],
+    "notes": [
+      {
+        "category": "decision",
+        "note": "Usar soma já existente"
+      }
+    ],
+    "library": [],
+    "complexity": "simple",
+    "executionMode": "main-only",
+    "realDelegation": false,
+    "parallelWaves": [["T1"]],
+    "order": ["T1"],
+    "contract": {
+      "goal": "Somar valores",
+      "projectType": "biblioteca",
+      "expected": "Função soma",
+      "features": ["soma"],
+      "scope": ["src"],
+      "constraints": [],
+      "technologies": ["TypeScript"],
+      "behaviors": ["soma dois números"],
+      "edgeCases": [],
+      "risks": [],
+      "missing": [],
+      "strategy": "direta",
+      "testing": ["ok"],
+      "done": "soma funciona",
+      "requirements": [
+        {
+          "id": "R1",
+          "description": "Somar",
+          "kind": "functional",
+          "acceptance": "1+1=2",
+          "evidence": "artifact"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "T1",
+          "description": "Criar soma",
+          "inputs": [],
+          "outputs": ["src/soma.ts"],
+          "files": ["src/soma.ts"],
+          "dependsOn": [],
+          "priority": 50,
+          "skills": [],
+          "criteria": ["R1"]
+        }
+      ],
+      "checks": ["ok"],
+      "maxAgents": 1,
+      "maxAttempts": 3,
+      "timeoutMs": 1800000,
+      "independentReview": false
+    },
+    "principal": "autor",
+    "review": {
+      "actor": "revisor",
+      "observation": "conferido",
+      "issues": [],
+      "hash": "da75a2e5364ff36211687fac2b6db89b0f04f9c8c8a7e91f30d131a98779c3b3"
+    }
+  },
+  "exports": {
+    "PROJECT.md": "1c2bc712e71da8896054044981f3ef8fbd8dd381f8ccc107e708bcf52ea590fa",
+    "ARCHITECTURE.md": "391225d9087730cd2d5250a1f8dc0e6f567c1843e261e4f7048c22f49e3edeba",
+    "DECISIONS.md": "202a2710a2c27d23303e5690d51064378cf959c1f673c1b6e0628237b8002bfe",
+    "HANDOFF.md": "1dab6158320f843500581cc58270d659b8a0c36ef0b22f60c01e5409e85a3e58",
+    "TASKS.json": "30fee3e29ba06fd927abd3e0b0b37eb7763abcacd3b03ec6ff502fcf636fe5e9",
+    "PROGRESS.json": "b839887b4b8364aa1b8a3a3e5d8a7ba59aea2e14f0f88340262c292424559b25",
+    "QUALITY.json": "46f06c84e5156b32ddb15a454b8137b56cf09bf98431879e2da5cb1160e66161",
+    "COMPONENTS.json": "8eebd0bd66bc0140b193fa7a839702870cd1f9b9e57e06012438ead389a625db",
+    "SKILLS.json": "1e8a7bee02d72ee5c31284ddaa99d8769d1b9683781238abfe1c9923641201a5",
+    ".gitignore": "cdbcae15105d6b781e620813c79c7e868740d4e9cc53ce6f5fcbbc12387adf4b"
+  },
+  "projections": {
+    "PROJECT.md": "# Projeto\n\nSomar valores\n\n",
+    "ARCHITECTURE.md": "# Arquitetura\nzod",
+    "DECISIONS.md": "# Decisões\nUsar soma já existente\nT1 REUSE já existia",
+    "HANDOFF.md": "# Prumo\n\nSomar valores\n\nEstado: REVIEWING\n\n- T1 DONE · Criar soma\n\nPróximas tarefas: nenhuma disponível\n\ndecision — Usar soma já existente\n\nConsulte QUALITY.json e PROGRESS.json antes de retomar.",
+    "TASKS.json": "{\n  \"contract\": {\n    \"goal\": \"Somar valores\",\n    \"projectType\": \"biblioteca\",\n    \"expected\": \"Função soma\",\n    \"features\": [\n      \"soma\"\n    ],\n    \"scope\": [\n      \"src\"\n    ],\n    \"constraints\": [],\n    \"technologies\": [\n      \"TypeScript\"\n    ],\n    \"behaviors\": [\n      \"soma dois números\"\n    ],\n    \"edgeCases\": [],\n    \"risks\": [],\n    \"missing\": [],\n    \"strategy\": \"direta\",\n    \"testing\": [\n      \"ok\"\n    ],\n    \"done\": \"soma funciona\",\n    \"requirements\": [\n      {\n        \"id\": \"R1\",\n        \"description\": \"Somar\",\n        \"kind\": \"functional\",\n        \"acceptance\": \"1+1=2\",\n        \"evidence\": \"artifact\"\n      }\n    ],\n    \"tasks\": [\n      {\n        \"id\": \"T1\",\n        \"description\": \"Criar soma\",\n        \"inputs\": [],\n        \"outputs\": [\n          \"src/soma.ts\"\n        ],\n        \"files\": [\n          \"src/soma.ts\"\n        ],\n        \"dependsOn\": [],\n        \"priority\": 50,\n        \"skills\": [],\n        \"criteria\": [\n          \"R1\"\n        ]\n      }\n    ],\n    \"checks\": [\n      \"ok\"\n    ],\n    \"maxAgents\": 1,\n    \"maxAttempts\": 3,\n    \"timeoutMs\": 1800000,\n    \"independentReview\": false\n  },\n  \"tasks\": [\n    {\n      \"id\": \"T1\",\n      \"description\": \"Criar soma\",\n      \"inputs\": [],\n      \"outputs\": [\n        \"src/soma.ts\"\n      ],\n      \"files\": [\n        \"src/soma.ts\"\n      ],\n      \"dependsOn\": [],\n      \"priority\": 50,\n      \"skills\": [],\n      \"criteria\": [\n        \"R1\"\n      ],\n      \"owner\": \"main\",\n      \"selectionReasons\": {},\n      \"agentReason\": \"Tarefa única atribuída diretamente ao agente principal (owner: main).\",\n      \"state\": \"DONE\",\n      \"attempts\": 1,\n      \"errors\": [],\n      \"proofs\": [\n        {\n          \"criterion\": \"R1\",\n          \"file\": \"src/soma.ts\",\n          \"observation\": \"conferido\",\n          \"hash\": \"83ccbe0d52e4508b404e0290e6091401a404e71e680c0dcad2d74db70e21c6f6\"\n        }\n      ],\n      \"startedAt\": \"2026-12-30T07:06:06.729Z\",\n      \"actor\": \"autor\",\n      \"decision\": \"REUSE\",\n      \"reason\": \"já existia\",\n      \"filesHash\": \"bab9fdf2216861a95a94f22785bdb580d9f002c591b1a9c811f4cd092cbb8891\",\n      \"finishedAt\": \"2026-12-30T07:06:06.778Z\",\n      \"durationMs\": 49\n    }\n  ]\n}\n",
+    "PROGRESS.json": "{\n  \"revision\": 8,\n  \"stage\": \"REVIEWING\",\n  \"goal\": \"Somar valores\",\n  \"complexity\": \"simple\",\n  \"executionMode\": \"main-only\",\n  \"realDelegation\": false,\n  \"parallelWaves\": [\n    [\n      \"T1\"\n    ]\n  ],\n  \"order\": [\n    \"T1\"\n  ],\n  \"tasks\": [\n    {\n      \"id\": \"T1\",\n      \"state\": \"DONE\",\n      \"owner\": \"main\",\n      \"attempts\": 1,\n      \"errors\": [],\n      \"startedAt\": \"2026-12-30T07:06:06.729Z\",\n      \"finishedAt\": \"2026-12-30T07:06:06.778Z\",\n      \"durationMs\": 49\n    }\n  ],\n  \"requirements\": [\n    {\n      \"id\": \"R1\",\n      \"description\": \"Somar\",\n      \"kind\": \"functional\",\n      \"acceptance\": \"1+1=2\",\n      \"evidence\": \"artifact\",\n      \"state\": \"VERIFIED\"\n    }\n  ],\n  \"checks\": [\n    {\n      \"id\": \"ok\",\n      \"kind\": \"test\",\n      \"required\": true,\n      \"passed\": true,\n      \"detail\": \"exit\",\n      \"code\": 0,\n      \"hash\": \"da75a2e5364ff36211687fac2b6db89b0f04f9c8c8a7e91f30d131a98779c3b3\",\n      \"at\": \"2026-12-30T07:06:06.902Z\",\n      \"durationMs\": 48\n    }\n  ],\n  \"review\": {\n    \"actor\": \"revisor\",\n    \"observation\": \"conferido\",\n    \"issues\": [],\n    \"hash\": \"da75a2e5364ff36211687fac2b6db89b0f04f9c8c8a7e91f30d131a98779c3b3\"\n  },\n  \"skipped\": [],\n  \"telemetry\": {\n    \"measuredTokens\": null,\n    \"totalDurationMs\": 49,\n    \"activeMs\": 0,\n    \"completedTasks\": 1,\n    \"totalTasks\": 1\n  },\n  \"events\": [\n    {\n      \"at\": \"2026-12-30T07:06:06.538Z\",\n      \"event\": \"stage\",\n      \"detail\": \"INITIALIZING\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.601Z\",\n      \"event\": \"memory\",\n      \"detail\": \"decision\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.641Z\",\n      \"event\": \"stage\",\n      \"detail\": \"ANALYZING\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.659Z\",\n      \"event\": \"stage\",\n      \"detail\": \"PLANNING\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.661Z\",\n      \"event\": \"plan\",\n      \"detail\": \"Somar valores\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.670Z\",\n      \"event\": \"stage\",\n      \"detail\": \"READY\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.729Z\",\n      \"event\": \"claim\",\n      \"detail\": \"T1 autor\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.729Z\",\n      \"event\": \"stage\",\n      \"detail\": \"EXECUTING\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.778Z\",\n      \"event\": \"report\",\n      \"detail\": \"T1 REUSE já existia\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.778Z\",\n      \"event\": \"stage\",\n      \"detail\": \"VALIDATING\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.833Z\",\n      \"event\": \"checks-start\",\n      \"detail\": \"\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.922Z\",\n      \"event\": \"check\",\n      \"detail\": \"ok true\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.969Z\",\n      \"event\": \"stage\",\n      \"detail\": \"REVIEWING\"\n    },\n    {\n      \"at\": \"2026-12-30T07:06:06.969Z\",\n      \"event\": \"review\",\n      \"detail\": \"revisor conferido\"\n    }\n  ]\n}\n",
+    "QUALITY.json": "{\n  \"requirements\": [\n    {\n      \"id\": \"R1\",\n      \"description\": \"Somar\",\n      \"kind\": \"functional\",\n      \"acceptance\": \"1+1=2\",\n      \"evidence\": \"artifact\",\n      \"state\": \"VERIFIED\"\n    }\n  ],\n  \"checks\": [\n    {\n      \"id\": \"ok\",\n      \"kind\": \"test\",\n      \"required\": true,\n      \"passed\": true,\n      \"detail\": \"exit\",\n      \"code\": 0,\n      \"hash\": \"da75a2e5364ff36211687fac2b6db89b0f04f9c8c8a7e91f30d131a98779c3b3\",\n      \"at\": \"2026-12-30T07:06:06.902Z\",\n      \"durationMs\": 48\n    }\n  ],\n  \"review\": {\n    \"actor\": \"revisor\",\n    \"observation\": \"conferido\",\n    \"issues\": [],\n    \"hash\": \"da75a2e5364ff36211687fac2b6db89b0f04f9c8c8a7e91f30d131a98779c3b3\"\n  },\n  \"proofs\": [\n    {\n      \"criterion\": \"R1\",\n      \"file\": \"src/soma.ts\",\n      \"observation\": \"conferido\",\n      \"hash\": \"83ccbe0d52e4508b404e0290e6091401a404e71e680c0dcad2d74db70e21c6f6\"\n    }\n  ]\n}\n",
+    "COMPONENTS.json": "{\n  \"index\": {\n    \"package.json\": {\n      \"hash\": \"fab09721d9be2dc5ba98bb9b43435644c3cb6d5b91c52d149a305603a2a67dd6\",\n      \"symbols\": [],\n      \"dependencies\": [\n        \"zod\"\n      ],\n      \"references\": [],\n      \"summary\": \"package.json | zod\"\n    },\n    \"src/soma.ts\": {\n      \"hash\": \"83ccbe0d52e4508b404e0290e6091401a404e71e680c0dcad2d74db70e21c6f6\",\n      \"symbols\": [\n        {\n          \"name\": \"soma\",\n          \"kind\": \"function\",\n          \"line\": 1,\n          \"complexity\": 1,\n          \"exact\": \"d0e520c8aab68a9b7ca621229640bac16d4cacfe3455ba19252677d539db3bbd\",\n          \"shape\": \"6fecb58935b5e46967078a08aa2ce8fba8ee0a33115a0c755da3ee14ca1a9405\"\n        }\n      ],\n      \"dependencies\": [],\n      \"references\": [\n        \"a\",\n        \"b\"\n      ],\n      \"summary\": \"src/soma.ts | function soma\"\n    }\n  },\n  \"library\": []\n}\n",
+    "SKILLS.json": "[\n  {\n    \"name\": \"requirements-analysis\",\n    \"category\": \"planning\",\n    \"description\": \"Separar objetivo, limites e hipóteses antes de planejar\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"requisito\",\n      \"goal\",\n      \"escopo\",\n      \"pedido\",\n      \"critério\"\n    ],\n    \"exclude\": [\n      \"skip:requirements-analysis\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 90,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"Objetivo bruto do usuário\",\n      \"Restrições e arquivos conhecidos\"\n    ],\n    \"outputs\": [\n      \"Matriz requisito para evidência sem itens órfãos\"\n    ],\n    \"validation\": [\n      \"Todo pedido explícito possui critério verificável e responsável\"\n    ],\n    \"examples\": [\n      \"Extrair requisitos funcionais e limites antes de planejar um dashboard.\"\n    ]\n  },\n  {\n    \"name\": \"project-discovery\",\n    \"category\": \"planning\",\n    \"description\": \"Mapear um repositório sem alterar arquivos\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"repository\",\n      \"repositório\",\n      \"projeto\",\n      \"stack\",\n      \"descobrir\",\n      \"mapear\"\n    ],\n    \"exclude\": [\n      \"skip:project-discovery\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 90,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"Raiz do repositório\",\n      \"Manifestos e scripts existentes\"\n    ],\n    \"outputs\": [\n      \"Mapa de stack, pastas, comandos e riscos sem edição\"\n    ],\n    \"validation\": [\n      \"Todos os caminhos e comandos citados foram conferidos no disco\"\n    ],\n    \"examples\": [\n      \"Mapear estrutura, scripts e dependências de um monorepo TypeScript.\"\n    ]\n  },\n  {\n    \"name\": \"architecture-design\",\n    \"category\": \"planning\",\n    \"description\": \"Definir fronteiras de módulos e fluxo de dados\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"architecture\",\n      \"arquitetura\",\n      \"saas\",\n      \"módulo\",\n      \"contrato\",\n      \"sistema\"\n    ],\n    \"exclude\": [\n      \"skip:architecture-design\"\n    ],\n    \"dependencies\": [\n      \"project-discovery\"\n    ],\n    \"conflicts\": [],\n    \"priority\": 90,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"Mapa do projeto\",\n      \"Requisitos funcionais e não funcionais\"\n    ],\n    \"outputs\": [\n      \"Decisão arquitetural com fronteiras, alternativas e riscos\"\n    ],\n    \"validation\": [\n      \"Interfaces entre módulos e impacto em consumidores documentados\"\n    ],\n    \"examples\": [\n      \"Definir contrato entre servidor local HTTP/SSE e SPA React.\"\n    ]\n  },\n  {\n    \"name\": \"implementation-planning\",\n    \"category\": \"planning\",\n    \"description\": \"Quebrar requisitos em tarefas ordenadas com critérios e riscos\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"plano\",\n      \"planejar\",\n      \"roadmap\",\n      \"etapas\",\n      \"dag\",\n      \"workflow\",\n      \"planejamento\"\n    ],\n    \"exclude\": [\n      \"skip:implementation-planning\"\n    ],\n    \"dependencies\": [\n      \"requirements-analysis\"\n    ],\n    \"conflicts\": [],\n    \"priority\": 88,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"Requisitos priorizados\",\n      \"Fronteiras arquiteturais e arquivos\"\n    ],\n    \"outputs\": [\n      \"DAG acíclico de tarefas com donos, skills, arquivos e checks\"\n    ],\n    \"validation\": [\n      \"Cada requisito mapeado a uma tarefa sem sobreposição paralela\"\n    ],\n    \"examples\": [\n      \"Quebrar uma nova feature em tarefas backend, frontend e QA com ondas.\"\n    ]\n  },\n  {\n    \"name\": \"frontend-design\",\n    \"category\": \"ui\",\n    \"description\": \"Projetar e implementar interfaces a partir dos componentes disponíveis\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"frontend\",\n      \"landing\",\n      \"página\",\n      \"dashboard\",\n      \"ui\",\n      \"interface\",\n      \"react\",\n      \"componente\"\n    ],\n    \"exclude\": [\n      \"sem interface\",\n      \"backend only\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 72,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Objetivo visual\",\n      \"Contratos de dados e componentes existentes\"\n    ],\n    \"outputs\": [\n      \"Interface funcional cobrindo estados vazio, erro e sucesso\"\n    ],\n    \"validation\": [\n      \"Build limpo e fluxo principal acessível por teclado\"\n    ],\n    \"examples\": [\n      \"Construir visão geral de dashboard com métricas reais e estado vazio.\"\n    ]\n  },\n  {\n    \"name\": \"backend-development\",\n    \"category\": \"server\",\n    \"description\": \"Implementar lógica de servidor e APIs com fronteiras explícitas\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"backend\",\n      \"server\",\n      \"servidor\",\n      \"api\",\n      \"rest\",\n      \"endpoint\",\n      \"rota\",\n      \"mcp\"\n    ],\n    \"exclude\": [\n      \"skip:backend-development\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [\n      \"threejs-optimization\"\n    ],\n    \"priority\": 72,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Contratos de entrada/saída\",\n      \"Regras de domínio e segurança\"\n    ],\n    \"outputs\": [\n      \"Serviços implementados com validação e tratamento de erros\"\n    ],\n    \"validation\": [\n      \"Casos de sucesso, recusa e repetição verificados\"\n    ],\n    \"examples\": [\n      \"Criar endpoint local SSE com bind em 127.0.0.1 e validação Zod.\"\n    ]\n  },\n  {\n    \"name\": \"responsive-design\",\n    \"category\": \"ui\",\n    \"description\": \"Validar adaptação de layout e ações entre diferentes larguras de tela\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"mobile\",\n      \"responsive\",\n      \"responsivo\",\n      \"responsiva\",\n      \"landing\",\n      \"breakpoint\",\n      \"tablet\",\n      \"viewport\"\n    ],\n    \"exclude\": [\n      \"sem interface\",\n      \"backend only\"\n    ],\n    \"dependencies\": [\n      \"frontend-design\"\n    ],\n    \"conflicts\": [],\n    \"priority\": 65,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Telas e componentes de UI\",\n      \"Breakpoints alvo\"\n    ],\n    \"outputs\": [\n      \"Verificação por largura sem overflow horizontal nem corte de ação\"\n    ],\n    \"validation\": [\n      \"Layout utilizável em mobile (390px) e desktop (1440px)\"\n    ],\n    \"examples\": [\n      \"Adaptar barra lateral fixa para drawer acessível em viewport mobile.\"\n    ]\n  },\n  {\n    \"name\": \"accessibility\",\n    \"category\": \"ui\",\n    \"description\": \"Verificar navegação por teclado, semântica, contraste e tecnologias assistivas\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"a11y\",\n      \"accessibility\",\n      \"acessibilidade\",\n      \"acessível\",\n      \"teclado\",\n      \"wcag\",\n      \"aria\",\n      \"contraste\"\n    ],\n    \"exclude\": [\n      \"sem interface\",\n      \"backend only\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 70,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Componentes interativos\",\n      \"Fluxos críticos da interface\"\n    ],\n    \"outputs\": [\n      \"Roteiro de teclado, foco, ARIA e pendências manuais\"\n    ],\n    \"validation\": [\n      \"Controles possuem nome acessível, foco visível e contraste adequado\"\n    ],\n    \"examples\": [\n      \"Validar skip link, aria-current e navegação por Tab em um dashboard.\"\n    ]\n  },\n  {\n    \"name\": \"design-system\",\n    \"category\": \"ui\",\n    \"description\": \"Consolidar tokens, tipografia, superfícies e variantes visuais\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"theme\",\n      \"design\",\n      \"tema\",\n      \"token\",\n      \"paleta\",\n      \"tipografia\",\n      \"redesign\"\n    ],\n    \"exclude\": [\n      \"sem interface\",\n      \"backend only\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 64,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Identidade visual\",\n      \"Estilos e componentes existentes\"\n    ],\n    \"outputs\": [\n      \"Sistema de tokens e variantes consistentes sem duplicação\"\n    ],\n    \"validation\": [\n      \"Estilos reutilizam tokens sem cores arbitrárias dispersas\"\n    ],\n    \"examples\": [\n      \"Definir tema grafite escuro com escala semântica e tipografia mono.\"\n    ]\n  },\n  {\n    \"name\": \"code-reuse\",\n    \"category\": \"code\",\n    \"description\": \"Localizar candidatos à reutilização antes de escrever novo código\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"reuse\",\n      \"implement\",\n      \"reutilizar\",\n      \"duplicação\",\n      \"utilitário\",\n      \"extrair\"\n    ],\n    \"exclude\": [\n      \"skip:code-reuse\"\n    ],\n    \"dependencies\": [\n      \"project-discovery\"\n    ],\n    \"conflicts\": [],\n    \"priority\": 75,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"Objetivo da tarefa\",\n      \"Índice de símbolos e duplicações\"\n    ],\n    \"outputs\": [\n      \"Decisão REUSE, EXTEND, REFACTOR ou CREATE justificada\"\n    ],\n    \"validation\": [\n      \"Cada decisão aponta arquivo e motivo verificável\"\n    ],\n    \"examples\": [\n      \"Reaproveitar helper de validação de caminho em vez de criar nova regex.\"\n    ]\n  },\n  {\n    \"name\": \"dependency-analysis\",\n    \"category\": \"code\",\n    \"description\": \"Avaliar dependências, licenças e compatibilidade antes de instalar\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"dependency\",\n      \"dependência\",\n      \"pacote\",\n      \"biblioteca\",\n      \"lockfile\",\n      \"instalar\"\n    ],\n    \"exclude\": [\n      \"skip:dependency-analysis\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 66,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"package.json e lockfile\",\n      \"Necessidade técnica declarada\"\n    ],\n    \"outputs\": [\n      \"Justificativa técnica com impacto de manutenção e versão\"\n    ],\n    \"validation\": [\n      \"Alternativas nativas consideradas antes de adicionar pacote\"\n    ],\n    \"examples\": [\n      \"Avaliar se node:http atende o servidor local sem instalar framework.\"\n    ]\n  },\n  {\n    \"name\": \"debugging\",\n    \"category\": \"code\",\n    \"description\": \"Reproduzir, isolar e corrigir falhas a partir da causa raiz\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"bug\",\n      \"erro\",\n      \"falha\",\n      \"fix\",\n      \"corrigir\",\n      \"crash\",\n      \"regressão\"\n    ],\n    \"exclude\": [\n      \"skip:debugging\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 78,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"Sintoma observado\",\n      \"Logs, stack trace e arquivos envolvidos\"\n    ],\n    \"outputs\": [\n      \"Causa raiz confirmada com patch mínimo e reprodução\"\n    ],\n    \"validation\": [\n      \"Falha reproduzida antes e eliminada após a correção\"\n    ],\n    \"examples\": [\n      \"Isolar erro de resolução de caminho entre src e dist no Node ESM.\"\n    ]\n  },\n  {\n    \"name\": \"refactoring\",\n    \"category\": \"code\",\n    \"description\": \"Simplificar estrutura e reduzir complexidade preservando a API\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"refactor\",\n      \"refatoração\",\n      \"refatorar\",\n      \"simplificar\",\n      \"limpar\",\n      \"complexidade\"\n    ],\n    \"exclude\": [\n      \"skip:refactoring\"\n    ],\n    \"dependencies\": [\n      \"code-reuse\"\n    ],\n    \"conflicts\": [],\n    \"priority\": 68,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"Símbolos complexos ou duplicados\",\n      \"Lista de consumidores e testes\"\n    ],\n    \"outputs\": [\n      \"Código mais legível mantendo contratos públicos intactos\"\n    ],\n    \"validation\": [\n      \"Mesmo comportamento em entradas normais e de borda\"\n    ],\n    \"examples\": [\n      \"Extrair cálculo de ondas paralelas em função pura sem mudar o retorno.\"\n    ]\n  },\n  {\n    \"name\": \"performance-optimization\",\n    \"category\": \"quality\",\n    \"description\": \"Medir gargalos com cenário repetível e validar ganhos reais\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"performance\",\n      \"otimizar\",\n      \"otimização\",\n      \"lento\",\n      \"latência\",\n      \"bundle\",\n      \"memória\",\n      \"desempenho\"\n    ],\n    \"exclude\": [\n      \"skip:performance-optimization\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 82,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Cenário reproduzível\",\n      \"Baseline de tempo, memória ou bundle\"\n    ],\n    \"outputs\": [\n      \"Medições brutas antes/depois e gargalo isolado\"\n    ],\n    \"validation\": [\n      \"Ganho comprovado sem regressão funcional\"\n    ],\n    \"examples\": [\n      \"Reduzir re-varredura de arquivos usando cache por hash SHA-256.\"\n    ]\n  },\n  {\n    \"name\": \"database-optimization\",\n    \"category\": \"data\",\n    \"description\": \"Otimizar esquema, índices, transações e queries com integridade\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"database\",\n      \"sql\",\n      \"sqlite\",\n      \"banco\",\n      \"query\",\n      \"índice\",\n      \"migration\",\n      \"prisma\"\n    ],\n    \"exclude\": [\n      \"skip:database-optimization\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [\n      \"threejs-optimization\"\n    ],\n    \"priority\": 70,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Esquema atual\",\n      \"Consultas lentas e restrições de compatibilidade\"\n    ],\n    \"outputs\": [\n      \"Plano de consulta, índices ou migração reversível\"\n    ],\n    \"validation\": [\n      \"Integridade preservada e compatibilidade com registros antigos\"\n    ],\n    \"examples\": [\n      \"Garantir checkpoint JSON retrocompatível no SQLite com campos opcionais.\"\n    ]\n  },\n  {\n    \"name\": \"security-review\",\n    \"category\": \"quality\",\n    \"description\": \"Revisar fronteiras de confiança, validação de entrada e privilégios\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"security\",\n      \"segurança\",\n      \"auth\",\n      \"login\",\n      \"permissão\",\n      \"vulnerabilidade\",\n      \"segredo\"\n    ],\n    \"exclude\": [\n      \"skip:security-review\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 85,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Entradas externas\",\n      \"Políticas de acesso e caminhos manipulados\"\n    ],\n    \"outputs\": [\n      \"Matriz de riscos confirmados com mitigação recomendada\"\n    ],\n    \"validation\": [\n      \"Fronteiras externas protegidas contra traversal e vazamento\"\n    ],\n    \"examples\": [\n      \"Confirmar bind em 127.0.0.1 e proteção contra path traversal no servidor.\"\n    ]\n  },\n  {\n    \"name\": \"unit-testing\",\n    \"category\": \"test\",\n    \"description\": \"Testar regras de negócio e funções isoladas de forma determinística\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"unit\",\n      \"test\",\n      \"teste\",\n      \"vitest\",\n      \"jest\",\n      \"asserção\",\n      \"unitário\"\n    ],\n    \"exclude\": [\n      \"skip:unit-testing\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 65,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Regra ou função pública\",\n      \"Entradas válidas, inválidas e limites\"\n    ],\n    \"outputs\": [\n      \"Testes rápidos e determinísticos cobrindo contrato público\"\n    ],\n    \"validation\": [\n      \"Asserções falham quando a regra é quebrada\"\n    ],\n    \"examples\": [\n      \"Cobrir detecção de conflitos simétricos em detectSkillConflicts.\"\n    ]\n  },\n  {\n    \"name\": \"integration-testing\",\n    \"category\": \"test\",\n    \"description\": \"Conferir integração entre módulos, persistência, CLI ou protocolos reais\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"integration\",\n      \"integração\",\n      \"mcp\",\n      \"contrato\",\n      \"fluxo\",\n      \"http\",\n      \"sse\"\n    ],\n    \"exclude\": [\n      \"skip:integration-testing\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 67,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Fronteiras integradas\",\n      \"Fixtures reais ou servidor local efêmero\"\n    ],\n    \"outputs\": [\n      \"Evidências de status HTTP, códigos de saída e payloads\"\n    ],\n    \"validation\": [\n      \"Fluxo fim a fim entre componentes reais aprovado\"\n    ],\n    \"examples\": [\n      \"Validar despacho completo CLI/MCP sobre repositório temporário.\"\n    ]\n  },\n  {\n    \"name\": \"e2e-testing\",\n    \"category\": \"test\",\n    \"description\": \"Testar jornadas completas do usuário em navegador ou aplicação real\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"e2e\",\n      \"playwright\",\n      \"cypress\",\n      \"jornada\",\n      \"browser\",\n      \"navegador\"\n    ],\n    \"exclude\": [\n      \"skip:e2e-testing\"\n    ],\n    \"dependencies\": [\n      \"integration-testing\"\n    ],\n    \"conflicts\": [],\n    \"priority\": 66,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Fluxos críticos do usuário\",\n      \"Ambiente executável da aplicação\"\n    ],\n    \"outputs\": [\n      \"Cenários E2E estáveis com evidência de execução\"\n    ],\n    \"validation\": [\n      \"Jornadas principais verificadas sem seletores frágeis\"\n    ],\n    \"examples\": [\n      \"Navegar pelas rotas do dashboard e confirmar estado vazio em produção.\"\n    ]\n  },\n  {\n    \"name\": \"visual-review\",\n    \"category\": \"ui\",\n    \"description\": \"Inspecionar hierarquia visual, alinhamento, estados e consistência de tela\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"visual\",\n      \"screenshot\",\n      \"layout\",\n      \"estética\",\n      \"alinhamento\",\n      \"landing\",\n      \"ui\"\n    ],\n    \"exclude\": [\n      \"sem interface\",\n      \"backend only\"\n    ],\n    \"dependencies\": [\n      \"frontend-design\"\n    ],\n    \"conflicts\": [],\n    \"priority\": 63,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Telas renderizadas\",\n      \"Breakpoints desktop e mobile\"\n    ],\n    \"outputs\": [\n      \"Lista objetiva de ajustes visuais por tela e largura\"\n    ],\n    \"validation\": [\n      \"Hierarquia, espaçamento e contraste revisados sem sobreposição\"\n    ],\n    \"examples\": [\n      \"Revisar cards e tabelas em 1440x900 e 390x844 sem corte de texto.\"\n    ]\n  },\n  {\n    \"name\": \"documentation\",\n    \"category\": \"docs\",\n    \"description\": \"Documentar instalação, uso, arquitetura e limites de forma reproduzível\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"docs\",\n      \"documentação\",\n      \"readme\",\n      \"guia\",\n      \"manual\",\n      \"changelog\"\n    ],\n    \"exclude\": [\n      \"skip:documentation\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 60,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Interfaces e comandos verificados\",\n      \"Limitações conhecidas\"\n    ],\n    \"outputs\": [\n      \"Documentação concisa com exemplos reais e sem promessas falsas\"\n    ],\n    \"validation\": [\n      \"Caminhos, flags e exemplos conferidos contra o código atual\"\n    ],\n    \"examples\": [\n      \"Atualizar README com matriz real de suporte e comandos PowerShell.\"\n    ]\n  },\n  {\n    \"name\": \"context-management\",\n    \"category\": \"planning\",\n    \"description\": \"Reduzir e priorizar contexto sem perder decisões técnicas críticas\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"context\",\n      \"contexto\",\n      \"orçamento\",\n      \"paginação\",\n      \"resumo\",\n      \"handoff\"\n    ],\n    \"exclude\": [\n      \"skip:context-management\"\n    ],\n    \"dependencies\": [],\n    \"conflicts\": [],\n    \"priority\": 89,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"Notas de decisão\",\n      \"Índice de arquivos e limite de contexto\"\n    ],\n    \"outputs\": [\n      \"Seleção priorizada com orçamento explícito e próxima página\"\n    ],\n    \"validation\": [\n      \"Decisões e restrições críticas preservadas no resumo\"\n    ],\n    \"examples\": [\n      \"Selecionar apenas skills relevantes ao objetivo em vez de carregar 25.\"\n    ]\n  },\n  {\n    \"name\": \"quality-assurance\",\n    \"category\": \"quality\",\n    \"description\": \"Auditar cobertura completa dos critérios de aceitação e checks\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"qa\",\n      \"qualidade\",\n      \"cobertura\",\n      \"critério\",\n      \"auditoria\",\n      \"verificação\"\n    ],\n    \"exclude\": [\n      \"skip:quality-assurance\"\n    ],\n    \"dependencies\": [\n      \"requirements-analysis\"\n    ],\n    \"conflicts\": [],\n    \"priority\": 80,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Contrato de execução\",\n      \"Resultados de checks e provas registradas\"\n    ],\n    \"outputs\": [\n      \"Relatório de conformidade por requisito e lista de bloqueios\"\n    ],\n    \"validation\": [\n      \"Nenhum requisito aprovado sem evidência compatível\"\n    ],\n    \"examples\": [\n      \"Conferir se todos os checks obrigatórios passaram sobre o hash atual.\"\n    ]\n  },\n  {\n    \"name\": \"final-review\",\n    \"category\": \"quality\",\n    \"description\": \"Executar revisão final de regressões, requisitos e prontidão para entrega\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"review\",\n      \"revisão\",\n      \"release\",\n      \"entrega\",\n      \"final\",\n      \"aprovação\"\n    ],\n    \"exclude\": [\n      \"skip:final-review\"\n    ],\n    \"dependencies\": [\n      \"quality-assurance\"\n    ],\n    \"conflicts\": [],\n    \"priority\": 84,\n    \"tools\": [\n      \"context\",\n      \"analyze\"\n    ],\n    \"inputs\": [\n      \"Diff final\",\n      \"Evidências de testes, segurança e documentação\"\n    ],\n    \"outputs\": [\n      \"Parecer final go/no-go com pendências priorizadas\"\n    ],\n    \"validation\": [\n      \"Bloqueadores zerados e revisão independente respeitada\"\n    ],\n    \"examples\": [\n      \"Validar requisitos originais, build e relatório antes do finish.\"\n    ]\n  },\n  {\n    \"name\": \"threejs-optimization\",\n    \"category\": \"ui\",\n    \"description\": \"Otimizar cenas Three.js e WebGL em draw calls, memória e fluidez\",\n    \"version\": \"1.0.0\",\n    \"when\": [\n      \"three\",\n      \"threejs\",\n      \"3d\",\n      \"webgl\",\n      \"shader\",\n      \"gltf\",\n      \"glb\",\n      \"fps\"\n    ],\n    \"exclude\": [\n      \"sem interface\",\n      \"backend only\"\n    ],\n    \"dependencies\": [\n      \"performance-optimization\"\n    ],\n    \"conflicts\": [\n      \"backend-development\",\n      \"database-optimization\"\n    ],\n    \"priority\": 74,\n    \"tools\": [\n      \"context\"\n    ],\n    \"inputs\": [\n      \"Cena Three.js/WebGL\",\n      \"Orçamento de frame time e contagem de draw calls\"\n    ],\n    \"outputs\": [\n      \"Otimizações de geometria, instancing, texturas e dispose\"\n    ],\n    \"validation\": [\n      \"Sem vazamento de GPU/WebGL e renderização estável no alvo\"\n    ],\n    \"examples\": [\n      \"Consolidar malhas repetidas com InstancedMesh e descartar texturas.\"\n    ]\n  }\n]\n",
+    ".gitignore": "*\n"
+  }
+}

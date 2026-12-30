@@ -1,0 +1,1 @@
+[{ "id": "addition", "kind": "test", "args": ["--test", "sum.test.js"] }]

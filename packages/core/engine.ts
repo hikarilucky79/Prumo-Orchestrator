@@ -1,0 +1,719 @@
+import { randomUUID } from "node:crypto";
+import { realpathSync } from "node:fs";
+import type { z } from "zod";
+import { commands, type Job, type Operation, type Stage } from "./schema.js";
+import { context, findings } from "./analysis.js";
+import { agents, catalog, draft, prepare, loadSkill } from "./planner.js";
+import {
+  loadWorkflows,
+  adaptWorkflow,
+  selectAgentsForPlan,
+  selectSkillsContextual,
+  conflicting,
+  highRisk,
+} from "./catalogs.js";
+import { inArea } from "./paths.js";
+import { profiles, resolveProfile, type ActiveProfile } from "./profiles.js";
+import {
+  acknowledge,
+  compactAssignment,
+  compactFindings,
+  compactReuse,
+  compactStatus,
+  nextStep,
+} from "./views.js";
+import {
+  compatibilityMatrix,
+  detectEnvironment,
+  getPromptTemplate,
+} from "../../adapters/capabilities.js";
+import {
+  event,
+  stage,
+  transaction,
+  summary,
+  handoff,
+  emptyState,
+  initialized,
+  type State,
+} from "./store.js";
+import {
+  adopt,
+  artifact,
+  fileHashes,
+  gate,
+  refresh,
+  release,
+  invalidate,
+  config,
+} from "./quality.js";
+import { local, unique } from "./safety.js";
+
+function job(s: State, id: string) {
+  const j = s.jobs.find((t) => t.id === id);
+  if (!j) throw Error("Tarefa desconhecida: " + id);
+  return j;
+}
+function active(s: State) {
+  if (!s.contract || ["COMPLETED", "PAUSED", "FAILED"].includes(s.stage))
+    throw Error("Plano inativo: " + s.stage);
+  return s.contract;
+}
+function finishTiming(j: Job) {
+  const now = new Date().toISOString();
+  j.finishedAt = now;
+  if (j.startedAt) {
+    const ms = Date.parse(now) - Date.parse(j.startedAt);
+    if (Number.isFinite(ms) && ms >= 0) j.durationMs = Math.round(ms);
+  }
+}
+function fail(s: State, j: Job, error: string) {
+  finishTiming(j);
+  release(j);
+  j.errors.push(error);
+  const limit = j.attempts >= s.contract!.maxAttempts;
+  j.state = limit ? "FAILED" : "PENDING";
+  event(s, "failure", j.id + " " + error);
+  if (limit) {
+    for (const other of s.jobs)
+      if (other.state === "RUNNING") {
+        finishTiming(other);
+        release(other);
+        other.state = "PENDING";
+      }
+    stage(s, "FAILED");
+  } else stage(s, "BLOCKED");
+}
+/** MAXIMUM asks for a second reviewer when a mistake would be expensive. */
+function needsIndependentReview(s: State, profile: ActiveProfile) {
+  const c = s.contract!;
+  return (
+    c.independentReview ||
+    (profile.strictReview &&
+      (s.jobs.length >= 3 ||
+        highRisk(c.risks) ||
+        s.jobs.some((j) => j.files.some((f) => inArea(f, "security")))))
+  );
+}
+function warnings(s: State, profile: ActiveProfile, root: string) {
+  const list: string[] = [];
+  if (!config(root).length)
+    list.push(
+      "Nenhuma verificação executável em prumo.checks.json; a conclusão dependerá só de evidência em arquivo.",
+    );
+  if (needsIndependentReview(s, profile))
+    list.push("A revisão deverá ser feita por quem não implementou.");
+  return list;
+}
+function whyUnavailable(s: State, capacity: number) {
+  const running = s.jobs.filter((j) => j.state === "RUNNING").map((j) => j.id);
+  const pending = s.jobs.filter((j) => j.state === "PENDING").map((j) => j.id);
+  if (!pending.length && !running.length) return "Todas as tarefas terminaram.";
+  if (!pending.length || capacity <= 0)
+    return "Tarefas em andamento: " + running.join(", ") + ". Relate-as antes.";
+  return (
+    "Pendentes: " +
+    pending.join(", ") +
+    ". Aguardam dependências ou arquivos em uso" +
+    (running.length ? " por " + running.join(", ") : "") +
+    "."
+  );
+}
+type Context = { profile: ActiveProfile; compact: boolean };
+type Handlers = {
+  [K in Operation]: (
+    s: State,
+    a: z.output<(typeof commands)[K]>,
+    root: string,
+    ctx: Context,
+  ) => unknown;
+};
+const handlers: Handlers = {
+  init: (s) => summary(s),
+  doctor: (s, _, root) => ({
+    node: process.version,
+    platform: process.platform,
+    schema: 2,
+    profile: resolveProfile(s.profile).name,
+    skills: catalog(s.imports).length,
+    agents: agents.length,
+    workflows: loadWorkflows().length,
+    checks: config(root).map((c) => c.id),
+  }),
+  status: (s, _, __, { profile, compact }) =>
+    compact
+      ? compactStatus(s, profile)
+      : {
+          ...summary(s),
+          contract: s.contract,
+          jobs: s.jobs,
+          selectionReasons: Object.assign(
+            {},
+            ...s.jobs.map((j) => j.selectionReasons ?? {}),
+          ) as Record<string, string>,
+          notes: s.notes,
+          events: s.events,
+          principal: s.principal,
+          next: nextStep(s),
+        },
+  handoff: (s) => ({ markdown: handoff(s), events: s.events.slice(-20) }),
+  agents: (_, __, ___, { compact }) =>
+    compact
+      ? agents.map(({ id, name, specialty, skills }) => ({
+          id,
+          name,
+          specialty,
+          skills,
+        }))
+      : agents,
+  profile: (s, a) => {
+    if (a.name || a.limits) {
+      const name = a.name ?? s.profile?.name ?? "BALANCED";
+      // Choosing a profile by name discards limits set for the previous one.
+      const limits = { ...(a.name ? {} : s.profile?.limits), ...a.limits };
+      s.profile = {
+        name,
+        ...(Object.keys(limits).length ? { limits } : {}),
+      };
+      event(s, "profile", name);
+    }
+    return {
+      active: resolveProfile(s.profile),
+      available: Object.fromEntries(
+        Object.entries(profiles).map(([name, p]) => [name, p.description]),
+      ),
+    };
+  },
+  workflows: (s, a, root, { compact }) => {
+    const all = loadWorkflows();
+    if (!a.id)
+      return compact
+        ? all.map(({ id, name, description }) => ({ id, name, description }))
+        : all;
+    if (!a.adapt) {
+      const wf = all.find((w) => w.id === a.id);
+      if (!wf) throw Error("Workflow desconhecido: " + a.id);
+      return wf;
+    }
+    return adaptWorkflow(a.id, {
+      index: s.index,
+      checks: config(root).map((c) => c.id),
+      goal: a.goal ?? s.contract?.goal,
+    });
+  },
+  route: (s, a, _, { profile }) => {
+    const goal = a.goal ?? s.contract?.goal;
+    if (!goal) throw Error("Informe goal, ou envie um plano antes");
+    const tasks =
+      a.tasks ??
+      (a.goal
+        ? undefined
+        : s.jobs
+            .filter((j) => ["PENDING", "RUNNING"].includes(j.state))
+            .map(({ id, description, files, dependsOn }) => ({
+              id,
+              description,
+              files,
+              dependsOn,
+            })));
+    const list = catalog(s.imports);
+    const pick = (text: string, files: string[]) =>
+      selectSkillsContextual(list, {
+        goal: text,
+        files,
+        maxSkills: profile.maxSkills,
+      });
+    const routing = selectAgentsForPlan({
+      tasks: (
+        tasks ?? [
+          { id: "T1", description: goal, files: a.files, dependsOn: [] },
+        ]
+      ).map((t) => ({
+        ...t,
+        skills: pick(t.description, t.files).selected.map((k) => k.name),
+      })),
+      risks: a.risks,
+      maxAgents: Math.min(a.maxAgents, profile.maxParallel),
+      minParallelTasks: profile.minParallelTasks,
+      platformSupportsSubagents:
+        a.platformSupportsSubagents || !!s.host?.subagents,
+      subagentsAuthorized: a.subagentsAuthorized || !!s.host?.authorized,
+    });
+    return {
+      profile: profile.name,
+      ...routing,
+      skills: pick(goal, a.files),
+    };
+  },
+  capabilities: () => ({
+    matrix: compatibilityMatrix(),
+    environment: detectEnvironment(),
+  }),
+  prompts: (s, a, root) => {
+    const vars = { goal: a.goal ?? s.contract?.goal, root };
+    if (a.flow) return getPromptTemplate(a.flow, vars);
+    return {
+      build: getPromptTemplate("build", vars),
+      finish: getPromptTemplate("finish", vars),
+    };
+  },
+  skills: (s, a, _, { compact }) => {
+    if (a.name) return { body: loadSkill(a.name, s.imports) };
+    const list = catalog(s.imports);
+    return compact
+      ? list.map(({ name, description }) => ({ name, description }))
+      : list;
+  },
+  remember: (s, a, _, { compact }) => {
+    if (!s.notes.some((n) => n.category === a.category && n.note === a.note)) {
+      s.notes.push(a);
+      event(s, "memory", a.category);
+    }
+    return compact ? { saved: a.category, notes: s.notes.length } : s.notes;
+  },
+  analyze: (s, a, root, { profile, compact }) => {
+    const { parsed, skipped } = refresh(root, s);
+    const found = findings(s.index, a.query, compact ? profile.findings : 50);
+    return {
+      parsed,
+      skipped,
+      ...(compact ? compactFindings(found, profile.findings) : found),
+      ...(s.library.length || !compact ? { library: s.library } : {}),
+    };
+  },
+  plan: (s, a, root, { profile, compact }) => {
+    if (
+      s.contract &&
+      !["COMPLETED", "FAILED"].includes(s.stage) &&
+      !(
+        s.jobs.every((j) => !j.attempts) &&
+        (s.contract.missing.length || s.stage === "READY")
+      )
+    )
+      throw Error("Plano em andamento. Use replan ou cancele explicitamente.");
+    if (!!a.goal === !!a.contract) throw Error("Forneça goal ou contract");
+    stage(s, "ANALYZING");
+    refresh(root, s);
+    stage(s, "PLANNING");
+    const list = catalog(s.imports);
+    const c = a.contract ?? draft(a.goal!, s.index, list, profile);
+    if (a.host) s.host = a.host;
+    const plan = prepare(c, list, {
+      platformSupportsSubagents: s.host?.subagents,
+      subagentsAuthorized: s.host?.authorized,
+      minParallelTasks: profile.minParallelTasks,
+      maxSkills: profile.maxSkills,
+    });
+    for (const t of plan.jobs) for (const f of t.files) local(root, f);
+    event(s, "plan", c.goal);
+    delete s.principal;
+    Object.assign(s, {
+      complexity: plan.complexity,
+      executionMode: plan.executionMode,
+      realDelegation: plan.realDelegation,
+      parallelWaves: plan.parallelWaves,
+      jobs: plan.jobs,
+      order: plan.order,
+      contract: c,
+      checks: [],
+    });
+    delete s.review;
+    refresh(root, s);
+    stage(s, c.missing.length ? "BLOCKED" : "READY");
+    const reuse = findings(s.index, c.goal, compact ? profile.findings : 20);
+    const notes = warnings(s, profile, root);
+    if (!compact) return { ...summary(s), contract: c, reuse, warnings: notes };
+    return acknowledge(s, {
+      profile: profile.name,
+      complexity: s.complexity,
+      executionMode: s.executionMode,
+      realDelegation: s.realDelegation,
+      agentReason: plan.agentReason,
+      ...(s.jobs.length > 1 ? { parallelWaves: s.parallelWaves } : {}),
+      assignments: s.jobs.map((j) => ({
+        id: j.id,
+        owner: j.owner,
+        skills: j.skills,
+      })),
+      // A contract drafted here is new to the host; its own is not.
+      ...(a.goal ? { requirements: c.requirements, checks: c.checks } : {}),
+      ...(c.missing.length ? { missing: c.missing } : {}),
+      reuse: compactReuse(reuse, profile.findings),
+      warnings: notes,
+    });
+  },
+  build: (s, a, _, { profile, compact }) => {
+    const c = active(s);
+    if (c.missing.length)
+      throw Error("Resolva informações ausentes no contrato");
+    if (s.principal && s.principal !== a.actor)
+      throw Error(
+        "Somente o responsável principal pode reservar tarefas. Use pause e resume para trocar.",
+      );
+    s.principal = a.actor;
+    const running = s.jobs.filter((j) => j.state === "RUNNING");
+    const limit = a.parallel ? Math.min(c.maxAgents, profile.maxParallel) : 1;
+    const capacity = limit - running.length;
+    const available = s.jobs
+      .filter(
+        (t) =>
+          t.state === "PENDING" &&
+          t.dependsOn.every((d) => job(s, d).state === "DONE"),
+      )
+      .sort((a, b) => b.priority - a.priority);
+    const picked: Job[] = [];
+    for (const j of available) {
+      if (
+        picked.length >= capacity ||
+        (a.task && a.task !== j.id) ||
+        [...running, ...picked].some((other) => conflicting(j, other))
+      )
+        continue;
+      j.lease = randomUUID();
+      j.deadline = Date.now() + c.timeoutMs;
+      j.startedAt = new Date().toISOString();
+      delete j.finishedAt;
+      delete j.durationMs;
+      delete j.undeclared;
+      j.state = "RUNNING";
+      j.actor = a.actor;
+      j.attempts++;
+      picked.push(j);
+      event(s, "claim", j.id + " " + a.actor);
+    }
+    if (!picked.length)
+      throw Error("Sem tarefa disponível. " + whyUnavailable(s, capacity));
+    stage(s, "EXECUTING");
+    const together = running.length + picked.length > 1;
+    return {
+      assignments: picked.map((j) => {
+        const reuse = findings(
+          s.index,
+          j.description,
+          compact ? Math.min(5, profile.findings) : 20,
+        );
+        return {
+          ...(compact ? compactAssignment(j) : j),
+          mode:
+            a.parallel && together && j.owner !== "main"
+              ? "host-delegation-eligible"
+              : "sequential",
+          requirements: c.requirements.filter((r) => j.criteria.includes(r.id)),
+          reuse: compact ? compactReuse(reuse, 5) : reuse,
+        };
+      }),
+    };
+  },
+  report: (s, a, root, { compact }) => {
+    const c = active(s),
+      j = job(s, a.task);
+    if (j.state !== "RUNNING" || j.lease !== a.lease)
+      throw Error(
+        `Reserva inválida ou expirada: ${j.id} está ${j.state}. Reserve de novo com build.`,
+      );
+    const answer = (extra?: object) =>
+      compact ? acknowledge(s, extra) : { ...summary(s), ...extra };
+    if (a.error) {
+      fail(s, j, a.error);
+      return answer();
+    }
+    if (!a.decision || !a.reason)
+      throw Error("Registre a decisão de reutilização e seu motivo");
+    unique(
+      a.evidence.map((e) => e.criterion),
+      "evidência",
+    );
+    if (a.evidence.some((e) => !j.criteria.includes(e.criterion)))
+      throw Error("Evidência fora do escopo");
+    j.proofs = j.criteria.map((k) => {
+      const rule = c.requirements.find((r) => r.id === k)!;
+      const proof = a.evidence.find((e) => e.criterion === k);
+      if (rule.evidence === "check") {
+        const check = s.checks.find(
+          (x) => x.id === rule.check && x.hash === s.hash && x.passed,
+        );
+        if (!check || proof) throw Error("Verificação exigida: " + rule.check);
+        return { criterion: k, hash: s.hash, observation: check.id };
+      }
+      if (!proof || (j.files.length && !j.files.includes(proof.file)))
+        throw Error("Evidência de arquivo ausente ou incompatível: " + k);
+      return { ...proof, hash: artifact(root, proof.file) };
+    });
+    j.decision = a.decision;
+    j.reason = a.reason;
+    j.state = "DONE";
+    j.fileHashes = fileHashes(root, j.files);
+    adopt(root, s, j);
+    if (a.tokens) j.tokens = a.tokens;
+    finishTiming(j);
+    release(j);
+    event(s, "report", j.id + " " + j.decision + " " + j.reason);
+    if (s.jobs.every((t) => t.state === "DONE")) stage(s, "VALIDATING");
+    return answer(
+      j.undeclared?.length
+        ? {
+            warnings: [
+              "Alterados fora do escopo declarado durante a reserva: " +
+                j.undeclared.join(", ") +
+                ". Confira na revisão.",
+            ],
+          }
+        : {},
+    );
+  },
+  pause: (s) => {
+    active(s);
+    delete s.principal;
+    for (const j of s.jobs)
+      if (j.state === "RUNNING") {
+        release(j);
+        delete j.startedAt;
+        j.state = "PENDING";
+        j.attempts--;
+      }
+    stage(s, "PAUSED");
+    return summary(s);
+  },
+  resume: (s, a) => {
+    if (a.extraAttempts) {
+      const c = active({ ...s, stage: "READY" } as State);
+      if (
+        s.stage === "COMPLETED" ||
+        s.jobs.some((j) => j.state === "CANCELLED")
+      )
+        throw Error("Plano concluído ou cancelado. Crie outro plano.");
+      if (c.maxAttempts >= 10)
+        throw Error("Limite absoluto de 10 tentativas atingido");
+      c.maxAttempts = Math.min(10, c.maxAttempts + a.extraAttempts);
+      event(s, "extra-attempts", String(c.maxAttempts));
+      for (const j of s.jobs) if (j.state === "FAILED") j.state = "PENDING";
+      if (s.stage === "FAILED") stage(s, "BLOCKED");
+    }
+    if (s.stage === "FAILED")
+      throw Error(
+        "O plano esgotou as tentativas. Autorize mais com extraAttempts.",
+      );
+    if (
+      !a.extraAttempts &&
+      !["PAUSED", "BLOCKED", "EXECUTING"].includes(s.stage)
+    )
+      throw Error("Nada a retomar: o plano está " + s.stage);
+    if (s.contract?.missing.length) throw Error("Resolva informações ausentes");
+    if (s.stage === "EXECUTING")
+      for (const j of s.jobs)
+        if (j.state === "RUNNING") fail(s, j, "interrupted");
+    if ((s.stage as Stage) === "FAILED") return summary(s);
+    if (!s.jobs.some((j) => j.state === "RUNNING")) delete s.principal;
+    stage(
+      s,
+      s.jobs.every((j) => j.state === "DONE")
+        ? s.review
+          ? "REVIEWING"
+          : "VALIDATING"
+        : s.jobs.some((j) => j.state === "RUNNING")
+          ? "EXECUTING"
+          : "READY",
+    );
+    return summary(s);
+  },
+  cancel: (s) => {
+    if (!s.contract || ["COMPLETED", "FAILED"].includes(s.stage))
+      throw Error("Sem plano cancelável");
+    for (const j of s.jobs)
+      if (j.state !== "DONE") {
+        if (j.state === "RUNNING") finishTiming(j);
+        release(j);
+        j.state = "CANCELLED";
+      }
+    event(s, "cancel");
+    stage(s, "FAILED");
+    return summary(s);
+  },
+  replan: (s, a) => {
+    active(s);
+    const j = job(s, a.task);
+    if (j.state !== "PENDING")
+      throw Error("Replaneje apenas tarefas pendentes");
+    j.description = a.description;
+    s.contract!.tasks.find((t) => t.id === j.id)!.description = a.description;
+    event(s, "replan", j.id + " " + a.reason);
+    return j;
+  },
+  review: (s, a, root, { profile }) => {
+    active(s);
+    gate(root, s);
+    if (s.review?.issues.length) throw Error("Resolva pendências com optimize");
+    if (
+      needsIndependentReview(s, profile) &&
+      s.jobs.some((j) => j.actor?.toLowerCase() === a.actor.toLowerCase())
+    )
+      throw Error(
+        "Revisão independente exigida: quem implementou não pode aprovar.",
+      );
+    s.review = { ...a, hash: s.hash };
+    stage(s, "REVIEWING");
+    event(s, "review", a.actor + " " + a.observation);
+    return summary(s);
+  },
+  optimize: (s, a) => {
+    active(s);
+    const j = job(s, a.task);
+    if (j.state !== "DONE" || s.jobs.some((t) => t.state === "RUNNING"))
+      throw Error("Finalize as reservas antes de reabrir");
+    if (j.attempts >= s.contract!.maxAttempts)
+      throw Error(
+        "Tentativas esgotadas. Autorize mais com resume e extraAttempts.",
+      );
+    invalidate(s, j, a.reason);
+    s.checks = [];
+    stage(s, "OPTIMIZING");
+    return summary(s);
+  },
+  finish: (s, _, root) => {
+    if (s.stage === "COMPLETED") throw Error("O plano já está concluído");
+    gate(root, s);
+    if (
+      s.stage !== "REVIEWING" ||
+      !s.review ||
+      s.review.hash !== s.hash ||
+      s.review.issues.length
+    )
+      throw Error("Revisão ausente, obsoleta ou com pendências");
+    stage(s, "COMPLETED");
+    return {
+      ...summary(s),
+      ...(s.checks.length
+        ? {}
+        : {
+            warnings: [
+              "Concluído sem nenhuma verificação executada: há apenas evidência em arquivo.",
+            ],
+          }),
+    };
+  },
+  context: (s, a, _, { profile }) => {
+    const j = a.task ? job(s, a.task) : undefined;
+    const goal = s.contract?.goal ?? "";
+    const dependencies = j?.dependsOn.map((d) => job(s, d)) ?? s.jobs;
+    // Reasons of reopened tasks no longer describe the code.
+    const decisions = dependencies
+      .filter((t) => t.state === "DONE" && t.reason)
+      .map((t) => `${t.id} ${t.decision}: ${t.reason}`);
+    return context(s.index, {
+      query: j ? j.description : goal,
+      paths: j?.files ?? [],
+      notes: [
+        goal,
+        j?.description ?? "",
+        ...s.notes.slice(-profile.notes).map((n) => n.note),
+        ...decisions,
+      ],
+      budget: a.budget ?? profile.contextBudget,
+      offset: a.offset,
+    });
+  },
+};
+
+/** These neither depend on the current files nor change with them. */
+const withoutScan = new Set<Operation>([
+  "init",
+  "analyze", // scans by itself
+  "plan", // scans by itself
+  "cancel",
+  "pause",
+  "profile",
+  "skills",
+  "agents",
+  "workflows",
+  "route",
+  "capabilities",
+  "prompts",
+  "remember",
+  "doctor",
+]);
+/** Reference content of the installation, readable before `init`. */
+const builtin = new Set<Operation>([
+  "skills",
+  "agents",
+  "workflows",
+  "capabilities",
+  "prompts",
+  "doctor",
+]);
+/** Approvals read the content of every file instead of trusting timestamps. */
+const verified = new Set<Operation>(["review", "finish"]);
+const summaries = new Set<Operation>([
+  "init",
+  "pause",
+  "resume",
+  "cancel",
+  "review",
+  "optimize",
+  "finish",
+]);
+
+export type DispatchOptions = {
+  /** The answer goes to a model: use the detail level of the profile. */
+  forModel?: boolean;
+};
+function run(
+  s: State,
+  root: string,
+  op: Operation,
+  input: object,
+  options: DispatchOptions,
+) {
+  const profile = resolveProfile(s.profile);
+  const { view } = input as { view?: "compact" | "full" };
+  const compact = view
+    ? view === "compact"
+    : !!options.forModel && profile.compact;
+  const handle = handlers[op] as (
+    s: State,
+    a: typeof input,
+    root: string,
+    ctx: Context,
+  ) => unknown;
+  const result = handle(s, input, root, { profile, compact });
+  if (!compact || !summaries.has(op)) return result;
+  const { warnings } = result as { warnings?: string[] };
+  return acknowledge(s, warnings ? { warnings } : {});
+}
+function expire(s: State) {
+  if (!s.contract || s.stage === "PAUSED") return;
+  for (const j of s.jobs)
+    if (j.state === "RUNNING" && (j.deadline ?? 0) <= Date.now())
+      fail(s, j, "timeout");
+}
+
+export function dispatch(
+  root: string,
+  op: Operation,
+  args: unknown = {},
+  options: DispatchOptions = {},
+) {
+  const input = commands[op].parse(args);
+  root = realpathSync.native(root);
+  if (builtin.has(op) && !initialized(root))
+    return run(emptyState(), root, op, input, options);
+  return transaction(root, op === "init", (s) => {
+    expire(s);
+    if (!withoutScan.has(op)) refresh(root, s, verified.has(op));
+    return run(s, root, op, input, options);
+  });
+}
+
+/** Several read operations over one scan, used by the dashboard. */
+export function inspect<K extends Operation>(root: string, operations: K[]) {
+  root = realpathSync.native(root);
+  return transaction(root, false, (s) => {
+    expire(s);
+    refresh(root, s);
+    return Object.fromEntries(
+      operations.map((op) => [
+        op,
+        run(s, root, op, commands[op].parse({}), {}),
+      ]),
+    ) as Record<K, unknown>;
+  });
+}

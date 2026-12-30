@@ -1,0 +1,307 @@
+{
+  "tune": [
+    {
+      "goal": "Corrigir bug no cálculo de frete",
+      "expect": ["debugging"],
+      "reject": ["frontend-design", "database-optimization", "documentation"]
+    },
+    {
+      "goal": "Fix crash when the config file is missing",
+      "expect": ["debugging"],
+      "reject": ["refactoring", "visual-review"]
+    },
+    {
+      "goal": "Adicionar prefixo de data ao log",
+      "expect": [],
+      "reject": [
+        "debugging",
+        "frontend-design",
+        "security-review",
+        "database-optimization"
+      ]
+    },
+    {
+      "goal": "Criar landing page responsiva para uma cafeteria",
+      "expect": ["frontend-design", "responsive-design"],
+      "reject": [
+        "backend-development",
+        "database-optimization",
+        "threejs-optimization"
+      ]
+    },
+    {
+      "goal": "Implementar endpoint REST de pedidos",
+      "files": ["src/server/orders.ts"],
+      "expect": ["backend-development"],
+      "reject": ["frontend-design", "threejs-optimization", "visual-review"]
+    },
+    {
+      "goal": "Build a rapid prototype of the parser",
+      "expect": [],
+      "reject": ["frontend-design", "backend-development", "visual-review"]
+    },
+    {
+      "goal": "Guia rápido de instalação em português",
+      "expect": ["documentation"],
+      "reject": ["frontend-design", "visual-review", "backend-development"]
+    },
+    {
+      "goal": "Atualizar o README com os novos comandos",
+      "files": ["README.md"],
+      "expect": ["documentation"],
+      "reject": ["backend-development", "frontend-design", "debugging"]
+    },
+    {
+      "goal": "Refatorar o módulo de cobrança para reduzir complexidade",
+      "expect": ["refactoring"],
+      "reject": ["frontend-design", "debugging"]
+    },
+    {
+      "goal": "Remover duplicação entre os utilitários de moeda",
+      "expect": ["code-reuse"],
+      "reject": ["visual-review", "security-review"]
+    },
+    {
+      "goal": "A listagem está lenta, medir e otimizar o desempenho",
+      "expect": ["performance-optimization"],
+      "reject": ["documentation", "security-review"]
+    },
+    {
+      "goal": "Reduce bundle size of the web app",
+      "expect": ["performance-optimization"],
+      "reject": ["database-optimization", "debugging"]
+    },
+    {
+      "goal": "Criar índice para acelerar a query de clientes no SQLite",
+      "files": ["db/schema.sql"],
+      "expect": ["database-optimization"],
+      "reject": ["frontend-design", "threejs-optimization"]
+    },
+    {
+      "goal": "Escrever migration para a tabela de faturas",
+      "files": ["migrations/004_invoices.sql"],
+      "expect": ["database-optimization"],
+      "reject": ["visual-review", "accessibility"]
+    },
+    {
+      "goal": "Revisar a autenticação e as permissões da API",
+      "expect": ["security-review"],
+      "reject": ["design-system", "threejs-optimization"]
+    },
+    {
+      "goal": "Check for vulnerabilities in file upload handling",
+      "expect": ["security-review"],
+      "reject": ["visual-review", "design-system"]
+    },
+    {
+      "goal": "Escrever testes unitários para o validador de CPF",
+      "expect": ["unit-testing"],
+      "reject": ["frontend-design", "e2e-testing"]
+    },
+    {
+      "goal": "Cobrir a integração entre a CLI e o banco com testes",
+      "expect": ["integration-testing"],
+      "reject": ["visual-review", "threejs-optimization"]
+    },
+    {
+      "goal": "Criar teste e2e do checkout com Playwright",
+      "files": ["e2e/checkout.spec.ts"],
+      "expect": ["e2e-testing"],
+      "reject": ["documentation", "database-optimization"]
+    },
+    {
+      "goal": "Melhorar contraste e navegação por teclado do menu",
+      "expect": ["accessibility"],
+      "reject": ["backend-development", "database-optimization"]
+    },
+    {
+      "goal": "Definir tokens de cor e tipografia do tema escuro",
+      "expect": ["design-system"],
+      "reject": ["backend-development", "security-review"]
+    },
+    {
+      "goal": "Revisar o alinhamento visual das telas com screenshots",
+      "expect": ["visual-review"],
+      "reject": ["backend-development", "database-optimization"]
+    },
+    {
+      "goal": "Ajustar o layout para mobile e tablet",
+      "expect": ["responsive-design"],
+      "reject": ["backend-development", "documentation"]
+    },
+    {
+      "goal": "Otimizar cena Three.js com muitos draw calls",
+      "expect": ["threejs-optimization"],
+      "reject": ["backend-development", "database-optimization"]
+    },
+    {
+      "goal": "Avaliar se vale instalar uma biblioteca de datas",
+      "expect": ["dependency-analysis"],
+      "reject": ["frontend-design", "security-review"]
+    },
+    {
+      "goal": "Definir a arquitetura do novo SaaS de agendamento",
+      "expect": ["architecture-design"],
+      "reject": ["visual-review", "debugging"]
+    },
+    {
+      "goal": "Mapear a stack e a estrutura deste repositório",
+      "expect": ["project-discovery"],
+      "reject": ["frontend-design", "debugging"]
+    },
+    {
+      "goal": "Planejar as etapas da migração para TypeScript",
+      "expect": ["implementation-planning"],
+      "reject": ["visual-review", "database-optimization"]
+    },
+    {
+      "goal": "Levantar requisitos e escopo do portal do aluno",
+      "expect": ["requirements-analysis"],
+      "reject": ["debugging", "database-optimization"]
+    },
+    {
+      "goal": "Fazer a revisão final antes do release",
+      "expect": ["final-review"],
+      "reject": ["frontend-design", "debugging"]
+    },
+    {
+      "goal": "Auditar a cobertura dos critérios de aceitação",
+      "expect": ["quality-assurance"],
+      "reject": ["frontend-design", "threejs-optimization"]
+    },
+    {
+      "goal": "Resumir o contexto do projeto para o handoff",
+      "expect": ["context-management"],
+      "reject": ["debugging", "frontend-design"]
+    },
+    {
+      "goal": "Usar o autor do commit no relatório",
+      "files": ["src/author.ts"],
+      "expect": [],
+      "reject": ["security-review", "frontend-design", "final-review"]
+    },
+    {
+      "goal": "Mudar o texto do botão de salvar",
+      "files": ["src/components/SaveButton.tsx"],
+      "expect": ["frontend-design"],
+      "reject": [
+        "backend-development",
+        "database-optimization",
+        "security-review"
+      ]
+    }
+  ],
+  "holdout": [
+    {
+      "goal": "O login falha quando o e-mail tem maiúsculas",
+      "expect": ["debugging"],
+      "reject": ["design-system", "threejs-optimization", "documentation"]
+    },
+    {
+      "goal": "Investigate why the import job throws an exception",
+      "expect": ["debugging"],
+      "reject": ["visual-review", "documentation"]
+    },
+    {
+      "goal": "Criar tela de perfil do usuário em React",
+      "expect": ["frontend-design"],
+      "reject": ["database-optimization", "threejs-optimization"]
+    },
+    {
+      "goal": "Add a dark theme to the settings page",
+      "expect": ["design-system"],
+      "reject": ["database-optimization", "backend-development"]
+    },
+    {
+      "goal": "Expor webhook para receber pagamentos",
+      "files": ["src/api/webhooks.ts"],
+      "expect": ["backend-development"],
+      "reject": ["visual-review", "threejs-optimization"]
+    },
+    {
+      "goal": "Slow SQL report needs a better index",
+      "expect": ["database-optimization"],
+      "reject": ["frontend-design", "accessibility"]
+    },
+    {
+      "goal": "Extrair a lógica repetida dos controllers",
+      "expect": ["code-reuse"],
+      "reject": ["visual-review", "threejs-optimization"]
+    },
+    {
+      "goal": "Simplificar a função de parsing sem mudar o comportamento",
+      "expect": ["refactoring"],
+      "reject": ["frontend-design", "security-review"]
+    },
+    {
+      "goal": "Escrever changelog da versão 2",
+      "expect": ["documentation"],
+      "reject": ["debugging", "backend-development"]
+    },
+    {
+      "goal": "Leitores de tela não anunciam os erros do formulário",
+      "expect": ["accessibility"],
+      "reject": ["database-optimization", "backend-development"]
+    },
+    {
+      "goal": "A página quebra em telas pequenas",
+      "expect": ["responsive-design"],
+      "reject": ["database-optimization", "backend-development"]
+    },
+    {
+      "goal": "Verificar se senhas e chaves vazam nos logs",
+      "expect": ["security-review"],
+      "reject": ["visual-review", "design-system"]
+    },
+    {
+      "goal": "Add vitest coverage for the price rounding helper",
+      "expect": ["unit-testing"],
+      "reject": ["threejs-optimization", "design-system"]
+    },
+    {
+      "goal": "Testar a jornada de compra no navegador",
+      "expect": ["e2e-testing"],
+      "reject": ["database-optimization", "documentation"]
+    },
+    {
+      "goal": "Update outdated npm packages",
+      "expect": ["dependency-analysis"],
+      "reject": ["visual-review", "frontend-design"]
+    },
+    {
+      "goal": "Modelo GLTF consome memória demais da GPU",
+      "expect": ["threejs-optimization"],
+      "reject": ["backend-development", "documentation"]
+    },
+    {
+      "goal": "Quebrar o épico em tarefas com dependências",
+      "expect": ["implementation-planning"],
+      "reject": ["visual-review", "threejs-optimization"]
+    },
+    {
+      "goal": "Renomear a constante de timeout",
+      "expect": [],
+      "reject": [
+        "frontend-design",
+        "security-review",
+        "database-optimization",
+        "documentation"
+      ]
+    },
+    {
+      "goal": "Trocar a unidade de exibição de km para milhas",
+      "expect": [],
+      "reject": [
+        "security-review",
+        "database-optimization",
+        "backend-development"
+      ]
+    },
+    {
+      "goal": "Capital social deve aceitar centavos",
+      "files": ["src/capital.ts"],
+      "expect": [],
+      "reject": ["backend-development", "frontend-design", "security-review"]
+    }
+  ]
+}

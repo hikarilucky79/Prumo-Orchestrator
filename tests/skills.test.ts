@@ -1,0 +1,126 @@
+import { describe, expect, test } from "vitest";
+import { readFileSync } from "node:fs";
+import {
+  builtins,
+  importSkill,
+  loadSkill,
+  prepare,
+} from "../packages/core/planner.js";
+import {
+  agentSchema,
+  loadAgents,
+  loadWorkflows,
+  selectSkillsContextual,
+} from "../packages/core/catalogs.js";
+import { folder, plan } from "./helpers.js";
+
+type Case = {
+  goal: string;
+  files?: string[];
+  expect: string[];
+  reject: string[];
+};
+const data = JSON.parse(
+  readFileSync("tests/fixtures/skill-selection.json", "utf8"),
+) as { tune: Case[]; holdout: Case[] };
+const pick = (c: Pick<Case, "goal" | "files">, maxSkills = 4) =>
+  selectSkillsContextual(builtins, { ...c, maxSkills }).selected.map(
+    (s) => s.name,
+  );
+
+test.each(data.tune)("seleção: $goal", (c) => {
+  const names = pick(c);
+  expect(names).toEqual(expect.arrayContaining(c.expect));
+  for (const name of c.reject) expect(names).not.toContain(name);
+});
+
+test("contrato sem skills recebe a seleção automática; lista vazia é respeitada", () => {
+  const jobs = (skills?: string[]) => {
+    const contract = plan([
+      { id: "tela", description: "Landing page responsiva", files: ["a.html"] },
+      { id: "texto", description: "Trocar o telefone", files: ["b.txt"] },
+    ]);
+    for (const t of contract.tasks) t.skills = skills;
+    return prepare(contract, builtins, { maxSkills: 2 }).jobs;
+  };
+  expect(jobs()[0]!.skills).toEqual(["frontend-design", "responsive-design"]);
+  expect(jobs()[1]!.skills).toEqual([]);
+  expect(jobs([])[0]!.skills).toEqual([]);
+});
+
+// Written before the selector was changed and never used to adjust it. The
+// known misses are listed in docs/FINAL-AUDIT.md; this keeps them from growing.
+test("conjunto reservado: nenhuma skill indevida e ao menos 14 de 17 acertos", () => {
+  let hits = 0;
+  let wrong = 0;
+  for (const c of data.holdout) {
+    const names = pick(c);
+    hits += c.expect.filter((e) => names.includes(e)).length;
+    wrong += c.reject.filter((r) => names.includes(r)).length;
+  }
+  expect(wrong).toBe(0);
+  expect(hits).toBeGreaterThanOrEqual(14);
+});
+
+test("limite, veto explícito e motivo legível", () => {
+  const goal = "Corrigir bug de layout responsivo com teste";
+  expect(pick({ goal }, 1)).toHaveLength(1);
+  expect(pick({ goal: goal + " skip:debugging" })).not.toContain("debugging");
+  const { selected } = selectSkillsContextual(builtins, { goal });
+  for (const s of selected) expect(s.reason).toMatch(/termos do pedido/);
+});
+
+describe("cada skill", () => {
+  const sections = [
+    "Quando utilizar",
+    "Quando não utilizar",
+    "Pré-requisitos",
+    "Procedimento",
+    "Saídas",
+    "Critérios de aceitação",
+    "Tratamento de erros",
+    "Exemplo",
+  ];
+  test.each(builtins.map((s) => s.name))("%s é completa e enxuta", (name) => {
+    const body = loadSkill(name, []);
+    const headings = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
+    expect(headings).toEqual(sections);
+    expect(body.length).toBeLessThan(2500);
+    // Hosts cannot call internal functions of this repository.
+    expect(body).not.toMatch(/packages\/core|dispatch\(|transaction\(/);
+    const meta = builtins.find((s) => s.name === name)!;
+    expect(pick({ goal: meta.when[0]! }, 6)).toContain(name);
+  });
+  test("agentes e workflows só citam skills e agentes que existem", () => {
+    const names = new Set(builtins.map((s) => s.name));
+    const agents = loadAgents();
+    const ids = new Set(agents.map((a) => a.id).concat("main"));
+    for (const s of builtins)
+      for (const d of [...s.dependencies, ...s.conflicts])
+        expect(names).toContain(d);
+    for (const a of agents)
+      for (const s of [a.specialty, ...a.skills]) expect(names).toContain(s);
+    for (const stage of loadWorkflows().flatMap((w) => w.stages)) {
+      expect(ids).toContain(stage.agent);
+      for (const s of stage.skills) expect(names).toContain(s);
+    }
+  });
+});
+
+test("os exemplos dos guias de skill e agente funcionam como escritos", () => {
+  const block = (file: string, language: string) =>
+    new RegExp("```" + language + "\\n([\\s\\S]*?)```").exec(
+      readFileSync(`docs/guides/${file}`, "utf8").replaceAll("\r\n", "\n"),
+    )![1]!;
+  const dir = folder({
+    "SKILL.md": block("create-skill.md", "markdown"),
+    "metadata.json": block("create-skill.md", "json"),
+  });
+  const skill = importSkill(dir, []);
+  const { selected } = selectSkillsContextual([...builtins, skill.meta], {
+    goal: "Criar paginação com cursor na rota de pedidos",
+  });
+  expect(selected[0]!.name).toBe("api-pagination");
+  const agent = JSON.parse(block("create-agent.md", "json")) as unknown;
+  expect(agentSchema.safeParse(agent).success).toBe(true);
+});

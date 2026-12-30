@@ -1,0 +1,6 @@
+{
+  "name": "prumo",
+  "author": { "name": "Prumo Orchestrator contributors" },
+  "description": "Skills for evidence-based development workflows with Prumo Orchestrator",
+  "version": "0.2.0"
+}

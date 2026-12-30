@@ -1,0 +1,243 @@
+import { z } from "zod";
+import { id, line, safePath } from "./safety.js";
+import { limitsSchema, profileNames } from "./profiles.js";
+
+export const stages = [
+  "INITIALIZING",
+  "ANALYZING",
+  "PLANNING",
+  "READY",
+  "EXECUTING",
+  "VALIDATING",
+  "REVIEWING",
+  "OPTIMIZING",
+  "COMPLETED",
+  "BLOCKED",
+  "FAILED",
+  "PAUSED",
+] as const;
+export type Stage = (typeof stages)[number];
+export const kinds = [
+  "typecheck",
+  "lint",
+  "build",
+  "test",
+  "security",
+  "performance",
+  "accessibility",
+  "responsive",
+  "regression",
+  "duplication",
+  "complexity",
+  "requirements",
+] as const;
+const lines = z.array(line).max(100);
+const ids = z.array(id).max(100);
+export const criterion = z.strictObject({
+  id,
+  description: line,
+  kind: z.enum(["functional", "nonfunctional"]),
+  acceptance: line,
+  evidence: z.enum(["artifact", "check"]),
+  check: id.optional(),
+});
+export const task = z.strictObject({
+  id,
+  description: line,
+  inputs: lines,
+  outputs: lines.min(1),
+  files: z.array(safePath).max(100),
+  dependsOn: ids,
+  priority: z.int().min(0).max(100).default(50),
+  // Omitted: chosen from the description and files. []: none.
+  skills: ids.optional(),
+  owner: id.optional(),
+  criteria: ids.min(1),
+});
+export const contract = z.strictObject({
+  goal: line,
+  projectType: line,
+  expected: line,
+  features: lines.min(1),
+  scope: lines.min(1),
+  constraints: lines,
+  technologies: lines,
+  behaviors: lines.min(1),
+  edgeCases: lines,
+  risks: lines,
+  missing: lines,
+  strategy: line,
+  testing: lines.min(1),
+  done: line,
+  requirements: z.array(criterion).min(1).max(100),
+  tasks: z.array(task).min(1).max(100),
+  checks: ids.default([]),
+  maxAgents: z.int().min(1).max(12).default(1),
+  maxAttempts: z.int().min(1).max(10).default(3),
+  timeoutMs: z.int().min(1000).max(86400000).default(1800000),
+  independentReview: z.boolean().default(false),
+});
+export type Contract = z.infer<typeof contract>;
+export const evidence = z.strictObject({
+  criterion: id,
+  file: safePath,
+  observation: line,
+});
+export const reuse = z.enum(["REUSE", "EXTEND", "REFACTOR", "CREATE"]);
+const view = z.enum(["compact", "full"]).optional();
+const skillId = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)
+  .max(64);
+const workflowId = z
+  .string()
+  .regex(/^[a-z0-9][a-z0-9_-]{0,63}$/)
+  .refine(
+    (v) => !Object.hasOwn(Object.prototype, v),
+    "Identificador reservado",
+  );
+export const commands = {
+  init: z.strictObject({}),
+  doctor: z.strictObject({}),
+  status: z.strictObject({ view }),
+  analyze: z.strictObject({ query: line.optional(), view }),
+  plan: z.strictObject({
+    goal: line.optional(),
+    contract: contract.optional(),
+    host: z
+      .strictObject({
+        subagents: z.boolean().default(false),
+        authorized: z.boolean().default(false),
+      })
+      .optional(),
+    view,
+  }),
+  profile: z.strictObject({
+    name: z.enum(profileNames).optional(),
+    limits: limitsSchema.partial().optional(),
+  }),
+  build: z.strictObject({
+    actor: id,
+    parallel: z.boolean().default(false),
+    task: id.optional(),
+    view,
+  }),
+  report: z.strictObject({
+    task: id,
+    lease: z.uuid(),
+    evidence: z.array(evidence).default([]),
+    error: line.optional(),
+    decision: reuse.optional(),
+    reason: line.optional(),
+    tokens: z
+      .strictObject({
+        input: z.int().min(0).optional(),
+        output: z.int().min(0).optional(),
+        source: line.optional(),
+      })
+      .optional(),
+    view,
+  }),
+  pause: z.strictObject({}),
+  resume: z.strictObject({
+    // Explicit approval to go past maxAttempts. Also reopens a FAILED plan.
+    extraAttempts: z.int().min(1).max(3).optional(),
+  }),
+  cancel: z.strictObject({}),
+  review: z.strictObject({
+    actor: id,
+    observation: line,
+    issues: lines.default([]),
+  }),
+  optimize: z.strictObject({ task: id, reason: line }),
+  finish: z.strictObject({}),
+  handoff: z.strictObject({}),
+  context: z.strictObject({
+    task: id.optional(),
+    budget: z.int().min(64).max(50000).optional(),
+    offset: z.int().min(0).default(0),
+  }),
+  remember: z.strictObject({
+    category: z.enum(["architecture", "conventions", "decision"]),
+    note: line,
+    view,
+  }),
+  skills: z.strictObject({ name: skillId.optional(), view }),
+  agents: z.strictObject({ view }),
+  workflows: z.strictObject({
+    id: workflowId.optional(),
+    adapt: z.boolean().default(false),
+    goal: line.optional(),
+    view,
+  }),
+  route: z.strictObject({
+    goal: line.optional(),
+    files: z.array(safePath).max(100).default([]),
+    tasks: z
+      .array(
+        z.strictObject({
+          id,
+          description: line,
+          files: z.array(safePath).max(100).default([]),
+          dependsOn: ids.default([]),
+        }),
+      )
+      .min(1)
+      .max(100)
+      .optional(),
+    risks: z.array(line).max(20).default([]),
+    maxAgents: z.int().min(1).max(12).default(1),
+    platformSupportsSubagents: z.boolean().default(false),
+    subagentsAuthorized: z.boolean().default(false),
+  }),
+  capabilities: z.strictObject({}),
+  prompts: z.strictObject({
+    flow: z.enum(["build", "finish"]).optional(),
+    goal: line.optional(),
+  }),
+  replan: z.strictObject({ task: id, description: line, reason: line }),
+};
+export type Operation = keyof typeof commands;
+export type Proof = {
+  criterion: string;
+  file?: string;
+  hash: string;
+  observation: string;
+  /** Later task that legitimately changed the file after this proof. */
+  updatedBy?: string;
+};
+export type Job = Contract["tasks"][number] & {
+  skills: string[];
+  state: "PENDING" | "RUNNING" | "DONE" | "FAILED" | "CANCELLED";
+  attempts: number;
+  errors: string[];
+  proofs: Proof[];
+  owner: string;
+  /** Written by v1 checkpoints. */
+  filesHash?: string;
+  fileHashes?: Record<string, string | null>;
+  lease?: string;
+  deadline?: number;
+  actor?: string;
+  decision?: string;
+  reason?: string;
+  startedAt?: string;
+  finishedAt?: string;
+  durationMs?: number;
+  selectionReasons?: Record<string, string>;
+  agentReason?: string;
+  tokens?: { input?: number; output?: number; source?: string } | null;
+  /** Files that changed during the reservation outside the declared scope. */
+  undeclared?: string[];
+};
+export type Check = {
+  id: string;
+  kind: (typeof kinds)[number];
+  required: boolean;
+  passed: boolean;
+  code: number | null;
+  detail: string;
+  hash: string;
+  at: string;
+  durationMs?: number;
+};

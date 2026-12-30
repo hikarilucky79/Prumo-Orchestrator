@@ -1,0 +1,778 @@
+[
+  {
+    "name": "requirements-analysis",
+    "category": "planning",
+    "description": "Transforma um pedido amplo ou ambíguo em requisitos numerados com critério verificável, limites e lacunas. Use antes de planejar; não use em correção pontual já reproduzida.",
+    "version": "2.0.0",
+    "when": [
+      "requisito",
+      "escopo",
+      "regra de negócio",
+      "história de usuário",
+      "especificação"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 90,
+    "tools": ["context", "analyze"],
+    "inputs": ["Pedido do usuário e regras locais (`AGENTS.md`, `CLAUDE.md`)."],
+    "outputs": [
+      "Lista requisito → critério → evidência, fora de escopo e lacunas, pronta para `prumo_plan`."
+    ],
+    "validation": [
+      "Todo pedido explícito aparece em um requisito.",
+      "Nenhum critério depende de opinião."
+    ],
+    "examples": [
+      "\"Exportar pedidos\" → `R1` o botão gera um CSV com os filtros atuais (check `test`); `R2` lista vazia gera só o cabeçalho; fora de escopo: agendamento."
+    ]
+  },
+  {
+    "name": "project-discovery",
+    "category": "planning",
+    "description": "Mapeia stack, comandos, pontos de entrada e convenções de um repositório sem editar nada. Use ao entrar em projeto desconhecido; não use quando os arquivos da tarefa já são conhecidos.",
+    "version": "2.0.0",
+    "when": [
+      "repositório",
+      "stack",
+      "monorepo",
+      "mapear",
+      "estrutura do projeto",
+      "conhecer o projeto",
+      "codebase"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 90,
+    "tools": ["context", "analyze"],
+    "inputs": ["Acesso de leitura à raiz."],
+    "outputs": [
+      "Mapa curto: stack, pastas, comandos, convenções e riscos, com caminhos."
+    ],
+    "validation": [
+      "Nenhum arquivo foi alterado.",
+      "Todo caminho e comando citado existe."
+    ],
+    "examples": [
+      "\"Next 15 em `app/`, testes Vitest (`npm test`), acesso a dados só em `lib/db.ts`, sem script de lint.\""
+    ]
+  },
+  {
+    "name": "architecture-design",
+    "category": "planning",
+    "description": "Define fronteiras de módulos, contratos e fluxo de dados quando a mudança cria ou cruza camadas. Não use para ajuste local ou visual.",
+    "version": "2.0.0",
+    "when": [
+      "arquitetura",
+      "saas",
+      "acoplamento",
+      "fronteira",
+      "microsserviço",
+      "contrato entre módulos",
+      "novo sistema",
+      "novo subsistema"
+    ],
+    "exclude": [],
+    "dependencies": ["project-discovery"],
+    "conflicts": [],
+    "priority": 90,
+    "tools": ["context", "analyze"],
+    "inputs": ["Mapa do projeto e requisitos."],
+    "outputs": [
+      "Decisão com fronteiras, contratos, alternativa descartada, riscos e forma de testar."
+    ],
+    "validation": [
+      "Sem ciclo entre módulos.",
+      "Cada contrato pode ser implementado em paralelo."
+    ],
+    "examples": [
+      "Notificações: `orders` publica `OrderPaid`; `notify` consome e envia. `orders` não importa `notify`."
+    ]
+  },
+  {
+    "name": "implementation-planning",
+    "category": "planning",
+    "description": "Divide uma entrega de várias etapas em tarefas com arquivos, dependências e critérios para `prumo_plan`. Não use quando há uma única tarefa pequena.",
+    "version": "2.0.0",
+    "when": [
+      "plano",
+      "planejar",
+      "planejamento",
+      "roadmap",
+      "etapa",
+      "cronograma",
+      "dividir em tarefas",
+      "milestone"
+    ],
+    "exclude": [],
+    "dependencies": ["requirements-analysis"],
+    "conflicts": [],
+    "priority": 88,
+    "tools": ["context", "analyze"],
+    "inputs": ["Requisitos numerados e arquivos prováveis."],
+    "outputs": ["Contrato aceito, com ondas de execução e checks."],
+    "validation": [
+      "Tarefas da mesma onda não compartilham arquivos.",
+      "Nenhum requisito ficou sem tarefa."
+    ],
+    "examples": [
+      "`T1` esquema (`db/orders.ts`) → `T2` API (`api/orders.ts`) e `T3` tela (`ui/Orders.tsx`) em paralelo → `T4` teste integrado."
+    ]
+  },
+  {
+    "name": "frontend-design",
+    "category": "ui",
+    "description": "Implementa páginas e componentes de interface com os componentes e tokens do projeto e todos os estados. Não use em API, CLI ou banco.",
+    "version": "2.0.0",
+    "when": [
+      "frontend",
+      "landing",
+      "página",
+      "dashboard",
+      "ui",
+      "interface",
+      "react",
+      "componente",
+      "tela",
+      "botão",
+      "formulário",
+      "modal",
+      "menu"
+    ],
+    "exclude": ["sem interface", "apenas backend", "backend only"],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 72,
+    "tools": ["context"],
+    "inputs": ["Contrato dos dados e componentes existentes."],
+    "outputs": ["Interface funcionando nos quatro estados e build aprovado."],
+    "validation": [
+      "Sem erro no console.",
+      "Usa os tokens e componentes do projeto."
+    ],
+    "examples": [
+      "Lista de pedidos: reaproveita `Table`; vazio explica como criar o primeiro pedido; erro oferece \"Tentar de novo\"."
+    ]
+  },
+  {
+    "name": "backend-development",
+    "category": "server",
+    "description": "Implementa rotas, serviços, ferramentas MCP e regras de servidor com validação e erros previsíveis. Não use em mudança só visual.",
+    "version": "2.0.0",
+    "when": [
+      "backend",
+      "server",
+      "servidor",
+      "api",
+      "rest",
+      "endpoint",
+      "rota",
+      "mcp",
+      "webhook",
+      "graphql",
+      "middleware"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": ["threejs-optimization"],
+    "priority": 72,
+    "tools": ["context"],
+    "inputs": ["Contrato de entrada e saída e regras de acesso."],
+    "outputs": ["Rota ou serviço implementado e testes dos casos principais."],
+    "validation": [
+      "Entrada inválida nunca chega ao domínio.",
+      "Contrato anterior preservado."
+    ],
+    "examples": [
+      "`POST /orders` com total negativo → 400 `total: deve ser positivo`, sem gravação."
+    ]
+  },
+  {
+    "name": "responsive-design",
+    "category": "ui",
+    "description": "Adapta layout e ações a telas estreitas e largas sem rolagem horizontal. Use com celular, tablet, breakpoints ou overflow; não use sem interface.",
+    "version": "2.0.0",
+    "when": [
+      "layout",
+      "mobile",
+      "responsivo",
+      "breakpoint",
+      "tablet",
+      "celular",
+      "viewport",
+      "overflow horizontal",
+      "landing",
+      "telas pequenas"
+    ],
+    "exclude": ["sem interface", "apenas backend", "backend only"],
+    "dependencies": ["frontend-design"],
+    "conflicts": [],
+    "priority": 65,
+    "tools": ["context"],
+    "inputs": ["Telas em execução e larguras-alvo."],
+    "outputs": ["Layout ajustado e resultado por largura testada."],
+    "validation": [
+      "Sem rolagem horizontal do documento.",
+      "Todas as ações alcançáveis em 360 px."
+    ],
+    "examples": [
+      "`grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr))` substitui três larguras fixas."
+    ]
+  },
+  {
+    "name": "accessibility",
+    "category": "ui",
+    "description": "Garante uso por teclado e leitor de tela, com semântica, nomes, foco e contraste. Use em controles interativos, formulários e auditorias WCAG; não use sem interface.",
+    "version": "2.0.0",
+    "when": [
+      "acessibilidade",
+      "teclado",
+      "wcag",
+      "aria",
+      "contraste",
+      "leitor de tela",
+      "screen reader",
+      "foco visível"
+    ],
+    "exclude": ["sem interface", "apenas backend", "backend only"],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 70,
+    "tools": ["context"],
+    "inputs": ["Interface em execução."],
+    "outputs": ["Correções aplicadas e roteiro de teclado com resultado."],
+    "validation": [
+      "Fluxo principal completo sem mouse.",
+      "Limites da verificação automática declarados."
+    ],
+    "examples": [
+      "`<input id=\"cpf\" aria-invalid=\"true\" aria-describedby=\"cpf-erro\">` com `<p id=\"cpf-erro\" role=\"alert\">CPF inválido</p>`."
+    ]
+  },
+  {
+    "name": "design-system",
+    "category": "ui",
+    "description": "Cria ou consolida tokens de cor, tipografia, espaço e variantes de componentes. Use em tema, paleta ou redesign; não use para uma única tela já coberta pelos tokens.",
+    "version": "2.0.0",
+    "when": [
+      "tema",
+      "theme",
+      "design system",
+      "paleta",
+      "tipografia",
+      "redesign",
+      "token de cor",
+      "tokens",
+      "identidade visual"
+    ],
+    "exclude": ["sem interface", "apenas backend", "backend only"],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 64,
+    "tools": ["context"],
+    "inputs": ["Direção visual e folhas de estilo atuais."],
+    "outputs": ["Tokens centralizados e componentes migrados."],
+    "validation": [
+      "Sem cor fixa nova fora dos tokens.",
+      "Contraste conferido nos temas suportados."
+    ],
+    "examples": [
+      "`--danger: #b42318` substitui cinco tons de vermelho em `Alert`, `Badge` e `Field`."
+    ]
+  },
+  {
+    "name": "code-reuse",
+    "category": "code",
+    "description": "Procura função, componente ou biblioteca já existente antes de criar código e decide REUSE, EXTEND, REFACTOR ou CREATE. Não use em documentação ou configuração.",
+    "version": "2.0.0",
+    "when": [
+      "reutilizar",
+      "duplicação",
+      "duplicado",
+      "utilitário",
+      "extrair",
+      "helper",
+      "código repetido",
+      "lógica repetida",
+      "reuse"
+    ],
+    "exclude": [],
+    "dependencies": ["project-discovery"],
+    "conflicts": [],
+    "priority": 75,
+    "tools": ["context", "analyze"],
+    "inputs": ["Descrição do comportamento necessário."],
+    "outputs": [
+      "Decisão com arquivo, símbolo e motivo, enviada em `prumo_report`."
+    ],
+    "validation": [
+      "Consumidores atuais seguem passando.",
+      "A decisão cita o código comparado."
+    ],
+    "examples": [
+      "`formatarMoeda` em `lib/money.ts:12` atende → `REUSE`; não criar `toBRL`."
+    ]
+  },
+  {
+    "name": "dependency-analysis",
+    "category": "code",
+    "description": "Decide se um pacote deve ser instalado, atualizado ou removido, considerando alternativa nativa, licença e risco. Não use quando nenhuma dependência muda.",
+    "version": "2.0.0",
+    "when": [
+      "dependência",
+      "pacote",
+      "biblioteca",
+      "lockfile",
+      "instalar",
+      "npm",
+      "pnpm",
+      "licença",
+      "peer dependency"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 66,
+    "tools": ["context", "analyze"],
+    "inputs": ["Manifesto, lockfile e a necessidade concreta."],
+    "outputs": ["Decisão com versão, motivo, alternativa e impacto."],
+    "validation": [
+      "Alternativa nativa considerada.",
+      "Lockfile sem mudança inesperada."
+    ],
+    "examples": [
+      "Formatar datas: `Intl.DateTimeFormat` basta; não instalar biblioteca."
+    ]
+  },
+  {
+    "name": "debugging",
+    "category": "code",
+    "description": "Reproduz uma falha, encontra a causa raiz e corrige com teste de regressão. Use com erro, exceção ou resultado incorreto; não use para funcionalidade nova.",
+    "version": "2.0.0",
+    "when": [
+      "bug",
+      "erro",
+      "falha",
+      "falhar",
+      "fix",
+      "corrigir",
+      "crash",
+      "exception",
+      "exceção",
+      "quebrou",
+      "não funciona",
+      "stack trace"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 78,
+    "tools": ["context", "analyze"],
+    "inputs": ["Sintoma, resultado esperado e como reproduzir."],
+    "outputs": ["Causa raiz, correção mínima e teste que falhava e passou."],
+    "validation": [
+      "O teste falha sem a correção.",
+      "Nenhum erro foi silenciado."
+    ],
+    "examples": [
+      "`arredondar(1.005)` devolve 1: ponto flutuante. Teste vermelho, cálculo em centavos, teste verde."
+    ]
+  },
+  {
+    "name": "refactoring",
+    "category": "code",
+    "description": "Simplifica código existente sem mudar o comportamento. Use para complexidade ou estrutura confusa; não use junto com regra nova nem sem testes.",
+    "version": "2.0.0",
+    "when": [
+      "refatorar",
+      "refatoração",
+      "simplificar",
+      "limpar código",
+      "complexidade",
+      "dívida técnica",
+      "código legado",
+      "cleanup"
+    ],
+    "exclude": [],
+    "dependencies": ["code-reuse"],
+    "conflicts": [],
+    "priority": 68,
+    "tools": ["context", "analyze"],
+    "inputs": ["Testes passando e lista de consumidores."],
+    "outputs": ["Código mais simples, com os mesmos testes passando."],
+    "validation": [
+      "Nenhum teste existente foi alterado para passar.",
+      "Diff só com a mudança estrutural."
+    ],
+    "examples": [
+      "Quatro `if` aninhados viram retornos antecipados; os 12 testes continuam iguais e verdes."
+    ]
+  },
+  {
+    "name": "performance-optimization",
+    "category": "quality",
+    "description": "Mede um cenário lento, ataca o maior gargalo e compara antes e depois. Use com lentidão, memória ou bundle; não use sem cenário mensurável.",
+    "version": "2.0.0",
+    "when": [
+      "desempenho",
+      "performance",
+      "otimizar",
+      "otimização",
+      "lento",
+      "latência",
+      "bundle",
+      "memória",
+      "throughput",
+      "acelerar"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 82,
+    "tools": ["context"],
+    "inputs": ["Cenário repetível e meta."],
+    "outputs": ["Números brutos antes e depois, gargalo e mudança."],
+    "validation": [
+      "Mesmo cenário nas duas medições.",
+      "Nenhum número estimado apresentado como medido."
+    ],
+    "examples": [
+      "Listagem de 2.000 itens: 840 ms → 95 ms ao trocar uma consulta por item por uma única consulta."
+    ]
+  },
+  {
+    "name": "database-optimization",
+    "category": "data",
+    "description": "Trata esquema, índices, migrações, transações e consultas lentas com integridade. Não use quando não há banco envolvido.",
+    "version": "2.0.0",
+    "when": [
+      "banco de dados",
+      "sql",
+      "sqlite",
+      "postgres",
+      "query",
+      "coluna",
+      "prisma",
+      "tabela do banco",
+      "migração do banco",
+      "índice no banco",
+      "índice para acelerar"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": ["threejs-optimization"],
+    "priority": 70,
+    "tools": ["context"],
+    "inputs": ["Esquema, consulta e volume aproximado, em base descartável."],
+    "outputs": ["Mudança, plano de reversão e medição."],
+    "validation": [
+      "Dados antigos continuam legíveis.",
+      "Nada destrutivo sem backup e aprovação."
+    ],
+    "examples": [
+      "`CREATE INDEX orders_customer_date ON orders(customer_id, created_at)` troca `SCAN` por `SEARCH`."
+    ]
+  },
+  {
+    "name": "security-review",
+    "category": "quality",
+    "description": "Revisa entrada externa, autenticação, permissões, caminhos e segredos, com teste negativo. Não use para mudança sem superfície de risco.",
+    "version": "2.0.0",
+    "when": [
+      "segurança",
+      "autenticação",
+      "permissão",
+      "autorização",
+      "vulnerabilidade",
+      "segredo",
+      "credencial",
+      "injeção",
+      "xss",
+      "csrf",
+      "upload",
+      "vazar"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 85,
+    "tools": ["context"],
+    "inputs": ["Código das fronteiras e regras de acesso."],
+    "outputs": ["Achados confirmados com local, impacto, correção e teste."],
+    "validation": [
+      "Cada achado tem reprodução ou trecho de código.",
+      "Nenhuma credencial real foi exibida."
+    ],
+    "examples": [
+      "`GET /files?name=../../.env` → deve responder 400; teste incluído."
+    ]
+  },
+  {
+    "name": "unit-testing",
+    "category": "test",
+    "description": "Escreve testes rápidos e determinísticos de funções e regras. Use para lógica isolada; não use como única prova de fluxo com rede, banco ou navegador.",
+    "version": "2.0.0",
+    "when": [
+      "teste unitário",
+      "testes unitários",
+      "unit",
+      "vitest",
+      "jest",
+      "asserção",
+      "caso de borda",
+      "tdd"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 65,
+    "tools": ["context"],
+    "inputs": ["Contrato público e runner do projeto."],
+    "outputs": ["Testes e resultado real da execução."],
+    "validation": [
+      "O teste falha quando a regra é quebrada.",
+      "Não depende da ordem."
+    ],
+    "examples": [
+      "`arredondar(2.675, 2)` → `2.68`; `arredondar(NaN)` lança `RangeError`."
+    ]
+  },
+  {
+    "name": "integration-testing",
+    "category": "test",
+    "description": "Testa módulos reais juntos, como CLI, HTTP, banco, arquivos ou MCP, em ambiente temporário. Não use para função pura nem jornada de navegador.",
+    "version": "2.0.0",
+    "when": [
+      "integração",
+      "teste de integração",
+      "contrato de api",
+      "sse",
+      "ponta a ponta sem navegador"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 67,
+    "tools": ["context"],
+    "inputs": ["Ponto de entrada executável e fixture isolada."],
+    "outputs": ["Testes com evidência de saída e de efeito persistido."],
+    "validation": [
+      "Não toca dados reais do usuário.",
+      "Nenhum processo fica aberto."
+    ],
+    "examples": [
+      "Executar a CLI compilada em pasta temporária, conferir código 0 e ler o arquivo gerado."
+    ]
+  },
+  {
+    "name": "e2e-testing",
+    "category": "test",
+    "description": "Automatiza jornadas completas em navegador real, com Playwright ou Cypress. Use para fluxos críticos de interface; não use em biblioteca, CLI ou API.",
+    "version": "2.0.0",
+    "when": [
+      "e2e",
+      "end to end",
+      "ponta a ponta",
+      "playwright",
+      "cypress",
+      "jornada",
+      "navegador",
+      "browser"
+    ],
+    "exclude": [],
+    "dependencies": ["integration-testing"],
+    "conflicts": [],
+    "priority": 66,
+    "tools": ["context"],
+    "inputs": ["Aplicação executável e navegador instalado."],
+    "outputs": ["Specs e resultado real: passou, falhou ou não executado."],
+    "validation": [
+      "Passa em execuções repetidas.",
+      "Limites do ambiente declarados."
+    ],
+    "examples": [
+      "Checkout: adicionar item, informar cartão de teste, ver \"Pedido confirmado\" e o número do pedido."
+    ]
+  },
+  {
+    "name": "visual-review",
+    "category": "ui",
+    "description": "Inspeciona telas renderizadas em busca de desalinhamento, hierarquia fraca, corte e inconsistência. Use após mudar interface; não use para implementar nem sem renderização.",
+    "version": "2.0.0",
+    "when": [
+      "visual",
+      "screenshot",
+      "captura de tela",
+      "alinhamento",
+      "estética",
+      "hierarquia visual",
+      "polimento"
+    ],
+    "exclude": ["sem interface", "apenas backend", "backend only"],
+    "dependencies": ["frontend-design"],
+    "conflicts": [],
+    "priority": 63,
+    "tools": ["context"],
+    "inputs": ["Telas em execução ou capturas."],
+    "outputs": ["Lista de achados com a confirmação de cada correção."],
+    "validation": [
+      "Nenhum texto essencial cortado.",
+      "Achados citam tela e largura."
+    ],
+    "examples": [
+      "`/pedidos` 390 px: botão \"Exportar\" fica fora da tela → passar para a linha abaixo do título. Recapturado: visível."
+    ]
+  },
+  {
+    "name": "documentation",
+    "category": "docs",
+    "description": "Escreve ou corrige README, guias, referência e changelog conferindo comandos no projeto. Não use para comentários de código ou texto sem fonte verificável.",
+    "version": "2.0.0",
+    "when": [
+      "documentação",
+      "readme",
+      "guia",
+      "manual",
+      "changelog",
+      "tutorial",
+      "docs"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 60,
+    "tools": ["context"],
+    "inputs": ["Comportamento final e público-alvo."],
+    "outputs": ["Documento atualizado com comandos testados."],
+    "validation": [
+      "Todo caminho e opção existe.",
+      "Nada não testado aparece como garantido."
+    ],
+    "examples": [
+      "\"Requer Node 24. `npm ci && npm test` deve terminar com 0 falhas.\""
+    ]
+  },
+  {
+    "name": "context-management",
+    "category": "planning",
+    "description": "Seleciona e resume o contexto necessário para uma tarefa, passagem ou subagente. Use com repositório grande ou handoff; não use quando poucos arquivos bastam.",
+    "version": "2.0.0",
+    "when": [
+      "contexto",
+      "handoff",
+      "janela de contexto",
+      "resumir",
+      "paginação de contexto",
+      "tokens do modelo",
+      "passagem de trabalho"
+    ],
+    "exclude": [],
+    "dependencies": [],
+    "conflicts": [],
+    "priority": 89,
+    "tools": ["context", "analyze"],
+    "inputs": ["Objetivo e plano gravados."],
+    "outputs": [
+      "Contexto suficiente e passagem com estado, decisões e próxima ação."
+    ],
+    "validation": [
+      "Restrições e decisões preservadas.",
+      "Estimativa nunca apresentada como medição."
+    ],
+    "examples": [
+      "Subagente recebe: objetivo de `T2`, dois arquivos com linhas, a decisão \"centavos inteiros\" e o teste a rodar."
+    ]
+  },
+  {
+    "name": "quality-assurance",
+    "category": "quality",
+    "description": "Confere se cada critério tem evidência atual e se os checks obrigatórios passaram. Use após implementar; não use antes de haver critério definido.",
+    "version": "2.0.0",
+    "when": [
+      "qa",
+      "qualidade",
+      "critério de aceitação",
+      "auditoria",
+      "auditar",
+      "conformidade",
+      "cobertura de requisitos"
+    ],
+    "exclude": [],
+    "dependencies": ["requirements-analysis"],
+    "conflicts": [],
+    "priority": 80,
+    "tools": ["context"],
+    "inputs": ["Contrato e checks em `prumo.checks.json`."],
+    "outputs": ["Tabela requisito → evidência → estado e lista de bloqueios."],
+    "validation": [
+      "Nenhum requisito aprovado sem evidência atual.",
+      "Falhas com comando e código de saída."
+    ],
+    "examples": [
+      "`R2` pendente: teste passou antes da última edição de `cart.ts`; rodar o check de novo."
+    ]
+  },
+  {
+    "name": "final-review",
+    "category": "quality",
+    "description": "Revisa o diff completo contra o pedido e decide se pode concluir. Use depois dos testes; não use durante descoberta ou implementação.",
+    "version": "2.0.0",
+    "when": [
+      "revisão final",
+      "release",
+      "entrega final",
+      "revisão de código",
+      "code review",
+      "aprovação",
+      "go/no-go",
+      "pull request"
+    ],
+    "exclude": [],
+    "dependencies": ["quality-assurance"],
+    "conflicts": [],
+    "priority": 84,
+    "tools": ["context", "analyze"],
+    "inputs": ["Pedido original, diff e resultado dos checks."],
+    "outputs": ["Parecer com bloqueios, riscos restantes e resumo."],
+    "validation": [
+      "Checks aprovados sobre os arquivos atuais.",
+      "Se a revisão independente é exigida, o revisor não implementou nada."
+    ],
+    "examples": [
+      "Bloqueio: `DELETE /users` sem checagem de dono (`users.ts:40`). Reaberta `T2`."
+    ]
+  },
+  {
+    "name": "threejs-optimization",
+    "category": "ui",
+    "description": "Reduz draw calls, memória de GPU e quedas de quadro em cenas Three.js ou WebGL. Não use em interface HTML comum nem em servidor.",
+    "version": "2.0.0",
+    "when": [
+      "three",
+      "threejs",
+      "3d",
+      "webgl",
+      "shader",
+      "gltf",
+      "glb",
+      "fps",
+      "draw call"
+    ],
+    "exclude": ["sem interface", "apenas backend", "backend only"],
+    "dependencies": ["performance-optimization"],
+    "conflicts": ["backend-development", "database-optimization"],
+    "priority": 74,
+    "tools": ["context"],
+    "inputs": ["Cena executável e dispositivo-alvo."],
+    "outputs": ["Tabela antes/depois e correções aplicadas."],
+    "validation": [
+      "`renderer.info.memory` estável após montar e desmontar.",
+      "Sem diferença visual relevante."
+    ],
+    "examples": [
+      "400 `Mesh` iguais viram um `InstancedMesh`: 400 chamadas passam a 1."
+    ]
+  }
+]

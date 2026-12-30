@@ -1,0 +1,40 @@
+{
+  "goal": "Verificar a soma de inteiros",
+  "projectType": "biblioteca",
+  "expected": "Resultados corretos para negativos e zero",
+  "features": ["Soma"],
+  "scope": ["sum.js", "sum.test.js"],
+  "constraints": ["Sem dependências"],
+  "technologies": ["JS"],
+  "behaviors": ["sum(-2,2) === 0"],
+  "edgeCases": ["zero"],
+  "risks": ["regressão"],
+  "missing": [],
+  "strategy": "Conferir função existente",
+  "testing": ["node --test sum.test.js"],
+  "done": "Teste verde e revisão",
+  "requirements": [
+    {
+      "id": "R1",
+      "description": "Somar inteiros",
+      "kind": "functional",
+      "acceptance": "Negativos e zero passam",
+      "evidence": "check",
+      "check": "addition"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "sum",
+      "description": "Validar sum",
+      "inputs": ["inteiros"],
+      "outputs": ["soma"],
+      "files": ["sum.js", "sum.test.js"],
+      "dependsOn": [],
+      "skills": ["unit-testing"],
+      "criteria": ["R1"]
+    }
+  ],
+  "checks": ["addition"],
+  "independentReview": false
+}

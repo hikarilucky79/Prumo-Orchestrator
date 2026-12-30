@@ -1,0 +1,13 @@
+node_modules
+dist
+apps/dashboard/dist
+.prumo
+.prumo-backups
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+bin
+release
+docs/evidence
+docs/history

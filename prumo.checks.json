@@ -1,0 +1,27 @@
+[
+  {
+    "id": "types",
+    "kind": "typecheck",
+    "args": ["node_modules/typescript/bin/tsc", "--noEmit"]
+  },
+  {
+    "id": "lint",
+    "kind": "lint",
+    "args": ["node_modules/eslint/bin/eslint.js", "."]
+  },
+  {
+    "id": "build",
+    "kind": "build",
+    "args": ["node_modules/typescript/bin/tsc", "-p", "tsconfig.build.json"]
+  },
+  {
+    "id": "tests",
+    "kind": "test",
+    "args": ["node_modules/vitest/vitest.mjs", "run"]
+  },
+  {
+    "id": "style",
+    "kind": "regression",
+    "args": ["node_modules/prettier/bin/prettier.cjs", "--check", "."]
+  }
+]

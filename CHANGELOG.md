@@ -1,0 +1,52 @@
+# Mudanças
+
+## 0.2.0 — 2026-12-30
+
+Auditoria completa. Detalhes e medições em [docs/FINAL-AUDIT.md](docs/FINAL-AUDIT.md).
+
+### Corrigido
+
+- Duas tarefas em sequência sobre o mesmo arquivo anulavam uma à outra sem fim.
+- Um plano com tentativas esgotadas e evidência vencida não tinha saída além de cancelar.
+- Alterações fora do escopo depois da revisão não impediam a conclusão.
+- Uma queda durante a gravação podia bloquear o projeto com "Projeção editada".
+- Configuração de projetos com acento no caminho era gravada com caracteres trocados.
+- `configure` mantinha caminhos antigos depois de mover a instalação.
+- `install.ps1 -AddToUserPath` gravava o `PATH` com variáveis já expandidas. `uninstall.ps1` não o limpava.
+- O atalho `prumo.ps1` era bloqueado pela política padrão do PowerShell. Agora só existe `prumo.cmd`.
+- Skills escolhidas por pedaços de palavras e sugestões de reutilização sem relação com o pedido.
+- Textos como "token: expirado" eram recusados como segredo; tokens JWT, Slack, Stripe e npm não eram.
+- O painel aceitava pedidos com `Host` e `Origin` externos.
+- O modo de demonstração lia o projeto real.
+- `prumo check` misturava a saída dos testes com o JSON do resultado. A saída dos testes agora vai para stderr.
+- `scripts\doctor.ps1` falhava logo após a instalação. Catálogos podem ser lidos antes de `prumo init`.
+- Pedidos longos deixavam de sugerir componentes citados, como `Button` para "botão de compra".
+
+### Adicionado
+
+- `prumo plugin PASTA` gera um plugin único para Claude Code, Codex e Antigravity. O servidor `prumo mcp --global` descobre o projeto aberto e recusa a pasta pessoal e a raiz do disco.
+- Perfis `ECONOMY`, `BALANCED` e `MAXIMUM`, com limites ajustáveis.
+- `prumo configure` e `prumo unconfigure`, também fora do Windows.
+- `next` em toda resposta de andamento, com o próximo passo.
+- `resume --extra-attempts`, `plan --subagents --authorized`, `remember` e `optimize` sem JSON.
+- Aviso de arquivos alterados fora do escopo.
+- Tarefas sem o campo `skills` no contrato recebem a seleção automática. Uma lista vazia continua significando nenhuma.
+- Benchmarks, cenários de ponta a ponta e pacote local com dependências incluídas.
+
+### Alterado
+
+- Respostas do MCP são resumidas por padrão. Use `view: "full"` para o formato anterior.
+- O banco passa para o esquema 2. A migração é automática e guarda uma cópia.
+- `build` só delega quando o plano informa suporte e autorização do host.
+- Funções muito pequenas não são mais apontadas como duplicadas.
+- As 25 skills foram reescritas e ficaram mais curtas.
+- Painel com textos em português, contraste AA, uso por teclado e dados de exemplo gerados pelo próprio núcleo.
+
+### Removido
+
+- Exemplo de hook do Antigravity, que apontava para um caminho inexistente no projeto do usuário.
+- Fontes carregadas da internet pelo painel.
+
+## 0.1.0
+
+Versão inicial: núcleo, CLI, servidor MCP, catálogos, adaptadores e painel.

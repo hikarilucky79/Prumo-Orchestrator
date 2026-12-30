@@ -1,0 +1,167 @@
+{
+  "version": "0.2.0",
+  "at": "2026-12-30T07:47:35.252Z",
+  "node": "v26.13.1",
+  "cpu": "AMD Ryzen 3 PRO 5350GE with Radeon Graphics",
+  "cores": 8,
+  "memoryGb": 14,
+  "startup": {
+    "nodeBare": {
+      "median": 43.8,
+      "min": 41.6,
+      "max": 53.3,
+      "n": 9
+    },
+    "cliHelp": {
+      "median": 139.2,
+      "min": 131.8,
+      "max": 148.1,
+      "n": 9
+    },
+    "cliStatus": {
+      "median": 190.3,
+      "min": 185.5,
+      "max": 215.8,
+      "n": 9
+    },
+    "mcpInitialize": {
+      "median": 285.4,
+      "min": 274.5,
+      "max": 357.5,
+      "n": 7
+    },
+    "mcpToolsListChars": 15299
+  },
+  "sizes": {
+    "small": {
+      "files": 50,
+      "indexColdMs": 281.7,
+      "indexed": 51,
+      "indexUnchangedMs": 36.8,
+      "indexOneChangedMs": 51.7,
+      "searchMs": 38.6,
+      "persistMs": 26.9,
+      "planMs": 113.5,
+      "statusMs": 34.3,
+      "contextMs": 34.8,
+      "mcpChars": {
+        "plan": 1434,
+        "analyze": 2968,
+        "analyzeQuery": 3694,
+        "status": 1573,
+        "skillsList": 4844,
+        "agents": 2400,
+        "workflows": 2127,
+        "build": 821
+      },
+      "concurrentClaims8Ms": 1116.9,
+      "concurrentClaimsOk": 8,
+      "payloadChars": {
+        "analyze": 8032,
+        "plan": 13173,
+        "status": 12040,
+        "skillsList": 19489,
+        "agents": 17113,
+        "workflows": 20637,
+        "build": 7294,
+        "reportAck": 398
+      },
+      "dashboardSnapshotChars": 89920,
+      "dashboardSnapshotMs": 56.7,
+      "dashboardPushMs": 180,
+      "rssGrowthMb": 61.6,
+      "stateDbKb": 164
+    },
+    "medium": {
+      "files": 500,
+      "indexColdMs": 798,
+      "indexed": 501,
+      "indexUnchangedMs": 204.4,
+      "indexOneChangedMs": 135.7,
+      "searchMs": 122.8,
+      "persistMs": 29.6,
+      "planMs": 350.4,
+      "statusMs": 128.9,
+      "contextMs": 114.4,
+      "mcpChars": {
+        "plan": 1952,
+        "analyze": 2993,
+        "analyzeQuery": 3729,
+        "status": 1573,
+        "skillsList": 4844,
+        "agents": 2400,
+        "workflows": 2127,
+        "build": 1005
+      },
+      "concurrentClaims8Ms": 2468.6,
+      "concurrentClaimsOk": 8,
+      "payloadChars": {
+        "analyze": 14291,
+        "plan": 16415,
+        "status": 12040,
+        "skillsList": 19489,
+        "agents": 17113,
+        "workflows": 20637,
+        "build": 10536,
+        "reportAck": 398
+      },
+      "dashboardSnapshotChars": 96180,
+      "dashboardSnapshotMs": 222.7,
+      "dashboardPushMs": 335.5,
+      "rssGrowthMb": 116.2,
+      "stateDbKb": 1320
+    },
+    "large": {
+      "files": 2000,
+      "indexColdMs": 2252.7,
+      "indexed": 2001,
+      "indexUnchangedMs": 393.3,
+      "indexOneChangedMs": 415.9,
+      "searchMs": 412.5,
+      "persistMs": 34.4,
+      "planMs": 774.5,
+      "statusMs": 353.6,
+      "contextMs": 410.3,
+      "mcpChars": {
+        "plan": 1979,
+        "analyze": 3216,
+        "analyzeQuery": 3969,
+        "status": 1573,
+        "skillsList": 4844,
+        "agents": 2400,
+        "workflows": 2127,
+        "build": 1009
+      },
+      "concurrentClaims8Ms": 4542.6,
+      "concurrentClaimsOk": 8,
+      "payloadChars": {
+        "analyze": 12834,
+        "plan": 16279,
+        "status": 12040,
+        "skillsList": 19489,
+        "agents": 17113,
+        "workflows": 20637,
+        "build": 10400,
+        "reportAck": 398
+      },
+      "dashboardSnapshotChars": 94723,
+      "dashboardSnapshotMs": 731.1,
+      "dashboardPushMs": 858.4,
+      "rssGrowthMb": 105.7,
+      "stateDbKb": 5104
+    }
+  },
+  "flowChars": {
+    "unit": "characters",
+    "total": 6944,
+    "init": 88,
+    "analyze": 1718,
+    "plan": 526,
+    "build": 599,
+    "context": 3304,
+    "report": 103,
+    "status": 347,
+    "review": 91,
+    "finish": 168
+  }
+}
