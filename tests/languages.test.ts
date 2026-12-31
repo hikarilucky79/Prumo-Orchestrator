@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { delimiter, join } from "node:path";
-import { chmodSync, existsSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, utimesSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { parseGo } from "../packages/core/go.js";
 import { runChecks } from "../packages/core/quality.js";
@@ -417,5 +417,140 @@ describe("verificação com outro programa", () => {
 
   test("recusa caminho no lugar do nome", () => {
     expect(() => withChecks([check("p", "./planted", ["x"])])).toThrow();
+  });
+});
+
+describe("auditoria", () => {
+  const go = "package p\n\nfunc FilterByCategory() {}\n";
+
+  test.each([
+    "internal/build/a.go",
+    "pkg/target/a.go",
+    "out/a.go",
+    "dist/a.go",
+    "coverage/a.go",
+    "asm_amd64.s",
+    "go.work",
+    "go.work.sum",
+  ])("%s num módulo Go é monitorado", (file) => {
+    const root = project({
+      "go.mod": "module x\n",
+      "a.ts": "export const a = 1;",
+      [file]: "package p\n",
+    });
+    run(root, "plan", { contract: plan([{ id: "T1", files: ["a.ts"] }]) });
+    claim(root);
+    write(root, { [file]: "package p // mudou\n" });
+    expect(status(root).tasks[0]!.undeclared).toEqual([file]);
+  });
+
+  test("fora de um módulo Go, as pastas de saída seguem ignoradas", () => {
+    const root = project({
+      "a.ts": "export const a = 1;",
+      "build/x.go": go,
+      "dist/y.ts": "export const filterByCategory = () => 1;",
+      "node_modules/z/a.go": go,
+    });
+    expect(analyze(root, "filter category").candidates).toEqual([]);
+  });
+
+  test("num módulo Go, pastas de saída só entram pelos arquivos .go", () => {
+    const root = project({
+      "svc/go.mod": "module x\n",
+      "svc/build/a.go": go,
+      "svc/build/b.ts": "export const filterByCategory = () => 1;",
+      "svc/vendor/c.go": go,
+    });
+    expect(analyze(root, "filter category").candidates).toMatchObject([
+      { file: "svc/build/a.go" },
+    ]);
+  });
+
+  test("arquivos que o Go não compila não viram candidatos", () => {
+    const root = project({
+      "go.mod": "module x\n",
+      "testdata/a.go": go,
+      "internal/testdata/b.go": go,
+      "_old/c.go": go,
+      "_d.go": go,
+    });
+    const a = analyze(root, "filter category");
+    expect(a.candidates).toEqual([]);
+    expect(a.recommendation).toBe("CREATE");
+  });
+
+  test.each([
+    ["type Grid [N * 2]struct{ x int }", []],
+    ["type M [W*H]struct{}", []],
+    ["type E[T *int|*string] struct{}", []],
+    ["type A [a[0]]struct{}", []],
+    ["type B[P *int, Q any] struct{}", ["B"]],
+    ["type F[P *X,] struct{}", ["F"]],
+    ["type G[P *struct{}] struct{}", ["G"]],
+    ["type H[S []int] struct{}", ["H"]],
+  ])("array não é confundido com genérico: %s", (line, names) => {
+    expect(parseGo("package p\n" + line).symbols.map((s) => s.name)).toEqual(
+      names,
+    );
+  });
+
+  test("índice do leitor anterior é relido e a projeção acompanha", () => {
+    const root = project({
+      "a.go": "package p\n\ntype Grid [N * 2]struct{ x int }\n",
+    });
+    run(root, "analyze");
+    const db = new DatabaseSync(join(root, ".prumo/state.sqlite"));
+    db.prepare("UPDATE entry SET data=? WHERE path='a.go'").run(
+      JSON.stringify({
+        hash: "x",
+        symbols: [{ name: "Grid", kind: "struct", line: 3, exported: true }],
+        dependencies: [],
+        references: [],
+        go: 1,
+      }),
+    );
+    db.close();
+    expect(run<{ parsed: number }>(root, "analyze").parsed).toBe(1);
+    expect(
+      readFileSync(join(root, ".prumo/COMPONENTS.json"), "utf8"),
+    ).not.toContain("Grid");
+  });
+
+  test("comentário no pubspec não transforma o projeto em Flutter", () => {
+    const root = project({
+      "pubspec.yaml": "name: a\n# antes usava sdk: flutter\n",
+    });
+    expect(doctor(root).suggestion!.content).toMatchObject([
+      { id: "dart-analyze" },
+    ]);
+  });
+});
+
+describe("atualização do Prumo com tarefa em andamento", () => {
+  test("arquivos que já existiam não contam como alteração", () => {
+    const root = project({
+      "go.mod": "module x\n",
+      "a.ts": "export const a=1;",
+    });
+    run(root, "plan", { contract: plan([{ id: "T1", files: ["a.ts"] }]) });
+    claim(root);
+    // The state an older version leaves: these files were never read.
+    const added = ["app/a.dart", "app/b.lua", "go.work", "build/c.go"];
+    write(root, Object.fromEntries(added.map((f) => [f, "x"])));
+    const before = new Date(Date.now() - 86_400_000);
+    for (const file of added) utimesSync(join(root, file), before, before);
+    const db = new DatabaseSync(join(root, ".prumo/state.sqlite"));
+    db.exec(
+      "UPDATE checkpoint SET data=json_remove(data,'$.watch') WHERE id=1",
+    );
+    db.close();
+    write(root, { "app/new.dart": "x" });
+    expect(status(root).tasks[0]!.undeclared).toEqual(["app/new.dart"]);
+    // Once read, the older files are watched like any other.
+    write(root, { "app/a.dart": "y" });
+    expect(status(root).tasks[0]!.undeclared).toEqual([
+      "app/new.dart",
+      "app/a.dart",
+    ]);
   });
 });

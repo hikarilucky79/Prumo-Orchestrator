@@ -58,6 +58,8 @@ export type State = {
   readonly index: Index;
   readonly files: FileCache;
   hash: string;
+  /** Version of the rules that chose the watched files at the last scan. */
+  watch?: number;
   /** Fingerprint of the scanned files alone. */
   indexHash?: string;
   /** Set by the v1 migration until the first scan. */
@@ -457,24 +459,32 @@ function openFiles(db: DatabaseSync) {
   let loaded: Index | undefined;
   let putMeta: ReturnType<DatabaseSync["prepare"]> | undefined;
   let putEntry: ReturnType<DatabaseSync["prepare"]> | undefined;
-  // Before Go symbols existed, `.go` files were cached with empty entries.
-  const outdated = new Set<string>();
-  if ([...meta.keys()].some((path) => /\.go$/i.test(path)))
+  // Entries of another Go reader, or from before Go symbols existed. Only a
+  // scan needs them, so other commands never search for them.
+  let outdated: Set<string> | undefined;
+  const findOutdated = () => {
+    const found = new Set<string>();
+    if (![...meta.keys()].some((path) => /\.go$/i.test(path))) return found;
+    const current = `{"go":${goReader},`;
     for (const row of db
       .prepare(
-        "SELECT path FROM entry WHERE path LIKE '%.go' AND instr(data,?)=0",
+        "SELECT path FROM entry WHERE path LIKE '%.go' AND substr(data,1,?)<>?",
       )
-      .all(`"go":${goReader}`))
-      outdated.add(row.path as string);
+      .all(current.length, current))
+      found.add(row.path as string);
+    return found;
+  };
   const files: FileCache = {
     meta,
-    outdated,
+    get outdated() {
+      return (outdated ??= findOutdated());
+    },
     put(path, m, entry) {
       meta.set(path, m);
       putMeta ??= db.prepare("INSERT OR REPLACE INTO file VALUES(?,?,?,?,?)");
       putMeta.run(path, m.hash, m.size, m.mtime, m.seen);
       if (!entry) return;
-      outdated.delete(path);
+      outdated?.delete(path);
       loaded = undefined;
       putEntry ??= db.prepare("INSERT OR REPLACE INTO entry VALUES(?,?)");
       putEntry.run(path, JSON.stringify(entry));

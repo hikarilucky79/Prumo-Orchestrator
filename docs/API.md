@@ -49,11 +49,13 @@ A CLI mantém o transporte de manutenção e automação local para scripts exis
 
 ### Linguagens
 
-`analyze` lê símbolos de JavaScript, TypeScript, CSS (variáveis) e Go (funções, métodos, structs e interfaces; exportado quando o nome começa com maiúscula). Arquivos `_test.go` não viram candidatos e corpos Go não entram na detecção de duplicatas.
+`analyze` lê símbolos de JavaScript, TypeScript, CSS (variáveis) e Go (funções, métodos, structs e interfaces; exportado quando o nome começa com maiúscula). Arquivos `_test.go`, os de `testdata` e os que começam com `_` não viram candidatos e corpos Go não entram na detecção de duplicatas.
 
 Python, Rust, Java, Kotlin, C#, PHP, Ruby, Swift, C, C++, Dart, Lua, Luau, Vue, Svelte e Astro são monitorados, mas seus símbolos não são lidos. Quando não há candidato e existe algum desses arquivos, `recommendation` é `SEARCH`, `reason` traz um comando de busca manual e o campo `unanalyzed` lista `{language, files}`. `SEARCH` não é uma decisão válida em `report`: procure e então escolha.
 
-`go.mod`, `go.sum`, `.dart`, `.lua` e `.luau`, como os demais arquivos monitorados, anulam verificações e revisão quando mudam e aparecem em `undeclared` se alterados fora do escopo.
+`go.mod`, `go.sum`, `go.work`, `.s`, `.dart`, `.lua` e `.luau`, como os demais arquivos monitorados, anulam verificações e revisão quando mudam e aparecem em `undeclared` se alterados fora do escopo.
+
+Pastas de saída (`build`, `out`, `target`, `dist` e `coverage`) são ignoradas. Dentro de um módulo Go elas são pacotes comuns, e seus arquivos `.go` e `.s` são monitorados. `vendor`, `node_modules` e arquivos acima de 2 MB continuam fora; os grandes aparecem em `skipped`.
 
 ### Verificações sugeridas
 
