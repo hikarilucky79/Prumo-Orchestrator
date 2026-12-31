@@ -23,7 +23,13 @@ import {
   type Contract,
   type Check,
 } from "./schema.js";
-import type { Entry, FileCache, FileMeta, Index } from "./analysis.js";
+import {
+  goReader,
+  type Entry,
+  type FileCache,
+  type FileMeta,
+  type Index,
+} from "./analysis.js";
 
 const schemaVersion = 2;
 const maxEvents = 500;
@@ -451,13 +457,24 @@ function openFiles(db: DatabaseSync) {
   let loaded: Index | undefined;
   let putMeta: ReturnType<DatabaseSync["prepare"]> | undefined;
   let putEntry: ReturnType<DatabaseSync["prepare"]> | undefined;
+  // Before Go symbols existed, `.go` files were cached with empty entries.
+  const outdated = new Set<string>();
+  if ([...meta.keys()].some((path) => /\.go$/i.test(path)))
+    for (const row of db
+      .prepare(
+        "SELECT path FROM entry WHERE path LIKE '%.go' AND instr(data,?)=0",
+      )
+      .all(`"go":${goReader}`))
+      outdated.add(row.path as string);
   const files: FileCache = {
     meta,
+    outdated,
     put(path, m, entry) {
       meta.set(path, m);
       putMeta ??= db.prepare("INSERT OR REPLACE INTO file VALUES(?,?,?,?,?)");
       putMeta.run(path, m.hash, m.size, m.mtime, m.seen);
       if (!entry) return;
+      outdated.delete(path);
       loaded = undefined;
       putEntry ??= db.prepare("INSERT OR REPLACE INTO entry VALUES(?,?)");
       putEntry.run(path, JSON.stringify(entry));
@@ -554,7 +571,7 @@ export const emptyState = () =>
   ({
     ...initial(),
     index: {},
-    files: { meta: new Map(), put() {}, remove() {} },
+    files: { meta: new Map(), outdated: new Set(), put() {}, remove() {} },
   }) as State;
 export const initialized = (root: string) =>
   existsSync(join(root, ".prumo", "state.sqlite"));

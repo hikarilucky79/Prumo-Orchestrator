@@ -339,3 +339,27 @@ test("calculator example, real check and invalidation on source change", async (
     checks: [],
   });
 });
+
+test("o cliente oficial recebe os campos novos de analyze e doctor", async () => {
+  const root = temp();
+  writeFileSync(join(root, "go.mod"), "module x\n");
+  writeFileSync(join(root, "main.dart"), "void filterByCategory() {}");
+  await withMcpClient(root, async (client) => {
+    const { structuredContent } = await client.callTool({
+      name: "prumo-build",
+      arguments: { action: "start", goal: "filter category" },
+    });
+    expect(structuredContent).toMatchObject({
+      result: {
+        analysis: {
+          recommendation: "SEARCH",
+          unanalyzed: [{ language: "Dart", files: 1 }],
+        },
+        checks: {
+          checks: [],
+          suggestion: { detected: ["go.mod"], content: [{ id: "go-test" }] },
+        },
+      },
+    });
+  });
+});

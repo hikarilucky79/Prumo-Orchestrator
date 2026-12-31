@@ -15,6 +15,7 @@ import {
   highRisk,
 } from "./catalogs.js";
 import { inArea } from "./paths.js";
+import { suggestChecks } from "./suggest.js";
 import { profiles, resolveProfile, type ActiveProfile } from "./profiles.js";
 import {
   acknowledge,
@@ -150,16 +151,21 @@ type Handlers = {
 };
 const handlers: Handlers = {
   init: (s) => summary(s),
-  doctor: (s, _, root, { profile }) => ({
-    node: process.version,
-    platform: process.platform,
-    schema: 2,
-    profile: profile.name,
-    skills: catalog(s.imports).length,
-    agents: agents.length,
-    workflows: loadWorkflows().length,
-    checks: config(root).map((c) => c.id),
-  }),
+  doctor: (s, _, root, { profile }) => {
+    const checks = config(root).map((c) => c.id);
+    const suggestion = checks.length ? undefined : suggestChecks(root);
+    return {
+      node: process.version,
+      platform: process.platform,
+      schema: 2,
+      profile: profile.name,
+      skills: catalog(s.imports).length,
+      agents: agents.length,
+      workflows: loadWorkflows().length,
+      checks,
+      ...(suggestion ? { suggestion } : {}),
+    };
+  },
   status: (s, _, __, { profile, compact }) =>
     compact
       ? compactStatus(s, profile)

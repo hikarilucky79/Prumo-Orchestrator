@@ -51,3 +51,7 @@ prumo resume --extra-attempts 2
 **`403` ao abrir por outro nome ou computador.** É proposital: o painel só atende `127.0.0.1` e `localhost`.
 
 **A lista está vazia.** Confira a pasta no rodapé do menu. Use `--root` para abrir outro projeto.
+
+**`Análise incompleta` e recomendação `SEARCH`.** O projeto tem arquivos cujos símbolos o Prumo não lê. Procure com o comando sugerido, ou outra busca, antes de decidir criar.
+
+**Verificação com `detail: "command not found"`.** O programa de `command` não está no `PATH` do terminal que rodou `prumo check`. No Windows, arquivos `.bat` e `.cmd` precisam de `"command": "cmd"` com `["/d", "/c", "nome"]`.

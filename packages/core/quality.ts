@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
+import { delimiter, isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { id, read, bytes, local, digest, unique, line } from "./safety.js";
 import { kinds, type Check, type Job } from "./schema.js";
@@ -18,6 +19,11 @@ const checks = z
       id,
       kind: z.enum(kinds),
       required: z.boolean().default(true),
+      // A program on the PATH instead of Node.js. A name, never a path.
+      command: z
+        .string()
+        .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/)
+        .optional(),
       args: z.array(line).min(1),
       timeoutMs: z.int().min(100).max(600000).default(60000),
     }),
@@ -195,6 +201,43 @@ export function gate(root: string, s: State) {
       throw Error("Verificação obrigatória ausente ou falhou: " + id);
 }
 
+/** Relative PATH entries, such as ".", would reach into the project folder. */
+const searchPath = () =>
+  (process.env.PATH ?? "").split(delimiter).filter((dir) => isAbsolute(dir));
+
+/**
+ * The environment of a `command` check. The program it starts may search again,
+ * so it gets the same restricted PATH.
+ */
+function commandEnv() {
+  const env = { ...process.env };
+  // Windows spells it `Path`, and a copy of `process.env` is case-sensitive.
+  for (const key of Object.keys(env))
+    if (key.toUpperCase() === "PATH") delete env[key];
+  env.PATH = searchPath().join(delimiter);
+  // `cmd` would otherwise look for the tool in the project folder first.
+  env.NoDefaultCurrentDirectoryInExePath = "1";
+  return env;
+}
+
+/**
+ * Looks only in absolute PATH entries. Starting a bare name would also search
+ * the project folder on Windows, where a planted program could answer.
+ */
+function executable(name: string) {
+  const windows = process.platform === "win32";
+  const names =
+    windows && !/\.(?:exe|com)$/i.test(name)
+      ? [name + ".exe", name + ".com"]
+      : [name];
+  for (const dir of searchPath()) {
+    for (const file of names) {
+      const path = join(dir, file);
+      if (statSync(path, { throwIfNoEntry: false })?.isFile()) return path;
+    }
+  }
+}
+
 async function execute(
   root: string,
   c: z.infer<typeof checks>[number],
@@ -204,8 +247,22 @@ async function execute(
   return new Promise((resolve) => {
     let detail = "exit",
       done = false;
-    const child = spawn(process.execPath, c.args, {
+    const program = c.command ? executable(c.command) : process.execPath;
+    if (!program)
+      return resolve({
+        id: c.id,
+        kind: c.kind,
+        required: c.required,
+        passed: false,
+        detail: "command not found",
+        code: null,
+        hash,
+        at: new Date().toISOString(),
+        durationMs: 0,
+      });
+    const child = spawn(program, c.args, {
       cwd: root,
+      ...(c.command ? { env: commandEnv() } : {}),
       shell: false,
       // stdout carries only the JSON result of the CLI.
       stdio: ["ignore", 2, 2],

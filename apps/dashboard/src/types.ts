@@ -235,8 +235,10 @@ export interface AnalysisPayload {
   mostComplex: SymbolFinding[];
   candidates: SymbolFinding[];
   recommendation:
-    "REUSE" | "ADAPT" | "EXTRACT" | "EXTEND" | "REFACTOR" | "CREATE";
+    "REUSE" | "ADAPT" | "EXTRACT" | "EXTEND" | "REFACTOR" | "CREATE" | "SEARCH";
   reason: string;
+  /** Languages without symbol reading, sent with SEARCH. */
+  unanalyzed?: { language: string; files: number }[];
   library: LibraryEntry[];
 }
 

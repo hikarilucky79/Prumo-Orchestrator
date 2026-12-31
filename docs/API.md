@@ -47,6 +47,18 @@ A CLI mantém o transporte de manutenção e automação local para scripts exis
 | `capabilities` | —                                                                    | Matriz de compatibilidade e ferramentas instaladas                        |
 | `prompts`      | `flow`, `goal`                                                       | Instruções de um dos quatro fluxos                                        |
 
+### Linguagens
+
+`analyze` lê símbolos de JavaScript, TypeScript, CSS (variáveis) e Go (funções, métodos, structs e interfaces; exportado quando o nome começa com maiúscula). Arquivos `_test.go` não viram candidatos e corpos Go não entram na detecção de duplicatas.
+
+Python, Rust, Java, Kotlin, C#, PHP, Ruby, Swift, C, C++, Dart, Lua, Luau, Vue, Svelte e Astro são monitorados, mas seus símbolos não são lidos. Quando não há candidato e existe algum desses arquivos, `recommendation` é `SEARCH`, `reason` traz um comando de busca manual e o campo `unanalyzed` lista `{language, files}`. `SEARCH` não é uma decisão válida em `report`: procure e então escolha.
+
+`go.mod`, `go.sum`, `.dart`, `.lua` e `.luau`, como os demais arquivos monitorados, anulam verificações e revisão quando mudam e aparecem em `undeclared` se alterados fora do escopo.
+
+### Verificações sugeridas
+
+Sem `prumo.checks.json`, `doctor` devolve em `suggestion` uma proposta lida dos manifestos da raiz: `go test ./...` para `go.mod`; os scripts `typecheck`, `lint`, `test` e `build` que existirem em `package.json`, com `node --run` (que não executa os scripts `pre` e `post`); e `analyze` e, havendo a pasta `test`, `test` de Dart ou Flutter para `pubspec.yaml`. Nada é gravado nem executado. A proposta vale para o sistema em que foi gerada: no Windows, Dart e Flutter usam `cmd`.
+
 `view` aceita `compact` ou `full`. No MCP o padrão segue o perfil: `compact` em `ECONOMY` e `BALANCED`, `full` em `MAXIMUM`. Na CLI o padrão é `full`.
 
 O plano registra o fluxo que o originou. Um report de debug inclui `diagnosis` com `symptom`, `hypothesis`, `cause`, `regression`. Em refator, envie `comparison` com `before`, `after`, `behavior`. Todos esses campos são textos curtos. A análise captura complexidade e grupos de duplicação no escopo antes e depois.
@@ -104,13 +116,14 @@ Estas ações executam código ou importam conteúdo. Por isso não existem no M
 
 ## Verificações
 
-`prumo.checks.json` é uma lista. Cada item roda `node` com os argumentos, na raiz do projeto, sem shell:
+`prumo.checks.json` é uma lista. Cada item roda `node`, ou o programa de `command`, com os argumentos, na raiz do projeto, sem shell:
 
 | Campo       | Descrição                                                                                                                                                                                                                                                                                         |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`        | Nome usado no contrato                                                                                                                                                                                                                                                                            |
 | `kind`      | `typecheck`, `lint`, `build`, `test`, `security`, `performance`, `accessibility`, `responsive`, `regression`, `duplication`, `complexity`, `requirements`, `functionality`, `correctness`, `architecture`, `organization`, `reuse`, `maintainability`, `visual`, `testability` ou `documentation` |
-| `args`      | Argumentos do Node.js                                                                                                                                                                                                                                                                             |
+| `command`   | Opcional. Nome de um programa do `PATH`, como `go`, sem caminho. Só entradas absolutas do `PATH` são consultadas, também pelo processo iniciado, e a pasta do projeto não é pesquisada por conta própria. No Windows só `.exe` e `.com`                                                           |
+| `args`      | Argumentos do Node.js, ou de `command`                                                                                                                                                                                                                                                            |
 | `required`  | `true` por padrão. Uma obrigatória que falha impede a conclusão                                                                                                                                                                                                                                   |
 | `timeoutMs` | 100 a 600000. Padrão: 60000                                                                                                                                                                                                                                                                       |
 
