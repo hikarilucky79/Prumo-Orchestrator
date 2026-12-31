@@ -142,6 +142,7 @@ export function recommendationTone(
     | "EXTEND"
     | "REFACTOR"
     | "CREATE"
+    | "SEARCH"
     | undefined,
 ): Tone {
   switch (rec) {
@@ -152,6 +153,7 @@ export function recommendationTone(
       return "blue";
     case "EXTRACT":
     case "REFACTOR":
+    case "SEARCH":
       return "warn";
     case "CREATE":
       return "violet";
@@ -205,6 +207,7 @@ const decisions: Record<string, string> = {
   EXTRACT: "Extrair",
   REFACTOR: "Refatorar",
   CREATE: "Criar",
+  SEARCH: "Buscar manualmente",
 };
 export const decisionLabel = (decision: string | undefined) =>
   decision ? (decisions[decision] ?? decision) : "—";

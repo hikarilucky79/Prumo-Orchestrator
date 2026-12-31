@@ -89,4 +89,5 @@ Gerado por `node scripts/make-compat.mjs`. O mesmo conteúdo sai com `prumo capa
 | -------------------------- | --------------------------------------------------------------------------------- |
 | Windows 11, Node.js 26     | Testado                                                                           |
 | Windows 10, Node.js 24.12+ | Suportado, não testado nesta versão                                               |
-| Linux e macOS              | Sem instalador; a CLI não usa recursos exclusivos do Windows, mas não foi testada |
+| Linux                      | Sem instalador; testes e cenários rodados no Ubuntu 24.04                         |
+| macOS                      | Sem instalador; a CLI não usa recursos exclusivos do Windows, mas não foi testada |

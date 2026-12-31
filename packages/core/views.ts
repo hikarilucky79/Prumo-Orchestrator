@@ -104,6 +104,7 @@ export function compactReuse(f: Findings, limit: number) {
   return {
     recommendation: f.recommendation,
     reason: f.reason,
+    ...(f.unanalyzed ? { unanalyzed: f.unanalyzed } : {}),
     ...(f.candidates.length
       ? {
           candidates: f.candidates

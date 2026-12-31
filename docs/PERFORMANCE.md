@@ -67,3 +67,15 @@ A lista de ferramentas, lida uma vez por conversa, cresceu de 13.309 para 15.299
 - Os projetos sintéticos têm muitas funções repetidas. Isso aumenta as respostas da 0.1.0, que listava todas. Por isso a comparação de texto usa código real.
 - A medição da 0.1.0 foi feita antes das mudanças. Uma repetição do projeto pequeno logo depois variou bastante em algumas operações: 129 e 295 ms na análise sem mudanças. Diferenças pequenas não são conclusivas.
 - As verificações exigidas são iguais nos três perfis e nas duas versões.
+
+## Leitura de Go (depois da 0.2.0)
+
+Medido em 2026-12-31 num contêiner Linux (Intel Xeon 2,1 GHz, 4 núcleos, Node.js 24.24.0), medianas de três rodadas alternadas. Não é a máquina das tabelas acima: compare só as duas colunas.
+
+| Projeto sintético JS/TS grande (2.000 arquivos) | Antes | Depois |
+| ----------------------------------------------- | ----: | -----: |
+| Primeira indexação                              | 1.468 |  1.447 |
+| Nova análise, nada mudou                        |    79 |     83 |
+| Nova análise, um arquivo                        |    64 |     66 |
+
+Em projetos Go há custo novo, porque antes os `.go` só tinham o conteúdo conferido. Com gin, cobra e golang.org/x/tools (1.308 arquivos Go, 8,3 MB), a primeira indexação passou de cerca de 200 ms para 690 ms, e a análise sem mudanças, de 60 ms para 100 ms.

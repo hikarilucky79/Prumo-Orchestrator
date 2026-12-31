@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
+import { delimiter, isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { id, read, bytes, local, digest, unique, line } from "./safety.js";
 import { kinds, type Check, type Job } from "./schema.js";
@@ -18,6 +19,11 @@ const checks = z
       id,
       kind: z.enum(kinds),
       required: z.boolean().default(true),
+      // A program on the PATH instead of Node.js. A name, never a path.
+      command: z
+        .string()
+        .regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/)
+        .optional(),
       args: z.array(line).min(1),
       timeoutMs: z.int().min(100).max(600000).default(60000),
     }),
@@ -195,6 +201,25 @@ export function gate(root: string, s: State) {
       throw Error("Verificação obrigatória ausente ou falhou: " + id);
 }
 
+/**
+ * Looks only in absolute PATH entries. Starting a bare name would also search
+ * the project folder on Windows, where a planted program could answer.
+ */
+function executable(name: string) {
+  const windows = process.platform === "win32";
+  const names =
+    windows && !/\.(?:exe|com)$/i.test(name)
+      ? [name + ".exe", name + ".com"]
+      : [name];
+  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
+    if (!isAbsolute(dir)) continue;
+    for (const file of names) {
+      const path = join(dir, file);
+      if (statSync(path, { throwIfNoEntry: false })?.isFile()) return path;
+    }
+  }
+}
+
 async function execute(
   root: string,
   c: z.infer<typeof checks>[number],
@@ -204,8 +229,25 @@ async function execute(
   return new Promise((resolve) => {
     let detail = "exit",
       done = false;
-    const child = spawn(process.execPath, c.args, {
+    const program = c.command ? executable(c.command) : process.execPath;
+    if (!program)
+      return resolve({
+        id: c.id,
+        kind: c.kind,
+        required: c.required,
+        passed: false,
+        detail: "command not found",
+        code: null,
+        hash,
+        at: new Date().toISOString(),
+        durationMs: 0,
+      });
+    const child = spawn(program, c.args, {
       cwd: root,
+      // `cmd` would otherwise look for the tool in the project folder first.
+      ...(c.command
+        ? { env: { ...process.env, NoDefaultCurrentDirectoryInExePath: "1" } }
+        : {}),
       shell: false,
       // stdout carries only the JSON result of the CLI.
       stdio: ["ignore", 2, 2],

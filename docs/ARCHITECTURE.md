@@ -57,6 +57,22 @@ O índice guarda símbolos, linhas, importações e hashes, nunca o texto dos ar
 
 A reutilização compara palavras do pedido com nomes, caminhos e papel dos símbolos, com sinônimos em português e inglês. Ela sugere trechos; não altera código. Duplicatas exigem a mesma estrutura e um tamanho mínimo, porque trechos triviais geram ruído.
 
+## Leitor de Go
+
+`go.ts` separa o código em tokens, descartando comentários e tratando strings como um único item, e percorre só o nível mais alto. Nomes dentro de comentários, strings ou corpos de função não viram símbolo.
+
+| Critério                                | Leitor próprio          | tree-sitter (`web-tree-sitter` 0.27.3 e `tree-sitter-go` 0.25.0)                    |
+| --------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------- |
+| Tamanho instalado                       | cerca de 6 KB de código | cerca de 8,4 MB                                                                     |
+| Instalação com `--ignore-scripts`       | nada a instalar         | o WASM dispensa scripts; `tree-sitter-go` declara um para o binding nativo          |
+| Windows                                 | só JavaScript           | WASM ou binários prontos (não testados aqui)                                        |
+| Uso dentro do `dispatch` síncrono       | direto                  | a inicialização é assíncrona e exigiria mudar o `dispatch` ou carregá-lo antes dele |
+| 1.308 arquivos, 8,3 MB (Node 24, Linux) | 0,56 s                  | 2,2 s, mais 16 ms de inicialização                                                  |
+
+Decisão: leitor próprio. Sobre gin 1.10.0, cobra 1.8.1 e golang.org/x/tools 0.28.0, os dois acharam os mesmos nomes, tipos e linhas. A única diferença são as 168 declarações `func _`, que o leitor ignora de propósito. Reavaliar se o Prumo precisar de referências com tipo ou de várias outras linguagens.
+
+Entradas de `.go` guardam a versão do leitor. Um índice antigo é relido sem que o arquivo apareça como alterado.
+
 ## Persistência
 
 `.prumo/state.sqlite` é a fonte de verdade (esquema 2). O estado é confirmado primeiro e os arquivos legíveis são gerados depois, cada um com troca atômica. Se o processo cair entre os dois passos, o comando seguinte completa a geração. Edições manuais nesses arquivos são detectadas e nunca sobrescritas.

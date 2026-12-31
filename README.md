@@ -26,7 +26,7 @@ Abra outro terminal e confira:
 prumo --version
 ```
 
-A partir do código-fonte, o mesmo script usa o pnpm 10.33 para instalar dependências e compilar. Veja o [guia de instalação](docs/guides/windows.md). Linux e macOS usam `node dist/apps/cli/index.js`; esses sistemas não foram testados.
+A partir do código-fonte, o mesmo script usa o pnpm 10.33 para instalar dependências e compilar. Veja o [guia de instalação](docs/guides/windows.md). Linux e macOS usam `node dist/apps/cli/index.js`. O CI está configurado para Windows e Ubuntu; o instalador é só do Windows e o macOS não foi testado.
 
 ## Usar
 

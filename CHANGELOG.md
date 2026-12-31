@@ -1,5 +1,21 @@
 # Mudanças
 
+## Não lançado
+
+### Adicionado
+
+- Símbolos de Go: funções, métodos, structs e interfaces.
+- Monitoramento de `.dart`, `.lua`, `.luau`, `go.mod` e `go.sum`.
+- `recommendation: "SEARCH"` e o campo `unanalyzed` quando não há candidato e há linguagens sem leitura de símbolos. Antes a resposta era `CREATE`.
+- `suggestion` em `doctor`: proposta de `prumo.checks.json` para Go, Node.js, Dart e Flutter, sem gravar nem executar.
+- Campo opcional `command` nas verificações, para rodar um programa do `PATH`. Versões anteriores recusam arquivos com esse campo.
+- CI também no Ubuntu.
+
+### Ao atualizar
+
+- Em projetos com `.dart`, `.lua`, `.luau`, `go.mod` ou `go.sum`, a primeira leitura passa a incluir esses arquivos: verificações e revisão anteriores deixam de valer uma vez, e uma reserva aberta pode listá-los em `undeclared`.
+- Arquivos `.go` já indexados são lidos de novo sozinhos.
+
 ## 0.2.0 — 2026-12-30
 
 Auditoria completa. Detalhes e medições em [docs/FINAL-AUDIT.md](docs/FINAL-AUDIT.md).

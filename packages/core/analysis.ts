@@ -2,6 +2,7 @@ import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, posix } from "node:path";
 import type TS from "typescript";
+import { parseGo } from "./go.js";
 import { digest, safePath, sensitive } from "./safety.js";
 import { terms } from "./text.js";
 
@@ -23,7 +24,11 @@ export type Entry = {
   symbols: SymbolInfo[];
   dependencies: string[];
   references: string[];
+  /** Version of the Go reader that produced this entry. */
+  go?: number;
 };
+/** Raise it when the Go reader changes, so that cached files are read again. */
+export const goReader = 1;
 export type Index = Record<string, Entry>;
 export type FileMeta = {
   hash: string;
@@ -35,6 +40,8 @@ export type FileMeta = {
 /** Persistent cache of the scan. Entries are read only when they are needed. */
 export interface FileCache {
   meta: Map<string, FileMeta>;
+  /** Unchanged files whose entry was written by an older reader. */
+  outdated: Set<string>;
   put(path: string, meta: FileMeta, entry?: Entry): void;
   remove(path: string): void;
 }
@@ -53,9 +60,9 @@ const ignored = new Set(
 const structural = /(?:\.[cm]?[jt]sx?|\.css|(?:^|\/)package\.json)$/i;
 /** Other sources are not parsed, but editing them still makes evidence stale. */
 const tracked =
-  /(?:\.(?:html?|vue|svelte|astro|s[ac]ss|less|py|go|rs|java|kt|cs|php|rb|swift|c|h|cpp|hpp|sql|graphql|prisma|sh|ps1|ya?ml|toml)|(?:^|\/)tsconfig[\w.-]*\.json)$/i;
+  /(?:\.(?:html?|vue|svelte|astro|s[ac]ss|less|py|go|rs|java|kt|cs|php|rb|swift|c|h|cpp|hpp|dart|lua|luau|sql|graphql|prisma|sh|ps1|ya?ml|toml)|(?:^|\/)(?:go\.(?:mod|sum)|tsconfig[\w.-]*\.json))$/i;
 const testFile =
-  /(?:\.(?:test|spec|stories)\.|(?:^|\/)(?:__tests__|tests?|fixtures?|mocks?)\/|\.d\.[cm]?ts$)/i;
+  /(?:\.(?:test|spec|stories)\.|_test\.go$|(?:^|\/)(?:__tests__|tests?|fixtures?|mocks?)\/|\.d\.[cm]?ts$)/i;
 const maxBytes = 2_000_000;
 
 function* walk(root: string, dir = ""): Generator<string> {
@@ -261,6 +268,21 @@ function parseSource(path: string, source: string, entry: Entry) {
   entry.dependencies = [...dependencies].filter(validDependency);
   entry.references = [...references];
 }
+const goFile = /\.go$/i;
+/**
+ * Go bodies are not compared for clones, so `size` stays zero. Names that look
+ * like credentials are left out, as in the other languages.
+ */
+function readGo(source: string, entry: Entry) {
+  const { symbols, references } = parseGo(source);
+  entry.go = goReader;
+  entry.references = references.filter((name) => !sensitive.test(name));
+  for (const { text, ...symbol } of symbols) {
+    if (sensitive.test(symbol.name)) continue;
+    const hash = digest(text).slice(0, 20);
+    entry.symbols.push({ ...symbol, size: 0, exact: hash, shape: hash });
+  }
+}
 const validDependency = (name: string) =>
   /^(?:@[\w.-]+\/)?[\w./:-]{1,150}$/.test(name) && !sensitive.test(name);
 
@@ -276,6 +298,7 @@ function parse(path: string, source: string, hash: string): Entry {
       ),
     ].filter(validDependency);
   } else if (/\.css$/i.test(path)) parseCss(source, entry);
+  else if (goFile.test(path)) readGo(source, entry);
   else if (structural.test(path)) parseSource(path, source, entry);
   return entry;
 }
@@ -304,7 +327,8 @@ export function scan(root: string, cache: FileCache, verify = false) {
       old?.size === stat.size &&
       old.mtime === stat.mtimeMs &&
       old.seen - stat.mtimeMs > 2000;
-    if (old && settled && !verify) {
+    const outdated = cache.outdated.has(path);
+    if (old && settled && !verify && !outdated) {
       missing.delete(path);
       hashes.push([path, old.hash]);
       continue;
@@ -313,20 +337,21 @@ export function scan(root: string, cache: FileCache, verify = false) {
     const source = readFileSync(full, "utf8").replace(/^\uFEFF/, "");
     const hash = digest(source);
     const meta = { hash, size: stat.size, mtime: stat.mtimeMs, seen };
-    if (old?.hash === hash) {
+    if (old?.hash === hash && !outdated) {
       missing.delete(path);
       if (!settled) cache.put(path, meta);
     } else {
       try {
         cache.put(path, meta, parse(path, source, hash));
-        if (structural.test(path)) parsed++;
+        if (structural.test(path) || goFile.test(path)) parsed++;
       } catch (e) {
         if (!(e instanceof SyntaxError)) throw e;
         skipped.push(path);
         continue;
       }
       missing.delete(path);
-      changed.push(path);
+      // Reading it again is not an edit of the project.
+      if (old?.hash !== hash) changed.push(path);
     }
     hashes.push([path, hash]);
   }
@@ -556,6 +581,65 @@ function reuseCandidates(all: Located[], query: Set<string>) {
     }));
 }
 
+/**
+ * Programming languages whose files are watched but not parsed. An empty result
+ * says nothing about them. Markup, styles, configuration and shell or SQL
+ * scripts are left out: they rarely hold the code a request asks to reuse.
+ */
+const unread: Record<string, string> = {
+  py: "Python",
+  rs: "Rust",
+  java: "Java",
+  kt: "Kotlin",
+  cs: "C#",
+  php: "PHP",
+  rb: "Ruby",
+  swift: "Swift",
+  c: "C",
+  h: "C/C++",
+  cpp: "C++",
+  hpp: "C++",
+  dart: "Dart",
+  lua: "Lua",
+  luau: "Luau",
+  vue: "Vue",
+  svelte: "Svelte",
+  astro: "Astro",
+};
+function unreadLanguages(paths: string[]) {
+  const found = new Map<string, { files: number; extensions: Set<string> }>();
+  for (const path of paths) {
+    const extension = posix.extname(path).slice(1).toLowerCase();
+    const language = unread[extension];
+    if (!language) continue;
+    const item = found.get(language) ?? { files: 0, extensions: new Set() };
+    item.files++;
+    item.extensions.add(extension);
+    found.set(language, item);
+  }
+  return [...found]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([language, { files, extensions }]) => ({
+      language,
+      files,
+      extensions: [...extensions].sort(),
+    }));
+}
+/** Words of the request as typed, safe to paste into a search command. */
+const searchWords = (query: string) =>
+  query.match(/[\p{L}\p{N}_]{3,}/gu)?.slice(0, 6) ?? [];
+function manualSearch(
+  languages: ReturnType<typeof unreadLanguages>,
+  query: string,
+) {
+  const names = languages.map((l) => `${l.language} (${l.files})`).join(", ");
+  const globs = languages
+    .flatMap((l) => l.extensions.map((e) => `-g '*.${e}'`))
+    .join(" ");
+  const words = searchWords(query).join("|") || "termo";
+  return `Análise incompleta: os símbolos de ${names} não são lidos. Procure manualmente antes de criar, por exemplo: rg -i '${words}' ${globs}`;
+}
+
 export function findings(index: Index, query = "", limit = 20) {
   const entries = Object.entries(index);
   const refs = new Set(entries.flatMap(([, e]) => e.references));
@@ -573,6 +657,7 @@ export function findings(index: Index, query = "", limit = 20) {
     ),
   );
   const best = candidates[0];
+  const unanalyzed = best ? [] : unreadLanguages(Object.keys(index));
   const [recommendation, reason] =
     cloned || (!wanted.size && groups.length)
       ? ([
@@ -594,7 +679,9 @@ export function findings(index: Index, query = "", limit = 20) {
                 "EXTEND",
                 "Há símbolos relacionados. Verifique se podem ser adaptados.",
               ] as const)
-            : (["CREATE", "Nenhum símbolo relacionado no índice."] as const);
+            : unanalyzed.length
+              ? (["SEARCH", manualSearch(unanalyzed, query)] as const)
+              : (["CREATE", "Nenhum símbolo relacionado no índice."] as const);
   const unused = all.filter(
     (s) =>
       !refs.has(s.name) &&
@@ -631,6 +718,14 @@ export function findings(index: Index, query = "", limit = 20) {
     libraries: usefulLibraries(dependencies, wanted),
     recommendation,
     reason,
+    ...(recommendation === "SEARCH"
+      ? {
+          unanalyzed: unanalyzed.map(({ language, files }) => ({
+            language,
+            files,
+          })),
+        }
+      : {}),
   };
 }
 
