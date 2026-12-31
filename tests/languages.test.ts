@@ -397,7 +397,10 @@ describe("verificação com outro programa", () => {
     const root = withChecks(
       [
         check("direct", "planted", ["x"]),
-        ...(windows ? [check("shell", "cmd", ["/d", "/c", "planted"])] : []),
+        // The started program searches the PATH again on its own.
+        windows
+          ? check("shell", "cmd", ["/d", "/c", "planted"])
+          : check("shell", "sh", ["-c", "planted"]),
       ],
       { [name]: windows ? "@exit 0\r\n" : "#!/bin/sh\nexit 0\n" },
     );

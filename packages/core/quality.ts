@@ -201,6 +201,25 @@ export function gate(root: string, s: State) {
       throw Error("Verificação obrigatória ausente ou falhou: " + id);
 }
 
+/** Relative PATH entries, such as ".", would reach into the project folder. */
+const searchPath = () =>
+  (process.env.PATH ?? "").split(delimiter).filter((dir) => isAbsolute(dir));
+
+/**
+ * The environment of a `command` check. The program it starts may search again,
+ * so it gets the same restricted PATH.
+ */
+function commandEnv() {
+  const env = { ...process.env };
+  // Windows spells it `Path`, and a copy of `process.env` is case-sensitive.
+  for (const key of Object.keys(env))
+    if (key.toUpperCase() === "PATH") delete env[key];
+  env.PATH = searchPath().join(delimiter);
+  // `cmd` would otherwise look for the tool in the project folder first.
+  env.NoDefaultCurrentDirectoryInExePath = "1";
+  return env;
+}
+
 /**
  * Looks only in absolute PATH entries. Starting a bare name would also search
  * the project folder on Windows, where a planted program could answer.
@@ -211,8 +230,7 @@ function executable(name: string) {
     windows && !/\.(?:exe|com)$/i.test(name)
       ? [name + ".exe", name + ".com"]
       : [name];
-  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
-    if (!isAbsolute(dir)) continue;
+  for (const dir of searchPath()) {
     for (const file of names) {
       const path = join(dir, file);
       if (statSync(path, { throwIfNoEntry: false })?.isFile()) return path;
@@ -244,10 +262,7 @@ async function execute(
       });
     const child = spawn(program, c.args, {
       cwd: root,
-      // `cmd` would otherwise look for the tool in the project folder first.
-      ...(c.command
-        ? { env: { ...process.env, NoDefaultCurrentDirectoryInExePath: "1" } }
-        : {}),
+      ...(c.command ? { env: commandEnv() } : {}),
       shell: false,
       // stdout carries only the JSON result of the CLI.
       stdio: ["ignore", 2, 2],
