@@ -121,16 +121,33 @@ export function parseGo(source: string) {
     return after;
   }
 
+  /**
+   * `Name[T any]` declares type parameters; `[10]T`, `[N]T` and `[N * 2]T` are
+   * arrays. As in the Go parser, `[P *C]` is an array unless something shows
+   * that `*C` is a type: a comma, `~` or a type literal.
+   */
+  function generic(i: number) {
+    if (!is(i, "[") || !identifier.test(tokens[i + 1]?.text ?? ""))
+      return false;
+    const next = tokens[i + 2]?.text ?? "";
+    if (identifier.test(next) || next === "," || next === "~") return true;
+    if (next === "[") return !is(skip(i + 2), "]"); // `[a[0]]T` is an array
+    if (next !== "*") return false;
+    if (
+      /^(?:struct|interface|func|map|chan|\[)$/.test(tokens[i + 3]?.text ?? "")
+    )
+      return true;
+    for (let j = i + 3, end = skip(i) - 1; j < end;) {
+      if (is(j, ",") || is(j, "~")) return true;
+      j = open.has(tokens[j]!.text) ? skip(j) : j + 1;
+    }
+    return false;
+  }
+
   /** One `Name Type` of a type declaration; returns where it ends. */
   function spec(at: number, start: number) {
     let i = at + 1;
-    // `Name[T any]` declares type parameters; `[10]T` and `[N]T` are arrays.
-    if (
-      is(i, "[") &&
-      identifier.test(tokens[i + 1]?.text ?? "") &&
-      /^(?:[\p{L}_]|,|~|\*|\[)/u.test(tokens[i + 2]?.text ?? "")
-    )
-      i = skip(i);
+    if (generic(i)) i = skip(i);
     if (is(i, "=")) i++;
     const kind = tokens[i]?.text;
     const after = statementEnd(i);

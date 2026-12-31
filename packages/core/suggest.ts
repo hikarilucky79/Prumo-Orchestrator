@@ -50,7 +50,8 @@ export function suggestChecks(root: string) {
       content.push({ id: name, kind: name, args: ["--run", name], timeoutMs });
     }
   });
-  manifest("pubspec.yaml", (text) => {
+  manifest("pubspec.yaml", (source) => {
+    const text = source.replace(/(^|\s)#.*$/gm, "$1");
     const tool = /\bsdk:\s*["']?flutter\b/.test(text) ? "flutter" : "dart";
     const step = (verb: "analyze" | "test", kind: "lint" | "test") => {
       // On Windows these tools are batch files, which only `cmd` can start.

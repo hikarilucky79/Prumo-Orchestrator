@@ -5,7 +5,7 @@
 ### Adicionado
 
 - Símbolos de Go: funções, métodos, structs e interfaces.
-- Monitoramento de `.dart`, `.lua`, `.luau`, `go.mod` e `go.sum`.
+- Monitoramento de `.dart`, `.lua`, `.luau`, `.s`, `go.mod`, `go.sum`, `go.work` e, em módulos Go, das pastas `build`, `out`, `target`, `dist` e `coverage`.
 - `recommendation: "SEARCH"` e o campo `unanalyzed` quando não há candidato e há linguagens sem leitura de símbolos. Antes a resposta era `CREATE`.
 - `suggestion` em `doctor`: proposta de `prumo.checks.json` para Go, Node.js, Dart e Flutter, sem gravar nem executar.
 - Campo opcional `command` nas verificações, para rodar um programa do `PATH`. Versões anteriores recusam arquivos com esse campo.
@@ -13,7 +13,7 @@
 
 ### Ao atualizar
 
-- Em projetos com `.dart`, `.lua`, `.luau`, `go.mod` ou `go.sum`, a primeira leitura passa a incluir esses arquivos: verificações e revisão anteriores deixam de valer uma vez, e uma reserva aberta pode listá-los em `undeclared`.
+- Onde há arquivos recém-monitorados, verificações e revisão anteriores deixam de valer uma vez. Numa reserva aberta, só entram em `undeclared` os modificados depois do início da tarefa.
 - Arquivos `.go` já indexados são lidos de novo sozinhos.
 
 ## 0.2.0 — 2026-12-30

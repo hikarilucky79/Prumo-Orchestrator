@@ -28,7 +28,14 @@ export type Entry = {
   go?: number;
 };
 /** Raise it when the Go reader changes, so that cached files are read again. */
-export const goReader = 1;
+export const goReader = 2;
+/** Raise it when `newlyWatched` changes. */
+export const watchVersion = 1;
+/** Files that a cache older than `watchVersion` never read. */
+export const newlyWatched = (path: string) =>
+  /(?:\.(?:dart|luau?|s)|(?:^|\/)go\.(?:mod|sum|work(?:\.sum)?))$/i.test(
+    path,
+  ) || /(?:^|\/)(?:build|out|target|dist|coverage)\/.*\.go$/i.test(path);
 export type Index = Record<string, Entry>;
 export type FileMeta = {
   hash: string;
@@ -60,24 +67,41 @@ const ignored = new Set(
 const structural = /(?:\.[cm]?[jt]sx?|\.css|(?:^|\/)package\.json)$/i;
 /** Other sources are not parsed, but editing them still makes evidence stale. */
 const tracked =
-  /(?:\.(?:html?|vue|svelte|astro|s[ac]ss|less|py|go|rs|java|kt|cs|php|rb|swift|c|h|cpp|hpp|dart|lua|luau|sql|graphql|prisma|sh|ps1|ya?ml|toml)|(?:^|\/)(?:go\.(?:mod|sum)|tsconfig[\w.-]*\.json))$/i;
+  /(?:\.(?:html?|vue|svelte|astro|s[ac]ss|less|py|go|rs|java|kt|cs|php|rb|swift|c|h|cpp|hpp|s|dart|lua|luau|sql|graphql|prisma|sh|ps1|ya?ml|toml)|(?:^|\/)(?:go\.(?:mod|sum|work(?:\.sum)?)|tsconfig[\w.-]*\.json))$/i;
 const testFile =
   /(?:\.(?:test|spec|stories)\.|_test\.go$|(?:^|\/)(?:__tests__|tests?|fixtures?|mocks?)\/|\.d\.[cm]?ts$)/i;
 const maxBytes = 2_000_000;
+/** Output folders elsewhere, but ordinary package names inside a Go module. */
+const goPackages = new Set("build out target dist coverage".split(" "));
+const goSource = /\.(?:go|s)$/i;
+/** The Go tool does not compile these, so they offer nothing to reuse. */
+const goSkips = /(?:^|\/)(?:testdata\/|_)/;
 
-function* walk(root: string, dir = ""): Generator<string> {
+function* walk(
+  root: string,
+  dir = "",
+  module = false,
+  goOnly = false,
+): Generator<string> {
   const list = readdirSync(join(root, dir), { withFileTypes: true });
+  module ||= list.some((f) => f.name === "go.mod" && f.isFile());
   for (const f of list.sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const output = ignored.has(f.name);
     if (
       f.name.startsWith(".") ||
-      ignored.has(f.name) ||
+      (output && !(module && goPackages.has(f.name) && f.isDirectory())) ||
       f.isSymbolicLink() ||
       !(f.isDirectory() || structural.test(f.name) || tracked.test(f.name)) ||
       !safePath.safeParse(f.name).success
     )
       continue;
-    if (f.isDirectory()) yield* walk(root, dir + f.name + "/");
-    else if (f.isFile() && !/\.min\.(?:js|css)$/i.test(f.name))
+    if (f.isDirectory())
+      yield* walk(root, dir + f.name + "/", module, goOnly || output);
+    else if (
+      f.isFile() &&
+      !/\.min\.(?:js|css)$/i.test(f.name) &&
+      (!goOnly || goSource.test(f.name))
+    )
       yield dir + f.name;
   }
 }
@@ -275,7 +299,6 @@ const goFile = /\.go$/i;
  */
 function readGo(source: string, entry: Entry) {
   const { symbols, references } = parseGo(source);
-  entry.go = goReader;
   entry.references = references.filter((name) => !sensitive.test(name));
   for (const { text, ...symbol } of symbols) {
     if (sensitive.test(symbol.name)) continue;
@@ -287,7 +310,14 @@ const validDependency = (name: string) =>
   /^(?:@[\w.-]+\/)?[\w./:-]{1,150}$/.test(name) && !sensitive.test(name);
 
 function parse(path: string, source: string, hash: string): Entry {
-  const entry: Entry = { hash, symbols: [], dependencies: [], references: [] };
+  const entry: Entry = {
+    // First in the record, so that the store can check it without parsing.
+    ...(goFile.test(path) ? { go: goReader } : {}),
+    hash,
+    symbols: [],
+    dependencies: [],
+    references: [],
+  };
   if (path.endsWith("package.json")) {
     const pkg = JSON.parse(source) as Record<string, object | undefined>;
     entry.dependencies = [
@@ -298,8 +328,9 @@ function parse(path: string, source: string, hash: string): Entry {
       ),
     ].filter(validDependency);
   } else if (/\.css$/i.test(path)) parseCss(source, entry);
-  else if (goFile.test(path)) readGo(source, entry);
-  else if (structural.test(path)) parseSource(path, source, entry);
+  else if (goFile.test(path)) {
+    if (!goSkips.test(path)) readGo(source, entry);
+  } else if (structural.test(path)) parseSource(path, source, entry);
   return entry;
 }
 

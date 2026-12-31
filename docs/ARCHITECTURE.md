@@ -71,7 +71,9 @@ A reutilização compara palavras do pedido com nomes, caminhos e papel dos sím
 
 Decisão: leitor próprio. Sobre gin 1.10.0, cobra 1.8.1 e golang.org/x/tools 0.28.0, os dois acharam os mesmos nomes, tipos e linhas. A única diferença são as 168 declarações `func _`, que o leitor ignora de propósito. Reavaliar se o Prumo precisar de referências com tipo ou de várias outras linguagens.
 
-Entradas de `.go` guardam a versão do leitor. Um índice antigo é relido sem que o arquivo apareça como alterado.
+Como no parser oficial, `type M [N * 2]T` é um array: só há parâmetros de tipo quando algo mostra que o conteúdo dos colchetes é um tipo, como uma vírgula, `~` ou um literal de tipo.
+
+Entradas de `.go` começam pela versão do leitor, conferida no SQLite sem interpretar o JSON e só quando há uma leitura de arquivos. Um índice antigo é relido sem que o arquivo apareça como alterado. Quando o conjunto de arquivos monitorados cresce, a primeira leitura depois da atualização não atribui a uma tarefa em andamento os arquivos recém-incluídos que são anteriores a ela.
 
 ## Persistência
 

@@ -11,7 +11,7 @@ import {
   transaction,
   type State,
 } from "./store.js";
-import { scan } from "./analysis.js";
+import { newlyWatched, scan, watchVersion } from "./analysis.js";
 
 const checks = z
   .array(
@@ -107,7 +107,23 @@ export function fileHashes(root: string, files: string[]) {
 }
 
 export function refresh(root: string, s: State, verify = false) {
-  const { changed, hash, skipped, parsed } = scan(root, s.files, verify);
+  const scanned = scan(root, s.files, verify);
+  const { hash, skipped, parsed } = scanned;
+  let { changed } = scanned;
+  // Right after an update, a file that is only now watched was not edited by
+  // the running tasks unless it is newer than them.
+  if (s.watch !== watchVersion) {
+    const since = Math.min(
+      ...s.jobs
+        .filter((j) => j.state === "RUNNING")
+        .map((j) => Date.parse(j.startedAt ?? "")),
+    );
+    changed = changed.filter((f) => {
+      const mtime = s.files.meta.get(f)?.mtime;
+      return !newlyWatched(f) || mtime === undefined || mtime >= since;
+    });
+    s.watch = watchVersion;
+  }
   s.indexHash = hash;
   s.skipped = skipped;
   const files = [...new Set(s.jobs.flatMap((j) => j.files))].sort();

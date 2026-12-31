@@ -79,3 +79,5 @@ Medido em 2026-12-31 num contêiner Linux (Intel Xeon 2,1 GHz, 4 núcleos, Node.
 | Nova análise, um arquivo                        |    64 |     66 |
 
 Em projetos Go há custo novo, porque antes os `.go` só tinham o conteúdo conferido. Com gin, cobra e golang.org/x/tools (1.308 arquivos Go, 8,3 MB), a primeira indexação passou de cerca de 200 ms para 690 ms, e a análise sem mudanças, de 60 ms para 100 ms.
+
+Num projeto muito grande, a biblioteca padrão do Go 1.27.5 (cerca de 8.000 arquivos monitorados, 160 MB na pasta), a primeira indexação passou de 0,4 s para 5,4 s e a análise sem mudanças, de 270 ms para 430 ms. `status` ficou em cerca de 100 ms e `remember`, em 30 ms. Medições no Linux, com Node 24.24.
