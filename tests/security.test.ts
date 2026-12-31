@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { get } from "node:http";
+import { connect } from "node:net";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { startDashboardServer } from "../apps/dashboard/server.js";
@@ -111,6 +112,17 @@ describe("dashboard", () => {
     open.push(server);
     return server;
   }
+  // Browsers open connections ahead of use, and may never send a request.
+  test("fecha mesmo com conexão aberta sem pedido", async () => {
+    const server = await startDashboardServer({ root: folder(), port: 0 });
+    const socket = connect(server.port, "127.0.0.1");
+    try {
+      await new Promise((done) => socket.once("connect", done));
+      await server.close();
+    } finally {
+      socket.destroy();
+    }
+  }, 5000);
   const request = (
     port: number,
     path: string,

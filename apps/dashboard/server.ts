@@ -533,6 +533,8 @@ export async function startDashboardServer(opts: {
     sseClients.clear();
     await new Promise<void>((resolveClose) => {
       server.close(() => resolveClose());
+      // Otherwise a connection that never sent a request holds it open.
+      server.closeAllConnections();
     });
   };
 

@@ -11,6 +11,10 @@
 - Campo opcional `command` nas verificações, para rodar um programa do `PATH`. Versões anteriores recusam arquivos com esse campo.
 - CI também no Ubuntu.
 
+### Corrigido
+
+- O painel podia demorar para encerrar quando o navegador mantinha uma conexão sem uso.
+
 ### Ao atualizar
 
 - Onde há arquivos recém-monitorados, verificações e revisão anteriores deixam de valer uma vez. Numa reserva aberta, só entram em `undeclared` os modificados depois do início da tarefa.
