@@ -105,6 +105,21 @@ function fail(s: State, j: Job, error: string) {
     stage(s, "FAILED");
   } else stage(s, "BLOCKED");
 }
+/**
+ * A correction loop gave up on a reserved task. At the limit the plan fails, as
+ * with any other exhausted task. Without change it asks for another hypothesis.
+ */
+export function abandon(
+  s: State,
+  task: string,
+  reason: "limite" | "sem mudança" | "orçamento",
+  message: string,
+) {
+  const j = job(s, task);
+  if (reason === "limite") j.attempts = s.contract!.maxAttempts;
+  fail(s, j, message);
+  if (reason === "sem mudança") j.stalled = true;
+}
 /** MAXIMUM asks for a second reviewer when a mistake would be expensive. */
 function needsIndependentReview(s: State, profile: ActiveProfile) {
   const c = s.contract!;
@@ -388,6 +403,7 @@ const handlers: Handlers = {
       checks: [],
     });
     delete s.review;
+    delete s.loops;
     refresh(root, s);
     stage(s, c.missing.length ? "BLOCKED" : "READY");
     const reuse = findings(s.index, c.goal, compact ? profile.findings : 20);

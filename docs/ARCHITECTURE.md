@@ -8,6 +8,9 @@ servidor MCP ────┼─ dispatch() ─ engine ─┬─ planner   contra
 painel (leitura) ┘                       ├─ analysis  índice, reutilização, contexto
                                          ├─ quality   evidências, hashes, verificações
                                          └─ store     SQLite e projeções
+CLI (loop) ─ loop ─┬─ sandbox  cópia por tarefa e containers
+                   ├─ judge    processo novo, somente leitura
+                   └─ engine   tentativas, estagnação e falha
 ```
 
 | Pasta                                      | Responsabilidade                                                  |
@@ -37,6 +40,12 @@ READY → EXECUTING → VALIDATING → REVIEWING → COMPLETED
 4. **Mudanças posteriores.** Se um arquivo comprovado muda, a tarefa e as que dependem dela reabrem. A exceção é a alteração feita por uma tarefa seguinte que declarou o mesmo arquivo: a prova registra quem a atualizou.
 5. **Fora do escopo.** Arquivos alterados durante a reserva e não declarados aparecem em `undeclared`. Mudança em qualquer arquivo depois da revisão exige nova revisão.
 6. **Conclusão.** `finish` aceita apenas evidências, verificações e revisão atuais.
+
+## Loop de correção
+
+Fica só na CLI, porque executa código. Cada rodada grava veredito, motivos, duração e a impressão do diff no SQLite; o diff e a saída dos programas não são gravados. A aprovação é gravada antes da aplicação, então uma queda no meio é terminada na execução seguinte, que também remove containers que sobraram.
+
+A cópia é um worktree sem checkout, preenchido com os arquivos atuais. O arquivo `.git` dele é coberto no container, e o Prumo nunca executa Git dentro da cópia: o diff é feito entre duas pastas temporárias, sem a configuração global do Git.
 
 ## Vários agentes
 
@@ -95,7 +104,7 @@ O repositório analisado é tratado como não confiável.
 | Mistura de projetos           | Um banco por pasta; não há estado global                                               |
 | Pacotes maliciosos            | Versões travadas e scripts de instalação desativados                                   |
 
-Limites conhecidos: o detector de segredos reconhece formatos comuns, não todos. Outro programa do mesmo usuário pode ler ou alterar `.prumo`. As verificações rodam com as permissões do usuário, sem isolamento.
+Limites conhecidos: o detector de segredos reconhece formatos comuns, não todos. Outro programa do mesmo usuário pode ler ou alterar `.prumo`. As verificações de `check` rodam com as permissões do usuário, sem isolamento; só as do `loop` com Docker rodam em container. O isolamento é o do Docker, que não protege contra falhas do kernel ou do próprio serviço.
 
 ## Quatro fluxos
 

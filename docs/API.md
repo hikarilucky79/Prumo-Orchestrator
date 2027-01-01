@@ -103,6 +103,7 @@ Estas ações executam código ou importam conteúdo. Por isso não existem no M
 | `import-skill DIR --trust` | Copia uma skill para o projeto                   |
 | `library ARQUIVO --trust`  | Registra bibliotecas aprovadas                   |
 | `worktree TAREFA --trust`  | Cria uma cópia Git isolada em `.prumo/worktrees` |
+| `loop TAREFA --trust`      | Implementa, testa e julga até aprovar ou parar   |
 
 | Comando                                        | O que faz                                                                       |
 | ---------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -130,6 +131,56 @@ Estas ações executam código ou importam conteúdo. Por isso não existem no M
 | `timeoutMs` | 100 a 600000. Padrão: 60000                                                                                                                                                                                                                                                                       |
 
 Só o código de saída, a duração e a situação são gravados. A saída do programa não é.
+
+## Loop
+
+`prumo loop T1 --trust` exige um repositório Git com um commit e a tarefa reservada com `build`. A saída é um JSON com `approved`, `stopped`, `message`, `isolation`, `warnings`, `rounds` e `files`. O código de saída é 1 quando não houve aprovação.
+
+### `prumo.loop.json`
+
+| Campo         | Descrição                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| `image`       | Imagem dos containers. Padrão `node:24-alpine`. Não é baixada sozinha: use `docker pull`                 |
+| `implementer` | `command` (um nome, sem caminho), `args`, `network` (padrão `false`), `env` (nomes repassados) e `image` |
+| `judge`       | Os mesmos campos                                                                                         |
+| `limits`      | `memoryMb` (1024), `cpus` (1), `pids` (256), `timeoutMs` por comando (600000)                            |
+| `budget`      | `timeMs` (3600000) e, opcional, `tokens`                                                                 |
+| `checks`      | Opcional. No formato de `prumo.checks.json`, que é usado quando ausente                                  |
+
+### O que cada programa recebe
+
+O implementador roda em `/work`, a cópia da tarefa, e recebe pela entrada padrão `task`, `requirements`, `attempt`, `feedback` (motivos da rodada anterior) e `failures` (final da saída das verificações que falharam). Numa retomada em outro processo, `failures` começa vazio.
+
+O juiz recebe pela entrada padrão, e em `/work/input.json`, apenas `instructions`, `requirements`, `tests` (nome, tipo, situação, código e duração, sem a saída) e `diff`. Ele deve imprimir, como saída ou como última linha:
+
+```json
+{ "verdict": "REPROVADO", "reasons": ["soma(1, 2) não é 3"], "tokens": 900 }
+```
+
+Verificação obrigatória que falha, nenhum arquivo alterado, arquivo fora de `files`, link, caminho sensível, conteúdo que não é texto UTF-8 de até 16 MB, nome que difere só em maiúsculas ou mudança em `prumo.checks.json` e `prumo.loop.json` reprovam sem chamar o juiz.
+
+Resposta do juiz fora do formato, erro, estouro de tempo ou comando que não inicia nunca aprovam: a rodada é gravada como `ERRO`, gasta orçamento mas não tentativa, o loop para e a tarefa continua reservada.
+
+No Docker, os códigos de saída 125 a 127 contam como comando que não inicia, mesmo que o programa tenha chegado a rodar. Isso vale também para verificações com `required: false`.
+
+As verificações rodam numa cópia do projeto como está naquele momento, mais as alterações da tarefa. Arquivos ignorados criados pelo implementador não entram nessa cópia nem na entrega.
+
+### Parada
+
+| `stopped`     | Quando                                                                | Efeito na tarefa                            |
+| ------------- | --------------------------------------------------------------------- | ------------------------------------------- |
+| `limite`      | `maxAttempts` rodadas, somando as execuções anteriores                | O plano falha. `resume` com `extraAttempts` |
+| `sem mudança` | A rodada terminou com o mesmo diff da rodada reprovada                | Exige `replan`                              |
+| `orçamento`   | Tempo das rodadas, ou tokens informados, acabou                       | Volta a pendente                            |
+| `erro`        | Juiz ou comando sem resposta válida, ou arquivo mudado durante o loop | Continua reservada                          |
+
+Tokens só contam quando informados: o juiz no campo `tokens`, o implementador numa linha `{"tokens": 900}`.
+
+### Cópia e limites
+
+A cópia contém os arquivos versionados e os novos não ignorados, como estão no projeto, sem `.env`, chaves, `node_modules` ou `.prumo`. Sem rede, a imagem precisa trazer o que os testes usam. O diff é texto produzido pelo implementador e pode tentar influenciar o juiz. Rede liberada dá ao comando acesso a tudo que o container alcança. O limite de disco não é controlado. Só o conteúdo dos arquivos é entregue: uma mudança apenas de permissão não é.
+
+Ctrl+C, fechar o terminal e `SIGTERM` removem o container. O limite de tempo é contado pelo processo do Prumo: se ele for morto à força, o container continua até o próximo `loop` da mesma tarefa, que o remove.
 
 ## Perfis
 
