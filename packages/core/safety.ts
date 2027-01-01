@@ -72,7 +72,13 @@ export function local(root: string, rel: string) {
   let path = realpathSync.native(root);
   for (const name of safePath.parse(rel).split("/")) {
     path = join(path, name);
-    const stat = lstatSync(path, { throwIfNoEntry: false });
+    let stat;
+    try {
+      stat = lstatSync(path, { throwIfNoEntry: false });
+    } catch (e) {
+      // A parent is a file, so nothing exists below it.
+      if ((e as NodeJS.ErrnoException).code !== "ENOTDIR") throw e;
+    }
     if (
       stat &&
       (stat.isSymbolicLink() ||

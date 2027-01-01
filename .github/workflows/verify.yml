@@ -32,5 +32,12 @@ jobs:
       - name: Instalar o Chromium e as bibliotecas do sistema (Linux)
         if: runner.os == 'Linux'
         run: pnpm exec playwright install --with-deps chromium
+      # The isolation tests need a Linux container engine, which only the Ubuntu
+      # runner has. There they must run; on Windows they are skipped.
+      - name: Baixar a imagem dos testes de isolamento
+        if: runner.os == 'Linux'
+        run: |
+          docker pull node:24-alpine
+          echo "PRUMO_REQUIRE_DOCKER=1" >> "$GITHUB_ENV"
       - run: pnpm verify
       - run: pnpm scenarios

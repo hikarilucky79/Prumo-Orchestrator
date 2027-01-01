@@ -70,6 +70,27 @@ pedido → análise → plano → reserva → código → verificação → entr
 
 O Prumo não chama modelos nem escreve código. A qualidade da solução depende do agente que você usa.
 
+## Sandbox, juiz e loop
+
+`prumo loop T1 --trust` implementa uma tarefa reservada, testa e manda para um juiz. Se reprovar, os motivos voltam para o implementador. O Prumo não chama modelos: implementador e juiz são comandos seus, em `prumo.loop.json`.
+
+```json
+{
+  "image": "node:24-alpine",
+  "implementer": { "command": "node", "args": ["tools/implementar.mjs"] },
+  "judge": { "command": "node", "args": ["-e", "..."] }
+}
+```
+
+- **Sandbox:** cada tarefa tem sua cópia do projeto (um worktree) e roda em um container Docker sem rede, com limite de tempo, memória, CPU e processos. Ela não enxerga o projeto nem as outras cópias.
+- **Juiz:** processo novo, em outro container, que recebe só os requisitos, o diff e o resultado dos testes, somente leitura. Responde `APROVADO` ou `REPROVADO` com motivos.
+- **Parada:** ao atingir `maxAttempts` do plano, quando a tentativa não muda o diff reprovado ou no fim do orçamento.
+- **Aprovação:** os arquivos vão para o projeto, sem commit. Depois siga com `check`, `report` e a revisão.
+
+Sem Docker o comando para e avisa. `--no-sandbox` roda os comandos direto no computador, o que **não é um sandbox**.
+
+Testado no Linux com Docker 29 e `node:24-alpine`. No Windows, os testes com Docker são pulados e o Docker Desktop não foi testado. Nenhum modelo real foi usado como implementador ou juiz: os testes usam scripts. Veja o formato completo e os limites na [referência](docs/API.md#loop).
+
 ## Seleção automática
 
 O plano escolhe entre FAST, STANDARD, ADVANCED, DEEP e MAXIMUM conforme escopo e risco. Cada tarefa recebe uma seleção entre 200 estratégias, 25 skills internas e 16 especialidades. O agente segue as preferências expressas no pedido. A execução local dispensa APIs adicionais. O painel mostra as decisões, provas e lacunas de qualidade.

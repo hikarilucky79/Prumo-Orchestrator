@@ -1,7 +1,6 @@
-import { spawn } from "node:child_process";
 import { existsSync, statSync } from "node:fs";
-import { delimiter, isAbsolute, join } from "node:path";
 import { z } from "zod";
+import { commandEnv, executable, run } from "./process.js";
 import { id, read, bytes, local, digest, unique, line } from "./safety.js";
 import { kinds, type Check, type Job } from "./schema.js";
 import {
@@ -13,7 +12,7 @@ import {
 } from "./store.js";
 import { newlyWatched, scan, watchVersion } from "./analysis.js";
 
-const checks = z
+export const checks = z
   .array(
     z.strictObject({
       id,
@@ -65,8 +64,13 @@ export function invalidate(s: State, j: Job, reason: string) {
   delete s.review;
   event(s, "invalidate", j.id + " " + reason);
 }
-const current = (root: string, file: string) =>
-  existsSync(local(root, file)) ? digest(bytes(root, file)) : null;
+/** A folder where a file was expected counts as the file being gone. */
+const current = (root: string, file: string) => {
+  const path = local(root, file);
+  return existsSync(path) && !statSync(path).isDirectory()
+    ? digest(bytes(root, file))
+    : null;
+};
 export function filesHash(root: string, files: string[]) {
   return digest(JSON.stringify(files.map((f) => current(root, f))));
 }
@@ -217,117 +221,30 @@ export function gate(root: string, s: State) {
       throw Error("Verificação obrigatória ausente ou falhou: " + id);
 }
 
-/** Relative PATH entries, such as ".", would reach into the project folder. */
-const searchPath = () =>
-  (process.env.PATH ?? "").split(delimiter).filter((dir) => isAbsolute(dir));
-
-/**
- * The environment of a `command` check. The program it starts may search again,
- * so it gets the same restricted PATH.
- */
-function commandEnv() {
-  const env = { ...process.env };
-  // Windows spells it `Path`, and a copy of `process.env` is case-sensitive.
-  for (const key of Object.keys(env))
-    if (key.toUpperCase() === "PATH") delete env[key];
-  env.PATH = searchPath().join(delimiter);
-  // `cmd` would otherwise look for the tool in the project folder first.
-  env.NoDefaultCurrentDirectoryInExePath = "1";
-  return env;
-}
-
-/**
- * Looks only in absolute PATH entries. Starting a bare name would also search
- * the project folder on Windows, where a planted program could answer.
- */
-function executable(name: string) {
-  const windows = process.platform === "win32";
-  const names =
-    windows && !/\.(?:exe|com)$/i.test(name)
-      ? [name + ".exe", name + ".com"]
-      : [name];
-  for (const dir of searchPath()) {
-    for (const file of names) {
-      const path = join(dir, file);
-      if (statSync(path, { throwIfNoEntry: false })?.isFile()) return path;
-    }
-  }
-}
-
 async function execute(
   root: string,
   c: z.infer<typeof checks>[number],
   hash: string,
 ): Promise<Check> {
-  const started = performance.now();
-  return new Promise((resolve) => {
-    let detail = "exit",
-      done = false;
-    const program = c.command ? executable(c.command) : process.execPath;
-    if (!program)
-      return resolve({
-        id: c.id,
-        kind: c.kind,
-        required: c.required,
-        passed: false,
-        detail: "command not found",
-        code: null,
-        hash,
-        at: new Date().toISOString(),
-        durationMs: 0,
-      });
-    const child = spawn(program, c.args, {
-      cwd: root,
-      ...(c.command ? { env: commandEnv() } : {}),
-      shell: false,
-      // stdout carries only the JSON result of the CLI.
-      stdio: ["ignore", 2, 2],
-      windowsHide: true,
-      detached: process.platform !== "win32",
-    });
-    function stop(reason: string) {
-      detail = reason;
-      if (child.pid && process.platform === "win32") {
-        const exe = process.env.SystemRoot + "\\System32\\taskkill.exe";
-        const killer = spawn(exe, ["/PID", String(child.pid), "/T", "/F"], {
-          windowsHide: true,
-          stdio: "ignore",
-        });
-        killer.on("error", () => child.kill("SIGKILL"));
-      } else if (child.pid) {
-        try {
-          process.kill(-child.pid, "SIGKILL");
-        } catch {
-          child.kill("SIGKILL");
-        }
-      }
-    }
-    const abort = () => stop("cancelled");
-    process.once("SIGINT", abort);
-    const timer = setTimeout(() => stop("timeout"), c.timeoutMs);
-    function end(code: number | null) {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      process.off("SIGINT", abort);
-      resolve({
-        id: c.id,
-        kind: c.kind,
-        required: c.required,
-        passed: code === 0 && detail === "exit",
-        detail,
-        code,
-        hash,
-        at: new Date().toISOString(),
-        durationMs: Math.max(0, Math.round(performance.now() - started)),
-      });
-    }
-    child.once("error", () => {
-      detail = "spawn error";
-      end(null);
-    });
-    child.once("close", end);
+  const result = (code: number | null, detail: string, durationMs: number) => ({
+    id: c.id,
+    kind: c.kind,
+    required: c.required,
+    passed: code === 0 && detail === "exit",
+    detail,
+    code,
+    hash,
+    at: new Date().toISOString(),
+    durationMs,
   });
+  const program = c.command ? executable(c.command) : process.execPath;
+  if (!program) return result(null, "command not found", 0);
+  const done = await run(program, c.args, {
+    cwd: root,
+    ...(c.command ? { env: commandEnv() } : {}),
+    timeoutMs: c.timeoutMs,
+  });
+  return result(done.code, done.detail, done.durationMs);
 }
 export async function runChecks(root: string) {
   const start = transaction(root, false, (s) => {

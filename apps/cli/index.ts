@@ -61,6 +61,7 @@ async function main() {
       "dry-run": { type: "boolean" },
       force: { type: "boolean" },
       "remove-memory": { type: "boolean" },
+      "no-sandbox": { type: "boolean" },
       view: { type: "string" },
       budget: { type: "string" },
       "extra-attempts": { type: "string" },
@@ -149,7 +150,7 @@ async function main() {
     return configure(root, param, entry, { dryRun, force: !!values.force });
   }
   if (
-    ["check", "import-skill", "library", "worktree"].includes(op) &&
+    ["check", "import-skill", "library", "worktree", "loop"].includes(op) &&
     !values.trust
   )
     throw Error("Revise o conteúdo local antes de usar --trust");
@@ -161,6 +162,19 @@ async function main() {
     )
       process.exitCode = 1;
     return results;
+  }
+  if (op === "loop") {
+    if (!param) throw Error("Informe a tarefa: prumo loop T1 --trust");
+    const { runLoop } = await import("../../packages/core/loop.js");
+    // Said before anything runs, so that it shows even if the loop fails.
+    if (values["no-sandbox"])
+      console.error("Sem isolamento: isto não é um sandbox.");
+    const result = await runLoop(root, id.parse(param), {
+      noSandbox: !!values["no-sandbox"],
+    });
+    for (const warning of result.warnings) console.error(warning);
+    if (!result.approved) process.exitCode = 1;
+    return result;
   }
   const { dispatch } = await import("../../packages/core/engine.js");
   const { transaction, event } = await import("../../packages/core/store.js");

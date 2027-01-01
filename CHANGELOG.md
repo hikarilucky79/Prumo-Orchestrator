@@ -4,6 +4,8 @@
 
 ### Adicionado
 
+- `prumo loop TAREFA --trust`: cópia da tarefa em container Docker, juiz configurável em processo novo e loop de correção com parada por tentativas, falta de mudança ou orçamento.
+
 - Símbolos de Go: funções, métodos, structs e interfaces.
 - Monitoramento de `.dart`, `.lua`, `.luau`, `.s`, `go.mod`, `go.sum`, `go.work` e, em módulos Go, das pastas `build`, `out`, `target`, `dist` e `coverage`.
 - `recommendation: "SEARCH"` e o campo `unanalyzed` quando não há candidato e há linguagens sem leitura de símbolos. Antes a resposta era `CREATE`.

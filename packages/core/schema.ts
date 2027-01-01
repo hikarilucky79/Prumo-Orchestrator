@@ -317,3 +317,30 @@ export type Check = {
   at: string;
   durationMs?: number;
 };
+/** One pass of `loop`: the implementer, the checks and the judge. */
+export type Round = {
+  n: number;
+  /** Reservation in which it ran. */
+  lease: string;
+  /** `ERRO` spends budget, but is not an attempt at the task. */
+  verdict: "APROVADO" | "REPROVADO" | "ERRO";
+  reasons: string[];
+  /** Fingerprint of the changes. The diff itself is not stored. */
+  diff: string;
+  durationMs: number;
+  tokens?: number;
+  at: string;
+};
+export type LoopStop = "limite" | "sem mudança" | "orçamento" | "erro";
+export type LoopRecord = {
+  status: "RUNNING" | "APPROVED" | "APPLIED" | "STOPPED";
+  isolation: "docker" | "none";
+  rounds: Round[];
+  lease: string;
+  /** Process that is running it, to refuse a second one. */
+  pid?: number;
+  stopped?: LoopStop;
+  message?: string;
+  /** Approved changes, recorded before they reach the project. */
+  apply?: { path: string; before: string | null; after: string | null }[];
+};

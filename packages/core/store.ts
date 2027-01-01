@@ -22,6 +22,7 @@ import {
   type Job,
   type Contract,
   type Check,
+  type LoopRecord,
 } from "./schema.js";
 import {
   goReader,
@@ -77,6 +78,8 @@ export type State = {
     hash: string;
   };
   principal?: string;
+  /** Correction loops of the current plan, by task. */
+  loops?: Record<string, LoopRecord>;
   library: {
     name: string;
     license: string;
