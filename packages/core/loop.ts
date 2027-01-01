@@ -330,6 +330,7 @@ export async function runLoop(
       const common = { isolation, limits: config.limits, label };
       const n = record.rounds.length + 1;
       let tokens: number | undefined;
+      const roles: NonNullable<Round["roles"]> = {};
       let diff = "";
       let delivery: Apply = [];
       const elapsed = () =>
@@ -345,6 +346,7 @@ export async function runLoop(
             diff,
             durationMs: elapsed(),
             ...(tokens === undefined ? {} : { tokens }),
+            roles,
             at: new Date().toISOString(),
           });
           if (verdict === "APROVADO") {
@@ -389,6 +391,7 @@ export async function runLoop(
           "Não foi possível iniciar o implementador: " +
             config.implementer.command,
         );
+      roles.implementer = tokens ?? null;
 
       const reasons: string[] = [];
       let verdict: "APROVADO" | "REPROVADO" = "REPROVADO";
@@ -484,6 +487,7 @@ export async function runLoop(
         }
 
         if (!reasons.length) {
+          roles.judge = null;
           const answered = await judge(
             {
               requirements: start.requirements,
@@ -500,6 +504,7 @@ export async function runLoop(
           if (answered.verdict === "ERRO" && answered.cancelled) break;
           if (answered.verdict === "ERRO")
             return broken(answered.reasons.join("; "));
+          roles.judge = answered.tokens ?? null;
           if (answered.tokens !== undefined)
             tokens = (tokens ?? 0) + answered.tokens;
           verdict = answered.verdict;

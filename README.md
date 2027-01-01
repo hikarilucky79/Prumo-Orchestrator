@@ -91,6 +91,16 @@ Sem Docker o comando para e avisa. `--no-sandbox` roda os comandos direto no com
 
 Testado no Linux com Docker 29 e `node:24-alpine`. No Windows, os testes com Docker são pulados e o Docker Desktop não foi testado. Nenhum modelo real foi usado como implementador ou juiz: os testes usam scripts. Veja o formato completo e os limites na [referência](docs/API.md#loop).
 
+## Tokens do loop
+
+O Prumo só conta o que o implementador e o juiz informam. `prumo metrics --model "nome do modelo"` reescreve o trecho entre os marcadores abaixo com a data, o modelo informado, o tamanho da amostra e as métricas do plano atual. O que não foi informado aparece como "não informado".
+
+<!-- prumo:metrics:start -->
+
+Ainda não gerado.
+
+<!-- prumo:metrics:end -->
+
 ## Seleção automática
 
 O plano escolhe entre FAST, STANDARD, ADVANCED, DEEP e MAXIMUM conforme escopo e risco. Cada tarefa recebe uma seleção entre 200 estratégias, 25 skills internas e 16 especialidades. O agente segue as preferências expressas no pedido. A execução local dispensa APIs adicionais. O painel mostra as decisões, provas e lacunas de qualidade.

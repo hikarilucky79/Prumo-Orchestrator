@@ -176,6 +176,26 @@ As verificações rodam numa cópia do projeto como está naquele momento, mais 
 
 Tokens só contam quando informados: o juiz no campo `tokens`, o implementador numa linha `{"tokens": 900}`.
 
+### Métricas de tokens
+
+Cada rodada guarda o número de cada papel em `roles`: `null` quando o programa rodou e não informou, ausente quando não foi chamado. `status` soma tudo em `telemetry.loopTokens`, que é `null` sem rodadas.
+
+| Campo            | Como é calculado                                                                 |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `total`          | Soma do informado, inclusive em rodadas `ERRO`. `null` quando nada foi informado |
+| `partial`        | Alguma rodada ou algum papel chamado ficou sem número                            |
+| `averagePerTask` | `total` dividido pelas tarefas com algum número, arredondado                     |
+| `rejected`       | Só rodadas `REPROVADO`                                                           |
+| `approval`       | Média de rodadas sem `ERRO` nas tarefas aprovadas                                |
+| `coverage`       | Rodadas e tarefas, e quantas informaram                                          |
+| `unseparated`    | Total de rodadas de versões anteriores, que guardavam um número para os dois     |
+
+Nas rodadas antigas os dois papéis aparecem como "não informado", e o número pode incluir só um deles. Um `0` informado é mantido como zero.
+
+As métricas cobrem só os loops do plano atual: um plano novo apaga os anteriores, e reabrir uma tarefa já aprovada recomeça as rodadas dela. Os tokens de `report` são outra fonte e não entram aqui.
+
+`prumo metrics --model "nome"` lê essas métricas e reescreve no `README.md` do projeto o trecho entre `<!-- prumo:metrics:start -->` e `<!-- prumo:metrics:end -->`, com a data local, o modelo informado e a amostra. Os dois marcadores precisam existir uma vez cada; senão nada é escrito. Não há cálculo de economia de tokens. Existe só na CLI.
+
 ### Cópia e limites
 
 A cópia contém os arquivos versionados e os novos não ignorados, como estão no projeto, sem `.env`, chaves, `node_modules` ou `.prumo`. Sem rede, a imagem precisa trazer o que os testes usam. O diff é texto produzido pelo implementador e pode tentar influenciar o juiz. Rede liberada dá ao comando acesso a tudo que o container alcança. O limite de disco não é controlado. Só o conteúdo dos arquivos é entregue: uma mudança apenas de permissão não é.

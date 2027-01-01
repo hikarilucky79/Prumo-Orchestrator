@@ -211,7 +211,7 @@ export function OverviewPage({
           sub="Da reserva à entrega"
         />
         <StatTile
-          label="Tokens"
+          label="Tokens informados na entrega"
           value={
             tokens ? formatTokens(tokens.input + tokens.output) : "Não medido"
           }

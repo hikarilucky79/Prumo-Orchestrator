@@ -8,6 +8,7 @@ import {
   ProgressBar,
   StatTile,
 } from "../components/ui";
+import { LoopTokensPanel } from "../components/LoopTokensPanel";
 
 export function PerformancePage({ snapshot }: { snapshot: DashboardSnapshot }) {
   const status = snapshot.status;
@@ -55,7 +56,7 @@ export function PerformancePage({ snapshot }: { snapshot: DashboardSnapshot }) {
           tone="ok"
         />
         <StatTile
-          label="Tokens"
+          label="Tokens informados na entrega"
           value={
             measuredTokens
               ? formatTokens(measuredTokens.input + measuredTokens.output)
@@ -70,6 +71,8 @@ export function PerformancePage({ snapshot }: { snapshot: DashboardSnapshot }) {
           mono={Boolean(measuredTokens)}
         />
       </div>
+
+      <LoopTokensPanel data={status.telemetry?.loopTokens ?? null} />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         {/* Task duration bars */}

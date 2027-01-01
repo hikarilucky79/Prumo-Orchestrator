@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { digest, sensitive } from "./safety.js";
+import { loopTokens } from "./tokens.js";
 import { catalog, type Imported } from "./planner.js";
 import type { ProfileState } from "./profiles.js";
 import {
@@ -239,6 +240,7 @@ export function summary(s: State, includeLiveTiming = true) {
     skipped: s.skipped,
     telemetry: {
       measuredTokens,
+      loopTokens: loopTokens(s.loops),
       totalDurationMs,
       activeMs,
       completedTasks: s.jobs.filter((j) => j.state === "DONE").length,
