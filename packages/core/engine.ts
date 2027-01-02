@@ -698,6 +698,12 @@ const handlers: Handlers = {
       throw Error("Registre uma hipótese diferente");
     delete j.stalled;
     delete j.failureHash;
+    // An approval of the previous description must not reach the project.
+    const loop = s.loops?.[j.id];
+    if (loop?.status === "APPROVED") {
+      loop.status = "STOPPED";
+      delete loop.apply;
+    }
     j.description = a.description;
     s.contract!.tasks.find((t) => t.id === j.id)!.description = a.description;
     const replanned = prepare(s.contract!, catalog(s.imports), {

@@ -88,6 +88,12 @@ export type State = {
     description: string;
   }[];
 };
+/** The state as a whole looked like it held a credential; nothing was saved. */
+export class SecretRefused extends Error {
+  constructor() {
+    super("Possível segredo. Remova o valor antes de gravar.");
+  }
+}
 export function event(s: State, name: string, detail = "") {
   s.events.push({ at: new Date().toISOString(), event: name, detail });
   if (s.events.length > maxEvents)
@@ -678,8 +684,7 @@ export function transaction<T>(
     if (result && typeof result === "object" && "revision" in result)
       result.revision = s.revision;
     const data = JSON.stringify(s);
-    if (sensitive.test(data))
-      throw Error("Possível segredo. Remova o valor antes de gravar.");
+    if (sensitive.test(data)) throw new SecretRefused();
     db.prepare("INSERT OR REPLACE INTO checkpoint VALUES(1,?,?)").run(
       data,
       JSON.stringify(exported),

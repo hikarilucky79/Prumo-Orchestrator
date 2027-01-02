@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
@@ -68,6 +68,21 @@ describe("bloco de métricas", () => {
     write(root, { "README.md.prumo-tmp": "pela metade" });
     expect(writeMetrics(root, "m").changed).toBe(true);
     expect(existsSync(join(root, "README.md.prumo-tmp"))).toBe(false);
+  });
+
+  test("recusa um README fora de UTF-8 sem tocar nele", () => {
+    const root = setup();
+    const latin = Buffer.from(readme.replace("Antes.", "Ação."), "latin1");
+    write(root, { "README.md": latin });
+    expect(() => writeMetrics(root, "m")).toThrow("UTF-8");
+    expect(readFileSync(join(root, "README.md"))).toEqual(latin);
+  });
+
+  test.skipIf(process.platform === "win32")("mantém a permissão", () => {
+    const root = setup();
+    chmodSync(join(root, "README.md"), 0o600);
+    writeMetrics(root, "m");
+    expect(statSync(join(root, "README.md")).mode & 0o777).toBe(0o600);
   });
 
   test("sem rodadas, nada vira zero", () => {

@@ -21,11 +21,7 @@ export function LoopTokensPanel({ data }: { data: LoopTokens | null }) {
         <StatTile
           label="Total do loop"
           value={show(data?.total)}
-          sub={
-            data?.partial
-              ? "Parcial: só o que foi informado"
-              : `Implementador: ${show(data?.implementer)} · Juiz: ${show(data?.judge)}`
-          }
+          sub={`${data?.partial ? "Parcial: só o que foi informado. " : ""}Implementador: ${show(data?.implementer)} · Juiz: ${show(data?.judge)}`}
         />
         <StatTile
           label="Média por tarefa"

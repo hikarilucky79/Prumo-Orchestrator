@@ -558,3 +558,52 @@ test("shows loop tokens by role, never zero for a missing number", async ({
     await server.close();
   }
 });
+
+test("shows empty and legacy loop tokens as not informed", async ({ page }) => {
+  const root = createTempProject();
+  seedPopulatedProject(root);
+  const server = await startDashboardServer({ root, port: 0 });
+  const { consoleErrors, pageErrors } = trackErrors(page);
+  const panel = page.locator("section", { hasText: "Tokens do loop" });
+  try {
+    await page.goto(`${server.url}/#/performance`, {
+      waitUntil: "networkidle",
+    });
+    await expect(
+      panel.getByText("Nenhuma rodada do loop no plano atual."),
+    ).toBeVisible();
+    await expect(panel.getByText("não informado").first()).toBeVisible();
+    transaction(root, false, (s) => {
+      s.loops = {
+        T3: {
+          status: "APPLIED",
+          isolation: "none",
+          lease: "l",
+          rounds: [
+            {
+              n: 1,
+              lease: "l",
+              verdict: "APROVADO",
+              reasons: [],
+              diff: "",
+              durationMs: 1,
+              tokens: 900,
+              at: "2027-01-01T00:00:00.000Z",
+            },
+          ],
+        },
+      };
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(
+      panel.getByText("900 (sem separação por papel)"),
+    ).toBeVisible();
+    await expect(
+      panel.getByText("Implementador: não informado · Juiz: não informado"),
+    ).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  } finally {
+    await server.close();
+  }
+});

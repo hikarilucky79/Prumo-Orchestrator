@@ -17,6 +17,9 @@
 
 ### Corrigido
 
+- Loop: um motivo cortado não faz mais o estado recusar a gravação, o que duplicava rodadas ou impedia a parada no limite.
+- Loop: tokens do juiz com resposta recusada e do implementador antes de muita saída são contados; as instruções do juiz não pedem mais `"tokens":0`.
+- `replan` descarta uma aprovação ainda não aplicada.
 - O painel podia demorar para encerrar quando o navegador mantinha uma conexão sem uso.
 
 ### Ao atualizar

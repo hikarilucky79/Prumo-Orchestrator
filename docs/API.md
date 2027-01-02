@@ -190,6 +190,12 @@ Cada rodada guarda o número de cada papel em `roles`: `null` quando o programa 
 | `coverage`       | Rodadas e tarefas, e quantas informaram                                          |
 | `unseparated`    | Total de rodadas de versões anteriores, que guardavam um número para os dois     |
 
+Uma rodada interrompida com Ctrl+C ou `SIGTERM` não é gravada, nem os tokens que ela já tinha gasto, e o total não a marca como parcial. O número do juiz é contado mesmo quando a resposta é recusada. A linha do implementador vale mesmo que muita saída venha depois.
+
+O estado recusa texto que pareça segredo. Se isso acontecer com uma rodada, ela é gravada com veredito e tokens e um aviso no lugar dos motivos, e o implementador recebe esse aviso. Uma aprovação cujos nomes de arquivo pareçam segredo vira `REPROVADO`, e nada é entregue.
+
+Se o processo morrer no meio da aplicação dos arquivos aprovados, rode `loop` de novo antes de um `replan`: o `replan` descarta a aprovação, e o que já foi escrito fica no projeto.
+
 Nas rodadas antigas os dois papéis aparecem como "não informado", e o número pode incluir só um deles. Um `0` informado é mantido como zero.
 
 As métricas cobrem só os loops do plano atual: um plano novo apaga os anteriores, e reabrir uma tarefa já aprovada recomeça as rodadas dela. Os tokens de `report` são outra fonte e não entram aqui.

@@ -1,12 +1,13 @@
 import { expect, test } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runLoop } from "../packages/core/loop.js";
 import type { LoopRecord, Round } from "../packages/core/schema.js";
 import { transaction } from "../packages/core/store.js";
 import { loopTokens } from "../packages/core/tokens.js";
+import { instructions } from "../packages/core/judge.js";
 import { repository } from "./docker.js";
 import { claim, plan, project, run, status, write } from "./helpers.js";
 
@@ -205,4 +206,142 @@ test("o cliente MCP recebe as métricas no status", async () => {
   } finally {
     await client.close();
   }
+});
+
+/** Script bodies for one loop over `src/a.js`. */
+function custom(implementer: string, judge: string, budget?: object) {
+  const script = (body: string) => ({ command: "node", args: ["-e", body] });
+  const root = project({
+    "src/a.js": "export const a = 0;\n",
+    "prumo.loop.json": JSON.stringify({
+      implementer: script(implementer),
+      judge: script(judge),
+      ...(budget ? { budget } : {}),
+    }),
+  });
+  repository(root);
+  run(root, "plan", { contract: plan([{ id: "T1", files: ["src/a.js"] }]) });
+  claim(root);
+  return root;
+}
+const writes = `require("fs").writeFileSync("src/a.js", "export const a = 1;\\n");`;
+const answers = (value: object) =>
+  `console.log(${JSON.stringify(JSON.stringify(value))})`;
+const loop = (root: string) => runLoop(root, "T1", { noSandbox: true });
+const rounds = (root: string) => status(root).telemetry.loopTokens!.tasks[0]!;
+
+// The last reason is accepted whole, but looks like a secret once cut.
+const cut = (pad: number) => [
+  "a".repeat(500),
+  "b".repeat(500),
+  "c".repeat(500),
+  "x".repeat(pad) + " senha: minimo de tudo",
+];
+
+test.each([336, 340, 342])(
+  "um corte que parece segredo não duplica a rodada (%i)",
+  async (pad) => {
+    const root = custom(
+      writes + `console.log('{"tokens": 100}')`,
+      answers({ verdict: "REPROVADO", reasons: cut(pad) }),
+    );
+    expect((await loop(root)).stopped).toBe("sem mudança");
+    expect(rounds(root).rounds.map((r) => r.n)).toEqual([1, 2]);
+    expect(status(root).telemetry.loopTokens!.total).toBe(200);
+  },
+);
+
+test.each([
+  ["resposta fora do formato", answers({ verdict: "REPROVADO", tokens: 999 })],
+  [
+    "saída com erro",
+    answers({ verdict: "APROVADO", tokens: 999 }) + "; process.exit(1)",
+  ],
+])("conta o juiz recusado: %s", async (_, judge) => {
+  const root = custom(writes, judge);
+  expect((await loop(root)).stopped).toBe("erro");
+  expect(rounds(root).rounds[0]).toMatchObject({ judge: 999, total: 999 });
+});
+
+test("a linha de tokens vale mesmo antes de muita saída", async () => {
+  const root = custom(
+    writes + `process.stdout.write('{"tokens": 100}\\n' + "x".repeat(20000))`,
+    answers({ verdict: "APROVADO" }),
+  );
+  await loop(root);
+  expect(rounds(root).rounds[0]).toMatchObject({
+    implementer: 100,
+    judge: "não informado",
+  });
+});
+
+test("replan descarta a aprovação que não foi aplicada", async () => {
+  const root = custom(writes, answers({ verdict: "APROVADO" }));
+  await loop(root);
+  write(root, { "src/a.js": "export const a = 0;\n" });
+  transaction(root, false, (s) => {
+    const record = s.loops!.T1!;
+    record.status = "APPROVED";
+    const job = s.jobs[0]!;
+    job.state = "PENDING";
+    delete job.lease;
+  });
+  run(root, "replan", { task: "T1", description: "Outra", reason: "mudou" });
+  expect(transaction(root, false, (s) => s.loops!.T1!)).toMatchObject({
+    status: "STOPPED",
+  });
+});
+
+test("as instruções do juiz não sugerem um número", () => {
+  expect(instructions).not.toMatch(/"tokens"\s*:/);
+});
+
+// Plain, the value is too short to be a secret; escaped in JSON it is not.
+test.each(['remova o token=id" do codigo', "remova o token=id\\ do codigo"])(
+  "um motivo que só parece segredo em JSON não trava o loop: %s",
+  async (reason) => {
+    const root = custom(
+      writes + `console.log('{"tokens": 100}')`,
+      answers({ verdict: "REPROVADO", reasons: [reason] }),
+    );
+    expect((await loop(root)).stopped).toBe("sem mudança");
+    expect(status(root).telemetry.loopTokens!.total).toBe(200);
+  },
+);
+
+// Each text is harmless alone; the state around them completes the pattern.
+const long = ["a".repeat(500), "b".repeat(500), "c".repeat(500)];
+test.each([
+  [
+    "dois motivos",
+    ["falta o cabecalho -----BEGIN RSA", "e o bloco PRIVATE KEY"],
+  ],
+  ["endereço partido", ["veja ://host:", "@x"]],
+  ["corte em bearer", [...long, "x".repeat(340) + " bearer z"]],
+  ["motivo terminado em bearer", ["x".repeat(492) + " bearer z"]],
+])("rodadas e tokens não se perdem: %s", async (_, reasons) => {
+  const root = custom(
+    writes + `console.log('{"tokens": 100}')`,
+    answers({ verdict: "REPROVADO", reasons }),
+  );
+  expect((await loop(root)).stopped).toBe("sem mudança");
+  expect(rounds(root).rounds.map((r) => r.total)).toEqual([100, 100]);
+});
+
+test("nome de arquivo que parece segredo reprova sem perder a rodada", async () => {
+  const root = custom(
+    `require("fs").writeFileSync("bearer auth.md", "x");
+     console.log('{"tokens": 100}')`,
+    answers({ verdict: "APROVADO", tokens: 5 }),
+  );
+  transaction(root, false, (s) => {
+    s.jobs[0]!.files = [];
+  });
+  const result = await loop(root);
+  expect(result.approved).toBe(false);
+  expect(rounds(root).rounds[0]).toMatchObject({
+    verdict: "REPROVADO",
+    total: 105,
+  });
+  expect(existsSync(join(root, "bearer auth.md"))).toBe(false);
 });

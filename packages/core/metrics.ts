@@ -1,5 +1,11 @@
 /** The README block with the tokens of the loops of the current plan. */
-import { renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { z } from "zod";
 import { bytes, local, sensitive } from "./safety.js";
 import { transaction } from "./store.js";
@@ -108,14 +114,18 @@ export function writeMetrics(
 ) {
   const data = transaction(root, false, (s) => loopTokens(s.loops));
   const path = local(root, "README.md");
-  // Bytes, so that a byte order mark survives.
-  const before = bytes(root, "README.md", 2_000_000).toString("utf8");
+  const original = bytes(root, "README.md", 2_000_000);
+  const before = original.toString("utf8");
+  // Rewriting another encoding would damage the text outside the markers.
+  if (!Buffer.from(before, "utf8").equals(original))
+    throw Error("O README.md precisa estar em UTF-8");
   const after = replaceBlock(before, metricsBlock(data, { model, date }));
   if (after !== before) {
     const temporary = path + ".prumo-tmp";
     // Left behind by an interrupted run. `wx` still never follows a link.
     rmSync(temporary, { force: true });
     writeFileSync(temporary, after, { flag: "wx" });
+    chmodSync(temporary, statSync(path).mode);
     renameSync(temporary, path);
   }
   return {
