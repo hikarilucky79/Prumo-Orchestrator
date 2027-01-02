@@ -1,5 +1,7 @@
 # Comparação cega das skills de design
 
+O app de exemplo dos fluxos de entrada fica em [entrada](entrada/README.md) e não faz parte desta comparação.
+
 Três telas de exemplo, cada uma feita duas vezes com o mesmo pedido, os mesmos dados e o mesmo modelo: uma com as skills `frontend-design`, `design-system` e `visual-review` anteriores e outra com as atuais. A ordem A e B foi sorteada em cada tela.
 
 Não abra `telas/gabarito.b64` antes de votar. Ele diz qual versão é qual e guarda o resumo das críticas.

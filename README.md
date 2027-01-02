@@ -95,6 +95,8 @@ Testado no Linux com Docker 29 e `node:24-alpine`. No Windows, os testes com Doc
 
 Em tela nova ou redesign, as skills `frontend-design`, `design-system` e `visual-review` pedem ao agente o problema por escrito, 3 rascunhos para você escolher, tokens, 4 estados em 1440 e 390 px, medição e crítica de um subagente que não implementou, em até 3 ciclos. Sem captura ou sem subagente, o agente deve declarar a limitação. São instruções: o Prumo não confere se foram seguidas.
 
+Em welcome, perguntas, registro e login, a `frontend-design` também pede o uso de cada pergunta, a conta só depois de mostrar valor e o tratamento de e-mail já usado, senha errada, senha esquecida, falta de internet e app fechado no meio. O [app de exemplo](https://github.com/hikarilucky79/Prumo-Orchestrator/tree/main/benchmarks/design/entrada) testa essas regras.
+
 Teste de 2 de janeiro de 2027: 3 telas de exemplo, cada uma feita com as skills anteriores e com as atuais, nos 4 estados e nas 2 larguras (48 capturas).
 
 | Medida                                       | Anteriores | Atuais |

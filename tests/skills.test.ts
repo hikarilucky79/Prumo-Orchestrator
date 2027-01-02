@@ -120,6 +120,15 @@ test("processo de design: cada passo está na skill responsável", () => {
       /carregue `design-system`/,
       /carregue `visual-review`/,
       /Ajuste pequeno segue só/,
+      // Entry flows: welcome, questions, sign-up and sign-in.
+      /liste cada uma e o uso da resposta\. Sem uso, corte/,
+      /uma pergunta por tela, progresso visível, voltar sem perder respostas e pular o opcional/,
+      /peça depois de mostrar valor, se o produto permitir\. "Já tenho conta" fica no welcome/,
+      /peça o mínimo e exija aceite da política de privacidade/,
+      /e-mail já usado, senha errada, esqueci a senha, sem internet e app fechado no meio/,
+      /retome sem gravar a senha/,
+      /não copie marca, mascote ou telas/,
+      /carregue `accessibility`/,
     ],
     "design-system": [/paleta, até 2 famílias de fonte e uma escala de espaço/],
     "visual-review": [
