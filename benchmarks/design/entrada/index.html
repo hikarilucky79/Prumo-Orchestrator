@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Rega</title>
+    <link rel="icon" href="plantas.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <div class="lado" aria-hidden="true">
+      <div>
+        <p class="marca">Rega</p>
+        <img src="plantas.svg" alt="" width="390" height="300" />
+      </div>
+    </div>
+    <main id="app"></main>
+    <dialog id="politica" aria-labelledby="politica-titulo">
+      <h2 id="politica-titulo">Política de privacidade</h2>
+      <p>Texto de exemplo. Este app é fictício e serve para testar telas.</p>
+      <h3>O que guardamos</h3>
+      <p>
+        Seu e-mail, um código gerado a partir da senha e as respostas sobre as
+        plantas.
+      </p>
+      <h3>Para quê</h3>
+      <p>
+        O e-mail identifica a conta e recebe o link de senha nova. As respostas
+        montam o plano de rega.
+      </p>
+      <h3>O que não pedimos</h3>
+      <p>Nome, idade, telefone e localização não mudam o plano.</p>
+      <form method="dialog"><button class="principal">Fechar</button></form>
+    </dialog>
+  </body>
+</html>
