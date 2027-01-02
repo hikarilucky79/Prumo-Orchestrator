@@ -1,0 +1,173 @@
+{
+  "failures": 0,
+  "results": [
+    {
+      "state": "carregando",
+      "width": 390,
+      "errors": [],
+      "contrast": {
+        "checked": 2,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 0,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 0,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "state": "carregando",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 9,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 0,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 0,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "state": "vazio",
+      "width": 390,
+      "errors": [],
+      "contrast": {
+        "checked": 4,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "state": "vazio",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 4,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "state": "erro",
+      "width": 390,
+      "errors": [],
+      "contrast": {
+        "checked": 4,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "state": "erro",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 4,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "state": "preenchido",
+      "width": 390,
+      "errors": [],
+      "contrast": {
+        "checked": 81,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "state": "preenchido",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 74,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      }
+    }
+  ]
+}

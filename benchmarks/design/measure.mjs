@@ -2,7 +2,7 @@
 // What cannot be measured is listed apart and never counted as approved.
 //
 // Known limits: the background is read at the centre of each line of text, and
-// text drawn by CSS or inside images is only reported, not measured.
+// text inside images, or in CSS boxes out of the flow, is not measured.
 
 const FOCUSABLE =
   'a[href],button,input:not([type="hidden"]),select,textarea,summary,' +
@@ -97,8 +97,7 @@ function inspect(focusable) {
   };
 
   const contrast = { checked: 0, failures: [], unmeasured: [] };
-  const check = (el, rect, color, text) => {
-    const style = getComputedStyle(el);
+  const check = (el, rect, color, text, style = getComputedStyle(el)) => {
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
     const under = background(el, x, y);
@@ -122,16 +121,29 @@ function inspect(focusable) {
         required: large ? 3 : 4.5,
       });
   };
-  const disabled = (el) => el.closest(":disabled,[aria-disabled=true]");
+  // WCAG exempts inactive controls and their labels.
+  const disabled = (el) =>
+    el.closest(":disabled,[aria-disabled=true]") ||
+    el.closest("label")?.control?.disabled;
 
   for (const el of document.querySelectorAll("body, body *")) {
     if (/^(script|style|noscript|option|title)$/i.test(el.tagName)) continue;
     if (!shown(el) || clipped(el) || disabled(el)) continue;
     const style = getComputedStyle(el);
-    for (const pseudo of ["::before", "::after"])
-      if (/[\p{L}\p{N}]/u.test(getComputedStyle(el, pseudo).content))
-        if (getComputedStyle(el, pseudo).content !== "none")
-          contrast.unmeasured.push(label(el) + ": texto em " + pseudo);
+    for (const pseudo of ["::before", "::after"]) {
+      const own = getComputedStyle(el, pseudo);
+      const text = /^"(.*)"$/.exec(own.content)?.[1] ?? "";
+      if (!/[\p{L}\p{N}]/u.test(text)) continue;
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      // Its box is unknown: trust the element's background only in the flow.
+      if (
+        ["static", "relative"].includes(own.position) &&
+        own.backgroundImage === "none" &&
+        rgba(own.backgroundColor)[3] === 0
+      )
+        check(el, el.getBoundingClientRect(), own.color, text, own);
+      else contrast.unmeasured.push(label(el) + ": texto em " + pseudo);
+    }
     const field = /^(input|textarea|select)$/i.test(el.tagName);
     if (field) {
       if (/^(checkbox|radio|range|color|file)$/.test(el.type)) continue;
@@ -178,17 +190,17 @@ function inspect(focusable) {
     if (!boxes.length) continue;
     el.dataset.measure = String(controls++);
     targets.checked++;
-    const width =
-      Math.max(...boxes.map((r) => r.right)) -
-      Math.min(...boxes.map((r) => r.left));
-    const height =
-      Math.max(...boxes.map((r) => r.bottom)) -
-      Math.min(...boxes.map((r) => r.top));
-    if (width >= 23.99 && height >= 23.99) continue;
-    const item = {
-      element: label(el),
-      size: `${Math.round(width * 10) / 10}x${Math.round(height * 10) / 10}`,
-    };
+    // One decimal: the browser places boxes in fractions of a pixel.
+    const side = (end, start) =>
+      Math.round(
+        10 *
+          (Math.max(...boxes.map((r) => r[end])) -
+            Math.min(...boxes.map((r) => r[start]))),
+      ) / 10;
+    const width = side("right", "left");
+    const height = side("bottom", "top");
+    if (width >= 24 && height >= 24) continue;
+    const item = { element: label(el), size: `${width}x${height}` };
     // WCAG 2.5.8 exempts links inside a sentence.
     const sentence =
       el.matches("a") &&

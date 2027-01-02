@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedidos</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light;
+
+    --canvas: #e8eff0;
+    --surface: #ffffff;
+    --surface-hover: #f4f7f8;
+    --text: #15242b;
+    --text-muted: #51626b;
+    --line: #d5dfe2;
+    --control-line: #748891;
+    --accent: #0b5563;
+    --accent-strong: #083f4a;
+    --on-accent: #ffffff;
+    --danger: #b42318;
+    --danger-surface: #fdf1ee;
+    --skeleton: #dde5e8;
+    --backdrop: rgb(21 36 43 / .5);
+
+    --font: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+    --text-sm: .8125rem;
+    --text-md: .9375rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.5rem;
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 40px;
+
+    --radius: 6px;
+    --control: 40px;
+    --gutter: 32px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--surface);
+    color: var(--text);
+    font: 400 var(--text-md)/1.4 var(--font);
+    font-variant-numeric: tabular-nums;
+  }
+  h1, h2, p, fieldset, legend { margin: 0; padding: 0; border: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [tabindex="-1"]:focus { outline: none; }
+  .sr {
+    position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .wrap { max-width: 1264px; margin: 0 auto; padding-inline: var(--gutter); }
+
+  .btn {
+    min-height: var(--control);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+  .btn[aria-disabled="true"] { cursor: progress; }
+
+  .top { background: var(--canvas); padding-block: var(--space-5); }
+  h1 { font-size: var(--text-xl); line-height: 1.2; letter-spacing: -.01em; }
+  .pending { margin-top: var(--space-1); color: var(--text-muted); }
+  .pending strong { color: var(--danger); font-weight: 600; }
+
+  .tools { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-5); margin-top: var(--space-5); }
+  .label { display: block; margin-bottom: var(--space-1); font-size: var(--text-sm); font-weight: 600; }
+  .search { flex: 0 1 300px; min-width: 240px; }
+  .field {
+    width: 100%; height: var(--control);
+    padding: 0 var(--space-3);
+    border: 1px solid var(--control-line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .options {
+    display: flex; flex-wrap: wrap;
+    border: 1px solid var(--control-line); border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .option { position: relative; }
+  .option input { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .option span {
+    display: flex; align-items: center; gap: var(--space-2);
+    height: calc(var(--control) - 2px); padding: 0 var(--space-3);
+    border-radius: calc(var(--radius) - 1px);
+    white-space: nowrap;
+  }
+  .option b { min-width: 1ch; font-weight: 400; color: var(--text-muted); }
+  .option input:enabled:hover + span { background: var(--canvas); }
+  .option input:checked + span, .option input:checked:hover + span { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .option input:checked + span b { color: inherit; }
+  .option input:focus-visible + span { position: relative; z-index: 1; outline: 3px solid var(--accent); outline-offset: 2px; }
+  .filter-select { display: none; }
+  :disabled, :disabled + span { cursor: default; opacity: .65; }
+
+  .summary { padding-block: var(--space-4) var(--space-2); color: var(--text-muted); font-size: var(--text-sm); }
+  .list { padding-bottom: var(--space-6); }
+  table { width: calc(100% + 2 * var(--space-3)); margin-inline: calc(var(--space-3) * -1); border-collapse: collapse; }
+  thead th {
+    position: sticky; top: 0; z-index: 1;
+    background: var(--surface);
+    box-shadow: inset 0 -1px var(--control-line);
+    font-size: var(--text-sm); font-weight: 600; color: var(--text-muted);
+    text-align: left; white-space: nowrap;
+  }
+  th, td { padding: var(--space-2) var(--space-3); }
+  tbody th, tbody td { height: 56px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+  tbody tr:hover { background: var(--surface-hover); }
+  tbody tr.todo { background: var(--danger-surface); }
+  tbody .customer { font-weight: 600; overflow-wrap: anywhere; }
+  .num { white-space: nowrap; }
+  .money, thead .money { text-align: right; white-space: nowrap; }
+  .action, thead .action { text-align: right; }
+  .action .btn { white-space: nowrap; }
+  .late { color: var(--danger); font-weight: 600; }
+  .note { display: block; font-size: var(--text-sm); color: var(--text-muted); }
+  .missing, .done { color: var(--text-muted); }
+  .cell-label { display: none; }
+
+  .bar { display: block; height: 12px; border-radius: var(--radius); background: var(--skeleton); animation: pulse 1.4s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: .5; } }
+
+  .message { max-width: 30rem; padding-block: var(--space-6); }
+  .message h2 { font-size: var(--text-lg); line-height: 1.3; overflow-wrap: anywhere; }
+  .message p { margin-top: var(--space-2); color: var(--text-muted); }
+  .message .btn { margin-top: var(--space-5); }
+
+  dialog {
+    width: min(540px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: var(--space-5);
+    border: 0; border-radius: calc(var(--radius) * 2);
+    background: var(--surface); color: inherit;
+  }
+  dialog::backdrop { background: var(--backdrop); }
+  dialog h2 { font-size: var(--text-lg); line-height: 1.3; overflow-wrap: anywhere; }
+  dialog p { margin-top: var(--space-1); color: var(--text-muted); }
+  dialog .label { margin-top: var(--space-5); }
+  textarea.field { display: block; height: auto; min-height: 196px; padding-block: var(--space-3); line-height: 1.5; resize: vertical; }
+  textarea[aria-invalid="true"] { border-color: var(--danger); }
+  dialog .field-error { color: var(--danger); font-size: var(--text-sm); }
+  .buttons { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-5); }
+
+  @media (min-width: 1041px) {
+    table { table-layout: fixed; }
+    thead .num { width: 92px; }
+    thead .status { width: 204px; }
+    thead .due { width: 148px; }
+    thead .date { width: 92px; }
+    thead .money { width: 120px; }
+    thead .action { width: 172px; }
+  }
+  @media (max-width: 1040px) {
+    :root { --gutter: 16px; --control: 44px; --space-6: 32px; }
+    .top { padding-block: var(--space-4); }
+    .tools { flex-direction: column; gap: var(--space-3); margin-top: var(--space-4); }
+    .search { flex: none; min-width: 0; }
+    .field { font-size: 1rem; }
+    .filter-options { display: none; }
+    .filter-select { display: block; }
+
+    table, tbody { display: block; width: auto; margin-inline: 0; }
+    thead { display: none; }
+    tbody tr {
+      display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--space-1);
+      margin-inline: calc(var(--gutter) * -1);
+      padding: var(--space-4) var(--gutter);
+      border-bottom: 1px solid var(--line);
+    }
+    tbody tr:first-child { border-top: 1px solid var(--line); }
+    tbody th, tbody td { height: auto; padding: 0; border: 0; }
+    .customer { grid-area: 1 / 1 / 2 / 4; font-size: 1rem; }
+    .num { grid-area: 2 / 1; }
+    .date { grid-area: 2 / 2; white-space: nowrap; }
+    .money { grid-area: 2 / 3; }
+    .status { grid-area: 3 / 1 / 4 / 3; min-width: 0; }
+    .due { grid-area: 3 / 3; text-align: right; }
+    .num, .date, .due { color: var(--text-muted); }
+    .cell-label { display: inline; }
+    .action { grid-area: 4 / 1 / 5 / 4; width: auto; margin-top: var(--space-2); }
+    .action:empty { display: none; }
+    .action .btn, .message .btn, .buttons .btn { width: 100%; }
+    .loading .cell-label { display: none; }
+    .loading th, .loading td { display: flex; align-items: center; height: 1.4em; }
+    .loading .due { justify-content: flex-end; }
+    dialog { padding: var(--space-4); }
+  }
+  @media (min-width: 600px) and (max-width: 1040px) {
+    .tools { flex-direction: row; }
+    .search, .filter-select { flex: 1; }
+    tbody tr { grid-template-columns: auto auto minmax(0, 1fr) 176px; }
+    .money, .due { padding-right: var(--space-4); }
+    .action { grid-area: 1 / 4 / 4 / 5; align-self: center; margin-top: 0; }
+    .message .btn, .buttons .btn { width: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Pedidos</h1>
+    <p class="pending" id="pending" role="status"></p>
+    <form class="tools" id="tools" role="search">
+      <div class="search">
+        <label class="label" for="q">Buscar por número ou cliente</label>
+        <input class="field" type="search" id="q" autocomplete="off" spellcheck="false">
+      </div>
+      <fieldset class="filter-options" id="options">
+        <legend class="label">Situação</legend>
+        <div class="options"></div>
+      </fieldset>
+      <div class="filter-select">
+        <label class="label" for="filter">Situação</label>
+        <select class="field" id="filter"></select>
+      </div>
+    </form>
+  </div>
+</header>
+
+<main class="wrap list" id="list" tabindex="-1" aria-label="Lista de pedidos">
+  <p class="summary" id="summary" role="status"></p>
+  <table id="table" role="table" aria-label="Pedidos">
+    <thead role="rowgroup">
+      <tr role="row">
+        <th role="columnheader" scope="col" class="num">Pedido</th>
+        <th role="columnheader" scope="col" class="customer">Cliente</th>
+        <th role="columnheader" scope="col" class="status">Situação</th>
+        <th role="columnheader" scope="col" class="due">Previsão</th>
+        <th role="columnheader" scope="col" class="date">Data</th>
+        <th role="columnheader" scope="col" class="money">Valor</th>
+        <th role="columnheader" scope="col" class="action"><span class="sr">Ação</span></th>
+      </tr>
+    </thead>
+    <tbody id="rows" role="rowgroup"></tbody>
+  </table>
+  <div class="message" id="message" hidden>
+    <h2></h2>
+    <p></p>
+    <button type="button" class="btn"></button>
+  </div>
+</main>
+
+<dialog id="notice" aria-labelledby="notice-title" aria-describedby="notice-order">
+  <form id="notice-form" novalidate>
+    <h2 id="notice-title"></h2>
+    <p id="notice-order"></p>
+    <label class="label" for="text">Mensagem</label>
+    <textarea class="field" id="text" aria-describedby="text-error"></textarea>
+    <p class="field-error" id="text-error" role="alert"></p>
+    <div class="buttons">
+      <button type="button" class="btn" id="cancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="send"></button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+
+  // Dados de exemplo. Na integração, só fetchOrders e sendNotice mudam.
+  const SAMPLE = [
+    { id: "10482", customer: "Marina Duarte", date: "2026-12-28", status: "atrasado", daysLate: 3, total: 289.9, due: "2026-12-30" },
+    { id: "10479", customer: "João Pedro Albuquerque Vasconcelos", date: "2026-12-27", status: "atrasado", daysLate: 1, total: 1249, due: "2027-01-01" },
+    { id: "10491", customer: "Renata Lima", date: "2026-12-30", status: "transporte", total: 89.5, due: "2027-01-04" },
+    { id: "10493", customer: "Caio Fernandes", date: "2026-12-30", status: "separacao", total: 459, due: "2027-01-06" },
+    { id: "10495", customer: "Beatriz Nogueira", date: "2026-12-31", status: "pagamento", total: 75, due: null },
+    { id: "10470", customer: "Sérgio Matos", date: "2026-12-23", status: "entregue", total: 312.4, due: "2026-12-29" },
+    { id: "10498", customer: "Ana Clara Ribeiro", date: "2027-01-01", status: "separacao", total: 198.7, due: "2027-01-07" },
+    { id: "10465", customer: "Paulo Henrique Souza", date: "2026-12-22", status: "entregue", total: 54.9, due: "2026-12-28" },
+  ];
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  const fetchOrders = async (empty) => { await wait(800); return empty ? [] : SAMPLE; };
+  const sendNotice = async (id, text) => { await wait(700); };
+
+  const STATUS = {
+    todos: "Todos",
+    atrasado: "Atrasado",
+    separacao: "Em separação",
+    transporte: "Em transporte",
+    pagamento: "Aguardando pagamento",
+    entregue: "Entregue",
+  };
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const fold = (v) => v.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim().replace(/\s+/g, " ");
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const MISSING = "Não informado";
+  const day = (iso) => (iso ? iso.slice(5).split("-").reverse().join("/") : MISSING);
+  const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  const money = (v) => (Number.isFinite(v) ? brl.format(v) : MISSING);
+  const optional = (v, text) => (v == null ? `<span class="missing">${text}</span>` : text);
+  const lateFor = (o) => plural(o.daysLate, "dia", "dias");
+
+  let view = "preenchido";
+  let orders = [];
+  let filter = "todos";
+  const noticed = new Map(); // pedido -> hora do último aviso
+  const drafts = new Map();  // pedido -> texto editado e não enviado
+
+  // Atrasados há mais tempo primeiro; depois a previsão mais próxima; entregues no fim.
+  const rank = (o) => (o.status === "atrasado" ? 0 : o.status === "entregue" ? 2 : 1);
+  const byUrgency = (a, b) =>
+    rank(a) - rank(b) || (b.daysLate || 0) - (a.daysLate || 0) ||
+    (a.due || "9999").localeCompare(b.due || "9999");
+
+  const found = () => {
+    const q = fold($("q").value);
+    return orders.filter((o) => o.id.includes(q) || fold(o.customer).includes(q));
+  };
+
+  function row(o) {
+    const late = o.status === "atrasado";
+    const at = noticed.get(o.id);
+    const status = late
+      ? `<span class="late">Atrasado ${lateFor(o)}</span>${at ? `<span class="note">Cliente avisado às ${at}</span>` : ""}`
+      : `<span class="${o.status === "entregue" ? "done" : ""}">${STATUS[o.status]}</span>`;
+    const action = late
+      ? `<button type="button" class="btn ${at ? "" : "primary"}" data-notify="${esc(o.id)}">${at ? "Avisar de novo" : "Avisar cliente"}<span class="sr">: ${esc(o.customer)}, pedido ${esc(o.id)}</span></button>`
+      : "";
+    return `<tr role="row" class="${late && !at ? "todo" : ""}">
+      <th role="rowheader" scope="row" class="num"><span class="cell-label">Pedido </span>${esc(o.id)}</th>
+      <td role="cell" class="customer">${esc(o.customer)}</td>
+      <td role="cell" class="status">${status}</td>
+      <td role="cell" class="due"><span class="cell-label">Previsão: </span>${optional(o.due, day(o.due))}</td>
+      <td role="cell" class="date"><span class="cell-label">de </span>${optional(o.date, day(o.date))}</td>
+      <td role="cell" class="money">${optional(o.total, money(o.total))}</td>
+      <td role="cell" class="action">${action}</td>
+    </tr>`;
+  }
+
+  const SKELETON = [150, 210, 120, 170, 140, 190].map((w) => `<tr>
+      <th class="num"><span class="bar" style="width:48px"></span></th>
+      <td class="customer"><span class="bar" style="width:${w}px"></span></td>
+      <td class="status"><span class="bar" style="width:112px"></span></td>
+      <td class="due"><span class="bar" style="width:44px"></span></td>
+      <td class="date"><span class="bar" style="width:44px"></span></td>
+      <td class="money"><span class="bar" style="width:72px;margin-left:auto"></span></td>
+      <td class="action"></td></tr>`).join("");
+
+  function say(title, text, button, onClick, primary = false) {
+    const box = $("message");
+    box.hidden = !title;
+    $("table").hidden = Boolean(title);
+    if (!title) return;
+    box.querySelector("h2").textContent = title;
+    box.querySelector("p").textContent = text;
+    const b = box.querySelector("button");
+    b.textContent = button;
+    b.onclick = onClick;
+    b.classList.toggle("primary", primary);
+  }
+
+  const put = (el, html) => { if (el.innerHTML !== html) el.innerHTML = html; };
+
+  function render() {
+    const loading = view === "carregando";
+    const full = view === "preenchido";
+    $("tools").hidden = !loading && !full;
+    for (const el of $("tools").querySelectorAll("input, select")) el.disabled = loading;
+    $("list").setAttribute("aria-busy", loading);
+    $("table").classList.toggle("loading", loading);
+    $("summary").hidden = !full && !loading;
+    if (loading) $("summary").innerHTML = "&nbsp;"; // reserva a linha para a lista não pular
+    $("rows").setAttribute("aria-hidden", loading);
+
+    const late = orders.filter((o) => o.status === "atrasado");
+    const left = late.filter((o) => !noticed.has(o.id)).length;
+    $("pending").hidden = !loading && !full;
+    put($("pending"), loading ? "Carregando pedidos…"
+      : left ? `<strong>${plural(left, "pedido atrasado", "pedidos atrasados")}</strong> sem aviso ao cliente`
+      : late.length ? "Todos os clientes com pedido atrasado já foram avisados"
+      : "Nenhum pedido atrasado");
+
+    const matches = full ? found() : [];
+    for (const key of Object.keys(STATUS)) {
+      const n = key === "todos" ? matches.length : matches.filter((o) => o.status === key).length;
+      document.querySelector(`[data-count="${key}"]`).textContent = loading ? "" : n;
+      $("filter").querySelector(`[value="${key}"]`).textContent = loading ? STATUS[key] : `${STATUS[key]} (${n})`;
+      document.querySelector(`#options [value="${key}"]`).checked = key === filter;
+    }
+    $("filter").value = filter;
+
+    if (loading) { say(""); $("rows").innerHTML = SKELETON; return; }
+    if (view === "erro") {
+      return say("Não foi possível carregar os pedidos", "Confira sua conexão e tente de novo. Se continuar assim, avise o suporte técnico da loja.", "Tentar de novo", () => load(false), true);
+    }
+    if (view === "vazio") {
+      return say("Ainda não há pedidos", "Quando alguém comprar na loja, o pedido aparece aqui com a situação e a previsão de entrega.", "Atualizar lista", () => load(true));
+    }
+
+    const shown = matches.filter((o) => filter === "todos" || o.status === filter).sort(byUrgency);
+    const mixed = shown.some((o) => o.status === "atrasado") && shown.some((o) => o.status !== "atrasado");
+    put($("summary"), shown.length
+      ? plural(shown.length, "pedido", "pedidos") + (mixed ? ", atrasados primeiro" : "")
+      : '<span class="sr">Nenhum pedido encontrado</span>&nbsp;');
+    if (shown.length) { say(""); $("rows").innerHTML = shown.map(row).join(""); return; }
+
+    const q = $("q").value.trim();
+    const elsewhere = matches.length > 0;
+    say(
+      q ? `Nenhum pedido encontrado para “${q}”${filter === "todos" ? "" : ` em ${STATUS[filter]}`}` : `Nenhum pedido em ${STATUS[filter]}`,
+      elsewhere ? `Há ${plural(matches.length, "pedido", "pedidos")} em outra situação.` : "Confira o número ou tente só o primeiro nome do cliente.",
+      elsewhere ? "Ver em todas as situações" : "Limpar busca",
+      () => {
+        filter = "todos";
+        if (!elsewhere) $("q").value = "";
+        render();
+        $(elsewhere ? "list" : "q").focus();
+      },
+    );
+  }
+
+  async function load(empty) {
+    view = "carregando";
+    render();
+    $("list").focus({ preventScroll: true });
+    try {
+      orders = await fetchOrders(empty);
+      view = orders.length ? "preenchido" : "vazio";
+    } catch { view = "erro"; }
+    render();
+  }
+
+  // Aviso ao cliente
+  const dialog = $("notice");
+  let current = null;
+  let sending = false;
+
+  function template(o) {
+    const due = o.due ? `: a entrega estava prevista para ${day(o.due)}` : "";
+    return `Olá, ${o.customer.split(" ")[0]}.\n\nO pedido ${o.id} está ${lateFor(o)} atrasado${due}. Pedimos desculpas pela demora.\n\nSe precisar de ajuda, fale com a gente.`;
+  }
+  function setSending(on) {
+    sending = on;
+    $("send").textContent = on ? "Enviando…" : "Enviar aviso";
+    $("send").setAttribute("aria-disabled", on);
+    $("cancel").disabled = on;
+    $("text").readOnly = on;
+  }
+  function setError(text) {
+    $("text-error").textContent = text;
+    $("text").setAttribute("aria-invalid", Boolean(text));
+  }
+  function openNotice(id) {
+    current = orders.find((o) => o.id === id);
+    $("notice-title").textContent = `Avisar ${current.customer}`;
+    $("notice-order").textContent = `Pedido ${current.id}, atrasado ${lateFor(current)}. Previsão: ${day(current.due)}.`;
+    $("text").value = drafts.get(id) ?? template(current);
+    setError("");
+    setSending(false);
+    dialog.showModal();
+    $("send").focus();
+  }
+  function closeNotice() {
+    dialog.close();
+    document.querySelector(`[data-notify="${current.id}"]`)?.focus();
+  }
+
+  $("rows").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-notify]");
+    if (b) openNotice(b.dataset.notify);
+  });
+  $("cancel").addEventListener("click", closeNotice);
+  // O navegador fecha o diálogo no segundo Esc mesmo com "cancel" impedido; a tecla é tratada antes.
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    if (!sending) closeNotice();
+  });
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); if (!sending) closeNotice(); });
+  $("text").addEventListener("input", () => { drafts.set(current.id, $("text").value); setError(""); });
+  $("notice-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (sending) return;
+    const text = $("text").value.trim();
+    if (!text) { setError("Escreva a mensagem antes de enviar."); $("text").focus(); return; }
+    const { id } = current;
+    setSending(true);
+    try {
+      await sendNotice(id, text);
+      noticed.set(id, new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+      drafts.delete(id);
+      render();
+      closeNotice();
+    } catch {
+      setError("O aviso não foi enviado. Tente de novo.");
+    } finally { setSending(false); }
+  });
+
+  // Busca e filtro
+  document.querySelector("#options .options").innerHTML = Object.entries(STATUS).map(([key, name]) =>
+    `<label class="option"><input type="radio" name="status" value="${key}"><span>${name} <b data-count="${key}"></b></span></label>`).join("");
+  $("filter").innerHTML = Object.entries(STATUS).map(([key, name]) => `<option value="${key}">${name}</option>`).join("");
+  const pick = (e) => { filter = e.target.value; render(); };
+  $("options").addEventListener("change", pick);
+  $("filter").addEventListener("change", pick);
+  $("q").addEventListener("input", render);
+  $("tools").addEventListener("submit", (e) => e.preventDefault());
+
+  const asked = new URLSearchParams(location.search).get("estado");
+  if (["carregando", "vazio", "erro"].includes(asked)) view = asked;
+  else orders = SAMPLE;
+  render();
+})();
+</script>
+</body>
+</html>

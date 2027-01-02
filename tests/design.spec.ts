@@ -20,12 +20,14 @@ test("medidor aprova a página correta", async ({ page }) => {
      <label style="display:inline-block;padding:6px"><input type="checkbox" style="min-height:0;min-width:0"> Só atrasados</label>
      <p style="color:#949494;font-size:24px">Texto grande a 3,03</p>
      <button disabled style="color:#ddd">Inativo</button>
+     <label style="color:#ddd"><input type="radio" disabled> Opção inativa</label>
+     <button style="all:unset;outline:revert;width:23.97px;height:24px">o</button>
      <button>Filtrar</button>`,
   );
   expect(m.contrast.failures).toEqual([]);
   expect(m.targets.failures).toEqual([]);
   expect(m.targets.exceptions).toHaveLength(1);
-  expect(m.focus).toEqual({ checked: 4, failures: [], unreached: [] });
+  expect(m.focus).toEqual({ checked: 5, failures: [], unreached: [] });
   expect(failures(m)).toBe(0);
 });
 
@@ -42,6 +44,10 @@ test("medidor acha cada defeito plantado", async ({ page }) => {
      <input id="dica" placeholder="Dica fraca" class="dica">
      <style>.dica::placeholder { color: #bbb }</style>
      <p id="foto" style="background:linear-gradient(#000,#fff)">Gradiente</p>
+     <style>#css::before { content: "Previsão "; color: #aaa }</style>
+     <p id="css">30/12</p>
+     <style>#solto::after { content: "novo"; position: absolute }</style>
+     <p id="solto">Item</p>
      <button id="mini" style="all:unset;width:20px;height:20px">x</button>
      <button id="semfoco" style="outline:none">Sem foco</button>
      <button id="quase" style="outline-color:#fafafa">Foco claro</button>
@@ -54,9 +60,11 @@ test("medidor acha cada defeito plantado", async ({ page }) => {
     "p#medio",
     "span#sobre",
     "input#dica",
+    "p#css",
   ]);
   expect(m.contrast.unmeasured).toEqual([
     'p#foto "Gradiente": fundo com imagem ou gradiente',
+    'p#solto "Item": texto em ::after',
   ]);
   expect(m.targets.failures).toEqual([
     { element: 'button#mini "x"', size: "20x20" },

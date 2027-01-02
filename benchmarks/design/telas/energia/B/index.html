@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energia de casa</title>
+<style>
+:root{
+  --surface:#fff; --surface-muted:#eef0f3; --surface-attention:#ffcb2e;
+  --text:#15181f; --text-muted:#545b69;
+  --border:#d3d7de; --border-field:#7a8290;
+  --data:#8a92a0; --data-strong:#15181f; --placeholder:#d9dde3;
+  --action:#2336c4; --action-hover:#1a2999; --on-action:#fff;
+  --danger:#b42318; --backdrop:rgb(21 24 31 / .55);
+  --font-display:"Inter Display",Inter,system-ui,sans-serif;
+  --font-body:Inter,system-ui,sans-serif;
+  --size-small:14px; --size-body:16px; --size-lead:18px; --size-title:22px; --size-headline:26px; --size-forecast:min(72px,19vw);
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px; --space-7:48px; --space-8:64px;
+  --radius:6px; --control:48px; --bar:20px; --bar-thin:10px; --chart:220px; --page:1240px;
+}
+@media (min-width:960px){:root{--size-title:24px;--size-headline:34px;--size-forecast:124px;--bar:28px; --bar-thin:14px;--chart:clamp(180px,100vh - 540px,420px)}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:var(--size-body)/1.5 var(--font-body);color:var(--text);background:var(--surface)}
+h1,h2{font-family:var(--font-display);font-weight:650;line-height:1.2;letter-spacing:-.005em;text-wrap:balance}
+h1{font-size:var(--size-headline)}
+h2{font-size:var(--size-title)}
+p{text-wrap:pretty}
+.muted{color:var(--text-muted)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap{max-width:calc(var(--page) + 2*var(--space-7));margin-inline:auto;padding-inline:var(--space-4)}
+:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+
+.button{font:600 var(--size-body)/1.25 var(--font-body);min-height:var(--control);padding:var(--space-2) var(--space-5);border:1px solid transparent;border-radius:var(--radius);cursor:pointer}
+.button.primary{background:var(--action);color:var(--on-action)}
+.button.primary:hover{background:var(--action-hover)}
+.button.quiet{background:none;color:var(--text);border-color:var(--border-field)}
+.button.quiet:hover{background:var(--surface-muted)}
+
+.answer{background:var(--surface-muted)}
+.answer.attention{background:var(--surface-attention)}
+.answer .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5);padding-block:var(--space-4) var(--space-5)}
+.place{font-size:var(--size-small)}
+.place+h1{margin-top:var(--space-3)}
+.forecast{font:700 var(--size-forecast)/1 var(--font-display);letter-spacing:-.03em;white-space:nowrap;margin:var(--space-3) 0 var(--space-3) -.04em}
+.side{display:grid;gap:var(--space-5);align-content:end}
+.side .button{width:100%}
+.compare{display:grid;grid-template-columns:auto 1fr auto;column-gap:var(--space-3);row-gap:var(--space-3);align-items:center}
+.compare .bar{height:var(--bar);border:2px solid var(--data-strong)}
+.compare>:nth-child(-n+3){grid-row:1}
+.compare>:nth-child(n+4):nth-child(-n+6){grid-row:2}
+.compare>:nth-child(3n+1):nth-child(-n+6){grid-column:1}
+.compare>:nth-child(3n+2):nth-child(-n+6){grid-column:2}
+.compare>:nth-child(3n):nth-child(-n+6){grid-column:3}
+.compare .now{font-weight:650}
+.compare .bar.now{background:var(--data-strong)}
+.compare>.goal{grid-column:2;grid-row:1/4;align-self:stretch;position:relative;pointer-events:none}
+.goal::before{content:"";position:absolute;inset:calc(-1*var(--space-1)) auto var(--space-5) var(--at);width:6px;margin-left:-3px;background:var(--data-strong);border-inline:2px solid var(--surface-attention)}
+.compare>.goal-label{grid-column:2;grid-row:3;justify-self:end;margin-right:calc(100% - var(--at));font-size:var(--size-small);line-height:20px;white-space:nowrap}
+.alert-state{margin-top:calc(-1*var(--space-3))}
+
+.details{display:grid;gap:var(--space-7);padding-block:var(--space-6) var(--space-7)}
+.details>section{min-width:0;display:flex;flex-direction:column}
+.details h2+p{margin-top:var(--space-1)}
+.appliances{list-style:none;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-between;margin-top:var(--space-4)}
+.appliances li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) var(--space-4);padding-block:var(--space-2)}
+.appliances .bar{grid-column:1/-1;height:var(--bar-thin);background:var(--data)}
+.appliances .top{font-weight:650}
+.appliances .top .bar{background:var(--data-strong)}
+.days{border:0;padding:0;min-width:0;margin-top:auto}
+.reading{margin-block:var(--space-4) var(--space-3);font-weight:650}
+.columns{display:flex}
+.day{flex:1;min-width:0;position:relative;text-align:center;font-size:var(--size-small);cursor:pointer}
+.day input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.plot{height:var(--chart);display:flex;flex-direction:column;justify-content:flex-end;border-bottom:2px solid var(--data-strong)}
+.plot .bar{height:calc((100% - var(--space-5))*var(--v));margin-inline:3px;background:var(--data)}
+.day:hover .bar{background:var(--text-muted)}
+.day:has(:checked) .bar{background:var(--data-strong)}
+.day:has(:checked){font-weight:650}
+.day:has(:focus-visible){outline:3px solid var(--text);outline-offset:2px;z-index:1}
+.date{display:block;padding-top:var(--space-1)}
+.day:not(:has(:checked)) .date{color:var(--text-muted)}
+.day .value{margin-inline:calc(-1*var(--space-2))}
+
+.message{display:grid;gap:var(--space-3);max-width:34em}
+.message .lead{font-size:var(--size-lead)}
+.message .button{justify-self:start;margin-top:var(--space-3)}
+.fault{min-height:100vh;display:grid;align-items:center;background:var(--surface-muted)}
+.fault .wrap{width:100%;padding-block:var(--space-7)}
+.fault h1{color:var(--danger)}
+.ghost{background:var(--placeholder);border-radius:var(--radius)}
+.ghost-button{height:var(--control)}
+.ghost-list{display:grid;gap:var(--space-5);margin-top:var(--space-5)}
+.ghost-list .ghost{height:var(--space-5)}
+.ghost-chart{display:flex;align-items:flex-end;gap:var(--space-2);height:var(--chart);margin-top:var(--space-5);border-bottom:2px solid var(--placeholder)}
+.ghost-chart .ghost{flex:1;border-radius:0}
+.starting .wrap{min-height:52vh;align-content:center}
+.starting .alert-state{margin-top:var(--space-3)}
+.awaiting{margin-top:var(--space-5);border-top:2px solid var(--data);padding-top:var(--space-3)}
+@media (prefers-reduced-motion:no-preference){
+  .loading .ghost{animation:pulse 1.4s ease-in-out infinite alternate}
+  @keyframes pulse{to{opacity:.5}}
+}
+
+dialog{width:min(460px,calc(100% - 2*var(--space-4)));margin:auto;padding:var(--space-5);border:0;border-radius:var(--radius);color:var(--text);background:var(--surface)}
+dialog::backdrop{background:var(--backdrop)}
+dialog form{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5)}
+.field{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2)}
+.field label{font-weight:600}
+.money{display:flex;align-items:center;border:1px solid var(--border-field);border-radius:var(--radius);padding-left:var(--space-4)}
+.money:focus-within{outline:3px solid var(--text);outline-offset:3px}
+.money input{flex:1;min-width:0;min-height:var(--control);border:0;background:none;padding:0 var(--space-3);font:600 var(--size-title)/1.2 var(--font-body);color:inherit;outline:0}
+.money:has([aria-invalid=true]){border-color:var(--danger)}
+.error-text{color:var(--danger);font-weight:600}
+.choices{display:flex;flex-wrap:wrap;gap:var(--space-3)}
+.choices .button{flex:1 1 auto}
+
+@media (min-width:960px){
+  .wrap{padding-inline:var(--space-7)}
+  .answer .wrap{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--space-8);padding-block:var(--space-6) var(--space-6)}
+  .side .button{width:auto;justify-self:start}
+  .ghost-button{width:220px}
+  .starting .wrap{grid-template-columns:minmax(0,1fr);min-height:64vh}
+  .starting .wrap,.starting .message{gap:var(--space-4)}
+  .details{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-8);padding-block:var(--space-6)}
+  .plot .bar{margin-inline:var(--space-1)}
+}
+@media (max-width:959px){.day:not(:has(:checked)) .value{visibility:hidden}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<dialog id="alert-dialog" aria-labelledby="alert-title">
+  <form id="alert-form" novalidate>
+    <h2 id="alert-title">Criar alerta de gasto</h2>
+    <div class="field">
+      <label for="limit">Avisar quando o gasto de janeiro chegar a</label>
+      <div class="money"><span aria-hidden="true">R$</span><input id="limit" inputmode="decimal" autocomplete="off" aria-describedby="limit-help"></div>
+      <p id="limit-help" aria-live="polite"></p>
+    </div>
+    <div class="choices">
+      <button class="button primary" id="save">Criar alerta</button>
+      <button class="button quiet" type="button" id="remove" hidden>Excluir alerta</button>
+      <button class="button quiet" type="button" id="cancel">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+// Dados de exemplo do pedido. Em uso real, troque por uma leitura do medidor com o mesmo formato.
+const EXEMPLO = {
+  mes: "janeiro", mesAnterior: "dezembro", diasNoMes: 31,
+  previsao: 268.40, anterior: 231.10, meta: 240,
+  dias: [8.2, 7.9, 9.1, 10.4, 9.8, 8.8, 9.5, 11.2, 12.6, 11.9, 10.1, 10.7, 11.3, 10.5],
+  aparelhos: [["Chuveiro", 48], ["Ar-condicionado", 41], ["Geladeira", 22], ["Máquina de lavar", 9], ["Outros", 22]]
+};
+const $ = s => document.querySelector(s), app = $("#app"), dialog = $("#alert-dialog"), limit = $("#limit"), help = $("#limit-help");
+const known = n => typeof n === "number" && Number.isFinite(n);
+const dec = (n, d) => n.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const money = n => known(n) ? "R$\u00a0" + dec(n, 2) : "Não informado";
+const kwh = (n, d = 0) => known(n) ? dec(n, d) + "\u00a0kWh" : "Não informado";
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const sum = a => a.reduce((t, n) => t + n, 0);
+const pct = n => Math.round(Math.abs(n) * 100) + "%";
+let alerta = null, dados = null;
+
+const acao = () => `<button class="button primary" id="open-alert">${alerta ? "Alterar alerta" : "Criar alerta de gasto"}</button>
+  <p class="alert-state" role="status" ${alerta ? "" : "hidden"}>${alerta ? `Alerta criado. O aviso chega quando o gasto atingir <strong class="num">${money(alerta)}</strong>.` : ""}</p>`;
+
+function preenchido(d) {
+  const diff = d.previsao - d.anterior, sobe = diff >= 0, acima = d.previsao - d.meta, max = Math.max(d.previsao, d.anterior, d.meta);
+  const total = sum(d.dias), media = total / d.dias.length, pico = Math.max(...d.dias);
+  const s1 = sum(d.dias.slice(0, 7)), s2 = sum(d.dias.slice(7, 14)), [a, b] = d.aparelhos, maior = Math.max(...d.aparelhos.map(x => x[1]));
+  app.innerHTML = `
+  <div class="answer ${acima > 0 ? "attention" : ""}"><div class="wrap">
+    <div>
+      <p class="place">Energia de casa, ${d.dias.length} de ${d.mes}</p>
+      <h1>A conta de ${d.mes} deve ${sobe ? "subir" : "cair"} <span class="num">${money(Math.abs(diff))}</span></h1>
+      <p class="forecast">${money(d.previsao)}</p>
+      <p>Previsão para o mês, ${pct(diff / d.anterior)} ${sobe ? "acima" : "abaixo"} de ${d.mesAnterior} e ${money(Math.abs(acima))} ${acima > 0 ? "acima" : "abaixo"} da meta.</p>
+    </div>
+    <div class="side">
+      <div class="compare">
+        <span>${cap(d.mesAnterior)}</span><span class="bar" style="width:${d.anterior / max * 100}%"></span><span class="num">${money(d.anterior)}</span>
+        <span class="now">${cap(d.mes)}</span><span class="bar now" style="width:${d.previsao / max * 100}%"></span><span class="num now">${money(d.previsao)}</span>
+        <span class="goal" style="--at:${d.meta / max * 100}%"></span><span class="goal-label" style="--at:${d.meta / max * 100}%">Meta: ${money(d.meta)}</span>
+      </div>
+      ${acao()}
+    </div>
+  </div></div>
+  <div class="wrap details">
+    <section aria-labelledby="t-ap"><h2 id="t-ap">O que mais pesa</h2>
+      <p class="muted">${esc(a[0])} e ${esc(b[0].toLowerCase())} somam ${pct((a[1] + b[1]) / total)} do consumo até agora.</p>
+      <ul class="appliances">${d.aparelhos.map(([n, v], i) => `<li class="${i < 2 ? "top" : ""}"><span>${esc(n)}</span><span class="num">${kwh(v)}</span><span class="bar" style="width:${known(v) ? v / maior * 100 : 0}%"></span></li>`).join("")}</ul>
+    </section>
+    <section aria-labelledby="t-dia"><h2 id="t-dia">Consumo por dia</h2>
+      <p class="muted">${kwh(total)} em ${d.dias.length} dias. A segunda semana gastou ${pct(s2 / s1 - 1)} ${s2 >= s1 ? "mais" : "menos"} que a primeira.</p>
+      <fieldset class="days" aria-label="Escolha um dia para ver o consumo em kWh">
+        <p class="reading" aria-live="polite"></p>
+        <div class="columns">${d.dias.map((v, i) => `<label class="day"><span class="plot"><span class="value num">${dec(v, 1)}</span><span class="bar" style="--v:${v / pico}"></span></span><span class="date num">${i + 1}</span><input type="radio" name="dia" value="${i}" aria-label="Dia ${i + 1}, ${kwh(v, 1)}" ${v === pico ? "checked" : ""}></label>`).join("")}</div>
+      </fieldset>
+    </section>
+  </div>`;
+  const ler = () => {
+    const i = +$("[name=dia]:checked").value, v = d.dias[i], r = v / media - 1;
+    $(".reading").textContent = `Dia ${i + 1}: ${kwh(v, 1)}, ${Math.round(r * 100) === 0 ? "igual à" : pct(r) + (r > 0 ? " acima da" : " abaixo da")} média`;
+  };
+  $(".columns").addEventListener("change", ler); ler();
+}
+
+function vazio() {
+  app.innerHTML = `
+  <div class="answer starting"><div class="wrap">
+    <div class="message"><p class="place">Energia de casa, medidor instalado hoje</p>
+      <h1>Ainda não há leitura do medidor</h1>
+      <p class="lead">A previsão da conta aparece aqui depois das primeiras leituras. Enquanto isso, você já pode definir um limite de gasto.</p></div>
+    <div class="side">${acao()}</div>
+  </div></div>
+  <div class="wrap details">
+    <section><h2>O que mais pesa</h2><p class="awaiting muted">Cada aparelho entra na lista quando o medidor registrar o consumo dele.</p></section>
+    <section><h2>Consumo por dia</h2><p class="awaiting muted">O gráfico começa com a leitura de hoje.</p></section>
+  </div>`;
+}
+
+function carregando() {
+  const g = (h, w) => `<div class="ghost" style="height:${h};width:${w}"></div>`;
+  app.innerHTML = `<div class="loading" aria-busy="true">
+  <div class="answer"><div class="wrap">
+    <div><p class="place" role="status">Carregando o consumo de energia…</p><div style="height:var(--space-3)"></div>${g("var(--size-headline)", "80%")}<div style="height:var(--space-4)"></div>${g("var(--size-forecast)", "90%")}<div style="height:var(--space-4)"></div>${g("var(--space-4)", "70%")}</div>
+    <div class="side">${g("var(--bar)", "86%")}${g("var(--bar)", "100%")}<div class="ghost ghost-button"></div></div>
+  </div></div>
+  <div class="wrap details" aria-hidden="true">
+    <section>${g("var(--space-5)", "50%")}<div class="ghost-list">${g("var(--space-5)", "100%").repeat(5)}</div></section>
+    <section>${g("var(--space-5)", "40%")}<div class="ghost-chart">${'<div class="ghost" style="height:65%"></div>'.repeat(14)}</div></section>
+  </div></div>`;
+}
+
+function erro() {
+  app.innerHTML = `<div class="fault"><div class="wrap"><div class="message" role="alert">
+    <p class="place">Energia de casa</p><h1>Não foi possível carregar o consumo</h1>
+    <p class="lead">Confira a conexão do celular ou computador e tente de novo.</p>
+    <button class="button primary" id="retry">Tentar de novo</button></div></div></div>`;
+}
+
+const telas = { carregando, vazio, erro, preenchido: () => preenchido(EXEMPLO) };
+let estado = new URLSearchParams(location.search).get("estado");
+function mostrar(e) { estado = Object.hasOwn(telas, e) ? e : "preenchido"; dados = estado === "preenchido" ? EXEMPLO : null; telas[estado](); }
+
+app.addEventListener("click", e => {
+  if (e.target.id === "open-alert") abrir();
+  if (e.target.id === "retry") { mostrar("carregando"); setTimeout(() => { mostrar("preenchido"); const h = $("h1"); h.tabIndex = -1; h.focus({ focusVisible: false }); }, 900); }
+});
+
+// Aceita "240", "240,50" e "1.240,50"
+const ler = () => { const t = limit.value.trim(); return /^(\d+|\d{1,3}(\.\d{3})+)(,\d{1,2})?$/.test(t) ? Number(t.replace(/\./g, "").replace(",", ".")) : NaN; };
+function ajuda(msg) {
+  limit.setAttribute("aria-invalid", String(!!msg)); help.className = msg ? "error-text" : "muted";
+  if (msg) return help.textContent = msg;
+  const v = ler();
+  if (!dados) return help.textContent = "O alerta começa a valer na primeira leitura.";
+  if (!(v > 0)) return help.textContent = "Use reais e centavos, como 240,00.";
+  const dia = Math.ceil(v / dados.previsao * dados.diasNoMes);
+  help.textContent = v > dados.previsao ? `A previsão atual, de ${money(dados.previsao)}, não chega a esse valor.`
+    : dia <= dados.dias.length ? "Pela estimativa, o gasto já passou desse valor. O aviso chega logo."
+    : `No ritmo atual, isso deve acontecer por volta do dia ${dia}.`;
+}
+function abrir() {
+  const v = alerta ?? dados?.meta; limit.value = known(v) ? dec(v, 2) : "";
+  $("#alert-title").textContent = alerta ? "Alterar alerta de gasto" : "Criar alerta de gasto";
+  $("label[for=limit]").textContent = `Avisar quando o gasto ${dados ? "de " + dados.mes : "do mês"} chegar a`;
+  $("#save").textContent = alerta ? "Salvar alerta" : "Criar alerta"; $("#remove").hidden = !alerta;
+  ajuda(); dialog.showModal(); limit.select();
+}
+function guardar(v) {
+  alerta = v; dialog.close();
+  const s = $(".side"); s.querySelector("#open-alert").remove(); s.querySelector(".alert-state").remove();
+  s.insertAdjacentHTML("beforeend", acao()); $("#open-alert").focus();
+}
+limit.addEventListener("input", () => ajuda());
+$("#cancel").addEventListener("click", () => dialog.close());
+$("#remove").addEventListener("click", () => guardar(null));
+$("#alert-form").addEventListener("submit", e => { e.preventDefault(); const v = ler(); v > 0 ? guardar(v) : (ajuda("Digite um valor maior que zero, como 240,00."), limit.focus()); });
+mostrar(estado);
+</script>
+</body>
+</html>

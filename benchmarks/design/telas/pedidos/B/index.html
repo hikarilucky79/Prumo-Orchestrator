@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedidos</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f2f5f4; --surface:#fff; --surface-late:#fdf4ef; --surface-selected:#dce5e3; --skeleton:#bfcac7;
+  --text:#1b2625; --text-muted:#52605e; --line:#d3dbd9; --line-control:#74817f;
+  --accent:#0b5e5a; --accent-hover:#07443f; --on-accent:#fff; --danger:#a5321a;
+  --font-body:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+  --size-small:.8125rem; --size-base:.9375rem; --size-title:1.5rem;
+  --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
+  --radius:6px; --control:40px; --row:56px;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:var(--size-base)/1.45 var(--font-body);font-variant-numeric:tabular-nums}
+h1,h2,p,fieldset{margin:0;padding:0;border:0}
+h1{font-size:var(--size-title);line-height:1.25;letter-spacing:-.01em}
+h2{font-size:var(--size-base)}
+header{display:flex;align-items:baseline;gap:var(--space-3)}
+header p{color:var(--text-muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+
+main{max-width:1248px;margin:0 auto;padding:var(--space-5) var(--space-5) var(--space-6)}
+
+.button,.filter,.input{min-height:var(--control);border:1px solid var(--line-control);border-radius:var(--radius);background:var(--surface)}
+.button,.filter{padding:0 var(--space-3);cursor:pointer;white-space:nowrap}
+.button{font-weight:600;padding:0 var(--space-4)}
+.button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+@media (hover:hover){
+  .button:hover,.filter:hover{background:var(--surface-selected)}
+  .button.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+}
+.button.outline{border-color:var(--accent);color:var(--accent)}
+.input{display:block;width:100%;padding:0 var(--space-3)}
+textarea.input{padding:var(--space-2) var(--space-3);resize:vertical;field-sizing:content;min-height:5.5em}
+.label{display:block;padding:0;margin-bottom:var(--space-1);font-size:var(--size-small);color:var(--text-muted)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-5);margin:var(--space-4) 0}
+.search{flex:0 1 264px;min-width:0}
+.filters{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.filter[aria-pressed=true]{background:var(--surface-selected);border-color:var(--text);box-shadow:inset 0 0 0 1px var(--text)}
+.filter{display:inline-flex;align-items:center;gap:var(--space-1)}
+.filter .count{min-width:2ch;text-align:right;color:var(--text-muted)}
+.filter[aria-pressed=true] .count{color:var(--text)}
+.select{display:none;position:relative}
+.select select{appearance:none;padding-right:var(--space-6)}
+.select::after{content:"";position:absolute;right:var(--space-4);top:50%;width:var(--space-2);height:var(--space-2);border:solid var(--text);border-width:0 2px 2px 0;transform:translateY(-75%) rotate(45deg);pointer-events:none}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{height:var(--control);text-align:left;font-size:var(--size-small);font-weight:500;color:var(--text-muted)}
+th,td{padding:var(--space-2) var(--space-4)}
+td{height:var(--row);border-top:1px solid var(--line);overflow-wrap:anywhere}
+th.c-id,th.c-date{width:88px}th.c-status{width:204px}th.c-due{width:140px}th.c-value{width:128px}th.c-action{width:184px}
+.c-value,.c-action{text-align:right}
+td.c-client{font-weight:500}
+.late .c-status{color:var(--danger);font-weight:600}
+.late:not(.pending) .c-status{font-weight:400}
+.done,.done .c-client{color:var(--text-muted);font-weight:400}
+.pending td,.message td{background:var(--surface-late)}
+.message td{border-top:0;height:auto;padding-top:0;padding-bottom:var(--space-4)}
+.message form{max-width:720px}
+.actions{display:flex;gap:var(--space-2);margin-top:var(--space-3)}
+.field-error{margin-top:var(--space-1);color:var(--danger)}
+.notified{display:inline-flex;align-items:center;gap:var(--space-2);font-weight:600}
+.notified svg{width:16px;height:16px;flex:none}
+.bar{display:inline-block;height:12px;border-radius:var(--radius);background:var(--skeleton);animation:pulse 1.4s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.5}}
+
+.notice{padding:var(--space-6) var(--space-4);display:grid;justify-items:start;gap:var(--space-1)}
+.notice h2{overflow-wrap:anywhere}
+.notice p{color:var(--text-muted);max-width:60ch}
+.notice .button{margin-top:var(--space-3)}
+.state{margin-top:var(--space-4)}
+
+@media (max-width:900px){
+  :root{--size-base:1rem;--control:44px}
+  main{padding:var(--space-4) 0 var(--space-5)}
+  header,.toolbar{margin-left:var(--space-4);margin-right:var(--space-4)}
+  .toolbar{display:grid;grid-template-columns:minmax(0,1fr);margin-top:var(--space-3)}
+  .filters{display:none}
+  .select{display:block}
+  .panel{border-left:0;border-right:0;border-radius:0}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table,tbody{display:block}
+  tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) var(--space-3);padding:var(--space-3) var(--space-4);border-top:1px solid var(--line);align-items:baseline}
+  tbody tr:first-child{border-top:0}
+  td,.message td{display:block;height:auto;padding:0;border:0;background:none}
+  td.c-client{order:1;font-weight:600}
+  td.c-value{order:2}
+  td.c-status{order:3}
+  td.c-due{order:4}
+  td.c-id{order:5}
+  td.c-date{order:6}
+  td.c-due,td.c-date{text-align:right}
+  td.c-due,td.c-date,td.c-id{font-size:var(--size-small);color:var(--text-muted)}
+  td[data-label]::before{content:attr(data-label) " "}
+  td.c-action{order:7;grid-column:1/-1;text-align:left;margin-top:var(--space-2)}
+  td.c-action:empty,.message .spacer{display:none}
+  td.c-action .button{width:100%}
+  .pending,.message{background:var(--surface-late)}
+  tr.message{display:block;border-top:0;padding-top:0}
+  .actions .primary{flex:1}
+}
+@media (prefers-reduced-motion:reduce){.bar{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="title" tabindex="-1">Pedidos</h1><p id="loading" aria-hidden="true" hidden>Carregando pedidos…</p></header>
+
+  <div class="toolbar" id="toolbar" role="search">
+    <div class="search">
+      <label class="label" for="search">Número ou cliente</label>
+      <input class="input" id="search" type="search" autocomplete="off">
+    </div>
+    <fieldset>
+      <legend class="label">Situação</legend>
+      <div class="filters" id="filters"></div>
+      <div class="select"><select class="input" id="filter-select" aria-label="Situação"></select></div>
+    </fieldset>
+  </div>
+
+  <div id="content"></div>
+  <p class="sr" id="live" role="status"></p>
+</main>
+
+<script>
+// Dados de exemplo do pedido. Em produção, load() busca a lista no servidor.
+const EXAMPLE_ORDERS = [
+  { id: "10482", client: "Marina Duarte", date: "28/12", status: "Atrasado", daysLate: 3, value: "R$ 289,90", due: "30/12" },
+  { id: "10479", client: "João Pedro Albuquerque Vasconcelos", date: "27/12", status: "Atrasado", daysLate: 1, value: "R$ 1.249,00", due: "01/01" },
+  { id: "10491", client: "Renata Lima", date: "30/12", status: "Em transporte", value: "R$ 89,50", due: "04/01" },
+  { id: "10493", client: "Caio Fernandes", date: "30/12", status: "Em separação", value: "R$ 459,00", due: "06/01" },
+  { id: "10495", client: "Beatriz Nogueira", date: "31/12", status: "Aguardando pagamento", value: "R$ 75,00", due: null },
+  { id: "10470", client: "Sérgio Matos", date: "23/12", status: "Entregue", value: "R$ 312,40", due: "29/12" },
+  { id: "10498", client: "Ana Clara Ribeiro", date: "01/01", status: "Em separação", value: "R$ 198,70", due: "07/01" },
+  { id: "10465", client: "Paulo Henrique Souza", date: "22/12", status: "Entregue", value: "R$ 54,90", due: "28/12" },
+];
+// A ordem também é a da lista: o que pede ação primeiro, o que terminou por último.
+const STATUSES = ["Atrasado", "Em transporte", "Em separação", "Aguardando pagamento", "Entregue"];
+
+const $ = (id) => document.getElementById(id);
+const requested = new URLSearchParams(location.search).get("estado");
+const state = {
+  view: ["carregando", "vazio", "erro"].includes(requested) ? requested : "preenchido",
+  orders: [], query: "", status: "",
+  openId: null, drafts: {}, notifiedAt: {}, emptyMessage: false,
+};
+if (state.view === "preenchido") state.orders = sortOrders(EXAMPLE_ORDERS);
+
+function sortOrders(orders) {
+  return [...orders].sort((a, b) =>
+    STATUSES.indexOf(a.status) - STATUSES.indexOf(b.status) || (b.daysLate || 0) - (a.daysLate || 0));
+}
+const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const normalize = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+const statusText = (o) => o.daysLate ? `Atrasado ${o.daysLate} ${o.daysLate === 1 ? "dia" : "dias"}` : o.status;
+const defaultMessage = (o) =>
+  `Olá, ${o.client.split(" ")[0]}. Seu pedido ${o.id} tinha entrega prevista para ${o.due} e está atrasado. ` +
+  "Estamos acompanhando e avisaremos quando houver uma nova data.";
+
+const matchesSearch = () => state.orders.filter((o) => normalize(`${o.id} ${o.client}`).includes(normalize(state.query)));
+const visibleOrders = () => matchesSearch().filter((o) => !state.status || o.status === state.status);
+
+function renderFilters() {
+  const loading = state.view === "carregando";
+  const found = matchesSearch();
+  const options = ["", ...STATUSES].map((value) => ({
+    value, label: value || "Todos", count: found.filter((o) => !value || o.status === value).length,
+  }));
+  $("filters").innerHTML = options.map((o) =>
+    `<button class="filter" type="button" data-status="${o.value}" aria-pressed="${o.value === state.status}">${o.label} <span class="count">${loading ? "" : o.count}</span></button>`).join("");
+  $("filter-select").innerHTML = options.map((o) =>
+    `<option value="${o.value}"${o.value === state.status ? " selected" : ""}>${o.label}${loading ? "" : ` (${o.count})`}</option>`).join("");
+}
+
+// Os papéis ARIA mantêm a tabela legível por leitor de tela quando as linhas viram blocos no celular.
+const table = (rows, busy = false) => `
+  <div class="panel"><table role="table" aria-label="Pedidos" aria-busy="${busy}">
+    <thead role="rowgroup"><tr role="row">
+      <th role="columnheader" class="c-id">Pedido</th><th role="columnheader" class="c-client">Cliente</th>
+      <th role="columnheader" class="c-date">Feito em</th><th role="columnheader" class="c-status">Situação</th>
+      <th role="columnheader" class="c-due">Previsão</th><th role="columnheader" class="c-value">Valor</th>
+      <th role="columnheader" class="c-action"><span class="sr">Ação</span></th>
+    </tr></thead><tbody role="rowgroup">${rows}</tbody></table></div>`;
+
+function actionCell(o) {
+  const time = state.notifiedAt[o.id];
+  if (time) return `<span class="notified" id="notified-${o.id}" tabindex="-1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Avisado às ${time}</span>`;
+  if (!o.daysLate || state.openId === o.id) return "";
+  const writing = visibleOrders().some((other) => other.id === state.openId);
+  return `<button class="button ${writing ? "outline" : "primary"}" type="button" data-open="${o.id}" aria-label="Avisar cliente ${escapeHtml(o.client)}">Avisar cliente</button>`;
+}
+
+function messageRow(o) {
+  return `<tr role="row" class="message"><td role="cell" class="spacer"></td><td role="cell" colspan="6">
+    <form data-send="${o.id}" novalidate>
+      <label class="label" for="message">Mensagem para ${escapeHtml(o.client)}</label>
+      <textarea class="input" id="message" rows="3"${state.emptyMessage ? ' aria-invalid="true" aria-describedby="message-error"' : ""}>${escapeHtml(state.drafts[o.id] ?? defaultMessage(o))}</textarea>
+      ${state.emptyMessage ? '<p class="field-error" id="message-error">Escreva a mensagem antes de enviar.</p>' : ""}
+      <div class="actions"><button class="button primary" type="submit">Enviar aviso</button><button class="button" type="button" data-cancel="${o.id}">Cancelar</button></div>
+    </form></td></tr>`;
+}
+
+function orderRow(o) {
+  const classes = [o.daysLate && "late", o.daysLate && !state.notifiedAt[o.id] && "pending", o.status === "Entregue" && "done"].filter(Boolean).join(" ");
+  return `<tr role="row" class="${classes}">
+    <td role="cell" class="c-id" data-label="Pedido">${o.id}</td><td role="cell" class="c-client">${escapeHtml(o.client)}</td>
+    <td role="cell" class="c-date" data-label="Feito em">${o.date}</td><td role="cell" class="c-status">${statusText(o)}</td>
+    <td role="cell" class="c-due" data-label="Previsão:">${o.due || "Não informado"}</td><td role="cell" class="c-value">${o.value}</td>
+    <td role="cell" class="c-action">${actionCell(o)}</td></tr>` + (state.openId === o.id ? messageRow(o) : "");
+}
+
+function skeletonRows() {
+  const bar = (width) => `<span class="bar" style="width:${width}"></span>`;
+  return ["58%", "72%", "46%", "54%", "62%", "48%", "66%", "56%"].map((width) => `<tr role="row">
+    <td role="cell" class="c-id">${bar("48px")}</td><td role="cell" class="c-client">${bar(width)}</td><td role="cell" class="c-date">${bar("40px")}</td>
+    <td role="cell" class="c-status">${bar("112px")}</td><td role="cell" class="c-due">${bar("40px")}</td><td role="cell" class="c-value">${bar("72px")}</td>
+    <td role="cell" class="c-action"></td></tr>`).join("");
+}
+
+const notice = (title, text, button, action, extra = "") =>
+  `<div class="panel ${extra}"><div class="notice"><h2>${title}</h2><p>${text}</p><button class="button${action === "retry" ? " primary" : ""}" type="button" data-action="${action}">${button}</button></div></div>`;
+
+// Quando é o filtro que esconde o pedido, a tela diz isso e mantém a busca.
+function noResults() {
+  const title = noResultsTitle(), elsewhere = matchesSearch().length;
+  if (elsewhere) return notice(escapeHtml(title),
+    elsewhere === 1 ? "Há 1 pedido em outra situação." : `Há ${elsewhere} pedidos em outras situações.`, "Ver em todas as situações", "all-statuses");
+  return notice(escapeHtml(title), "Confira o número do pedido ou o nome do cliente.", state.status ? "Limpar busca e filtro" : "Limpar busca", "clear");
+}
+function noResultsTitle() {
+  const query = state.query.trim(), byStatus = state.status && matchesSearch().length;
+  return `Nenhum pedido ${byStatus ? state.status.toLowerCase() : "encontrado"}${query ? ` para “${query}”` : ""}`;
+}
+
+function renderContent() {
+  const { view } = state;
+  if (view === "carregando") return table(skeletonRows(), true);
+  if (view === "vazio") return notice("Nenhum pedido ainda", "Os pedidos da loja aparecem aqui quando forem feitos.", "Atualizar lista", "refresh", "state");
+  if (view === "erro") return notice("Não foi possível carregar os pedidos", "Confira sua conexão e tente de novo.", "Tentar novamente", "retry", "state");
+  const orders = visibleOrders();
+  if (!orders.length) return noResults();
+  return table(orders.map(orderRow).join(""));
+}
+
+function render() {
+  $("toolbar").hidden = state.view === "vazio" || state.view === "erro";
+  $("loading").hidden = state.view !== "carregando";
+  renderFilters();
+  $("content").innerHTML = renderContent();
+}
+function announce(text) { $("live").textContent = text; }
+function announceCount() {
+  const n = visibleOrders().length;
+  if (state.view === "preenchido") announce(!n ? noResultsTitle() : n === 1 ? "1 pedido na lista" : `${n} pedidos na lista`);
+}
+
+function load(nextView) {
+  state.view = "carregando"; render(); $("title").focus(); announce("Carregando pedidos");
+  setTimeout(() => {
+    state.view = nextView;
+    state.orders = nextView === "preenchido" ? sortOrders(EXAMPLE_ORDERS) : [];
+    render();
+    if (nextView === "vazio") announce("Nenhum pedido ainda"); else announceCount();
+  }, 800);
+}
+
+function setStatus(value) { state.status = value; render(); announceCount(); }
+
+$("search").addEventListener("input", (event) => { state.query = event.target.value; render(); announceCount(); });
+$("filter-select").addEventListener("change", (event) => setStatus(event.target.value));
+$("filters").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-status]");
+  if (!button) return;
+  const value = button.dataset.status;
+  setStatus(value);
+  $("filters").querySelector(`[data-status="${value}"]`).focus();
+});
+
+$("content").addEventListener("input", (event) => { if (event.target.id === "message") state.drafts[state.openId] = event.target.value; });
+$("content").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  const { open, cancel, action } = button.dataset;
+  if (open) {
+    state.openId = open; state.emptyMessage = false; render();
+    const field = $("message"); field.focus({ preventScroll: true }); field.closest("form").scrollIntoView({ block: "nearest" });
+  } else if (cancel) {
+    state.openId = null; state.emptyMessage = false; delete state.drafts[cancel]; render();
+    document.querySelector(`[data-open="${cancel}"]`).focus();
+  } else if (action === "retry") load("preenchido");
+  else if (action === "refresh") load("vazio");
+  else if (action === "all-statuses") {
+    setStatus("");
+    const select = $("filter-select");
+    (select.checkVisibility() ? select : $("filters").firstElementChild).focus();
+  } else if (action === "clear") {
+    state.query = state.status = ""; $("search").value = ""; render(); announceCount(); $("search").focus();
+  }
+});
+$("content").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const id = event.target.dataset.send;
+  if (!$("message").value.trim()) { state.emptyMessage = true; render(); $("message").focus(); return; }
+  state.notifiedAt[id] = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  state.openId = null; state.emptyMessage = false; delete state.drafts[id];
+  render();
+  $(`notified-${id}`).focus();
+  announce(`Aviso do pedido ${id} registrado`);
+});
+
+render();
+if (state.view === "carregando") announce("Carregando pedidos");
+</script>
+</body>
+</html>

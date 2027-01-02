@@ -59,7 +59,7 @@ try {
       `${r.state} ${r.width}: ${failures(r)} falhas` +
         ` (contraste ${r.contrast.failures.length}/${r.contrast.checked},` +
         ` alvo ${r.targets.failures.length}/${r.targets.checked},` +
-        ` foco ${r.focus.failures.length + r.focus.unreached.length}/${r.targets.checked},` +
+        ` foco ${r.focus.failures.length + r.focus.unreached.length}/${r.focus.checked},` +
         ` sem medida ${r.contrast.unmeasured.length},` +
         ` rolagem lateral ${r.overflow ? "sim" : "não"}, erros ${r.errors.length})`,
     );
