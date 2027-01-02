@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { failures, measure } from "../benchmarks/design/measure.mjs";
+import {
+  failures,
+  measure,
+  measureWeb,
+  webFailures,
+} from "../benchmarks/design/measure.mjs";
 
 async function run(page: Page, body: string) {
   await page.setContent(
@@ -87,4 +92,88 @@ test("medidor acusa controle que o Tab não alcança", async ({ page }) => {
   expect(m.focus.unreached).toHaveLength(1);
   expect(m.focus.unreached[0]).toContain("onfocus");
   expect(failures(m)).toBe(1);
+});
+
+const words = (count: number) => "palavra ".repeat(count).trim();
+const web = async (page: Page, html: string, isPublic = true) => {
+  await page.setContent(
+    `<!doctype html><html lang="pt-BR">${html.replaceAll("LONGO", words(40))}`,
+  );
+  return measureWeb(page, { isPublic });
+};
+const head = `<title>Oficina</title><meta name="description" content="Conserto">`;
+const frame = (main: string) =>
+  `${head}<style>body { font: 16px/1.5 monospace; margin: 0 }</style>
+   <header><nav><a href="#a">Início</a></nav></header>
+   <main>${main}</main><footer>Fim</footer>`;
+
+test("medidor web aprova a página correta", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  const m = await web(
+    page,
+    frame(`<h1>Oficina</h1><p style="width:65ch">LONGO</p>
+      <h2>Preço</h2><p style="width:20ch">Texto curto de um cartão</p>
+      <label style="cursor:pointer"><input type="checkbox"> Aceito</label>
+      <button style="cursor:pointer"><span>Ok</span></button>
+      <img alt="" width="1" height="1" src="data:,">`),
+  );
+  expect(m).toEqual({
+    lines: { checked: 2, short: 1, failures: [] },
+    page: [],
+    mouseOnly: [],
+  });
+  expect(webFailures(m)).toBe(0);
+});
+
+test("medidor web acha cada defeito plantado", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const m = await web(
+    page,
+    `<title> </title><style>body { font: 16px/1.5 monospace }</style>
+     <h1>Um</h1><h1>Dois</h1><h4>Pulou</h4>
+     <p id="longa" style="width:90ch">LONGO</p>
+     <p id="estreita" style="width:30ch">LONGO</p>
+     <div id="mouse" style="cursor:pointer"><b>Abrir</b></div>
+     <img id="foto" src="data:,">`,
+  );
+  expect(
+    m.lines.failures.map((f) => [f.element.split(" ")[0], f.rule]),
+  ).toEqual([
+    ["p#longa", "até 75"],
+    ["p#estreita", "ao menos 45"],
+  ]);
+  expect(m.page).toEqual([
+    "sem título",
+    "sem descrição",
+    "2 h1 visíveis",
+    "título h4 depois de h1",
+    "main: 0",
+    "sem header",
+    "sem nav",
+    "sem footer",
+    "img#foto sem alt",
+    "img#foto sem width e height",
+  ]);
+  expect(m.mouseOnly).toEqual(['div#mouse "Abrir"']);
+  expect(webFailures(m)).toBe(13);
+});
+
+test("medidor web: tela estreita e página interna têm regras próprias", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const body = `<h1>Painel</h1><p>LONGO</p><p id="mini" style="font-size:12px">LONGO</p>`;
+  const narrow = await web(page, frame(body), false);
+  expect(narrow.lines.failures.map((f) => f.rule)).toEqual([
+    "fonte de 16 px ou mais",
+  ]);
+  // An internal page needs noindex, not a description or public landmarks.
+  expect(narrow.page).toEqual(["página interna sem noindex"]);
+  const inner = await web(
+    page,
+    `<title>Painel</title><meta name="robots" content="noindex">
+     <main><h1>Painel</h1></main>`,
+    false,
+  );
+  expect(inner.page).toEqual([]);
 });

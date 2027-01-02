@@ -87,7 +87,8 @@ describe("cada skill", () => {
     const body = loadSkill(name, []);
     const headings = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
     expect(headings).toEqual(sections);
-    expect(body.length).toBeLessThan(2500);
+    // It also carries the rules of five page types.
+    expect(body.length).toBeLessThan(name === "frontend-design" ? 3600 : 2500);
     // Hosts cannot call internal functions of this repository.
     expect(body).not.toMatch(/packages\/core|dispatch\(|transaction\(/);
     const meta = builtins.find((s) => s.name === name)!;
@@ -129,8 +130,24 @@ test("processo de design: cada passo está na skill responsável", () => {
       /retome sem gravar a senha/,
       /não copie marca, mascote ou telas/,
       /carregue `accessibility`/,
+      // Web pages.
+      /identifique o tipo/,
+      /na web, em 360, 768, 1440 e 1920 px/,
+      /\*\*Landing page\*\*: uma ação principal, visível sem rolar/,
+      /\*\*Painel\*\*: .*tabela com rolagem própria/,
+      /\*\*Loja\*\*: preço, frete e estoque antes da compra/,
+      /\*\*Blog\*\*: .*data, autor e títulos em ordem/,
+      /\*\*Formulário\*\*: rótulo sempre visível, erro junto do campo e dados mantidos/,
+      /o que o hover mostra também aparece com foco e toque/,
+      /Tab, Enter, Espaço, setas e Escape/,
+      /título e descrição próprios, um `h1`/,
     ],
-    "design-system": [/paleta, até 2 famílias de fonte e uma escala de espaço/],
+    "design-system": [
+      /paleta, até 2 famílias de fonte e uma escala de espaço/,
+      /grid fluido/,
+      /`clamp\(\)` com `rem`/,
+      /45 a 75 caracteres/,
+    ],
     "visual-review": [
       /4,5:1 \(3:1 em texto/,
       /24×24 px/,
@@ -138,6 +155,15 @@ test("processo de design: cada passo está na skill responsável", () => {
       /subagente que não implementou/,
       /hierarquia, contraste, equilíbrio, escala e agrupamento/,
       /Máximo de 3 ciclos/,
+      /em 1440 e 390 px/,
+      /na web, em 360, 768, 1440 e 1920 px/,
+      /sem rolagem horizontal/,
+      /45 a 75 caracteres por linha a partir de 768 px/,
+      /fluxo principal completo, sem mouse/,
+      /título, descrição, um `h1` e HTML semântico/,
+      /LCP até 2,5 s e CLS até 0,1/,
+      /teste de laboratório/,
+      /INP até 200 ms só com dados de usuários reais/,
       /melhor versão, não a última/,
       /Sem captura.*não afirme que revisou/,
       /Sem subagente.*sem crítica independente/,

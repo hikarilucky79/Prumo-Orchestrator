@@ -124,8 +124,8 @@
   {
     "name": "frontend-design",
     "category": "ui",
-    "description": "Implementa páginas, componentes e fluxos de entrada (welcome, perguntas, registro, login) com tokens do projeto e todos os estados. Tela nova começa por problema e três rascunhos. Não use em API, CLI ou banco.",
-    "version": "2.2.0",
+    "description": "Implementa páginas web (landing page, painel, loja, blog, formulário), componentes e fluxos de entrada (welcome, perguntas, registro, login) com tokens do projeto e todos os estados. Tela nova começa por problema e três rascunhos. Não use em API, CLI ou banco.",
+    "version": "2.3.0",
     "when": [
       "frontend",
       "landing",
@@ -147,7 +147,21 @@
       "login do app",
       "login do aplicativo",
       "signup flow",
-      "esqueci a senha"
+      "esqueci a senha",
+      "criar painel",
+      "fazer painel",
+      "painel administrativo",
+      "admin panel",
+      "criar blog",
+      "fazer blog",
+      "criar site",
+      "fazer site",
+      "site institucional",
+      "criar loja virtual",
+      "criar loja online",
+      "fazer loja virtual",
+      "fazer loja online",
+      "online store"
     ],
     "exclude": [
       "sem interface",
@@ -274,7 +288,7 @@
     "name": "design-system",
     "category": "ui",
     "description": "Define a direção visual e consolida tokens de cor, tipografia, espaço e variantes de componentes. Use em tema, paleta ou redesign; não use para uma única tela já coberta pelos tokens.",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "when": [
       "tema",
       "theme",
@@ -624,7 +638,7 @@
     "name": "visual-review",
     "category": "ui",
     "description": "Mede e critica telas renderizadas em busca de contraste baixo, hierarquia fraca, corte e inconsistência. Use após mudar interface; não use para implementar nem sem renderização.",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "when": [
       "visual",
       "screenshot",
