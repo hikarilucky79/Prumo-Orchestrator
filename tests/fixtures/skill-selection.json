@@ -189,6 +189,46 @@
         "database-optimization",
         "security-review"
       ]
+    },
+    {
+      "goal": "Criar o onboarding do app",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Criar fluxo de entrada com welcome, perguntas, registro e login",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Create the signup flow",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Esqueci a senha no aplicativo",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Corrigir erro 500 no login da API",
+      "expect": ["debugging"],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Cadastro de produtos na API",
+      "expect": ["backend-development"],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Escrever o guia de onboarding de funcionários",
+      "expect": ["documentation"],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Registrar cada login no log de auditoria",
+      "expect": [],
+      "reject": ["frontend-design"]
     }
   ],
   "holdout": [
