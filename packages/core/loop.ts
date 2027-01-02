@@ -3,7 +3,7 @@ import { z } from "zod";
 import { abandon } from "./engine.js";
 import { cleanReasons, judge, type TestResult } from "./judge.js";
 import { checks, config as checkList, refresh } from "./quality.js";
-import { describeError, digest, local, read } from "./safety.js";
+import { describeError, digest, local, read, unsafeToStore } from "./safety.js";
 import {
   blocked,
   changes,
@@ -23,7 +23,7 @@ import {
   type Workspace,
 } from "./sandbox.js";
 import type { LoopRecord, LoopStop, Round } from "./schema.js";
-import { event, transaction, type State } from "./store.js";
+import { event, SecretRefused, transaction, type State } from "./store.js";
 
 /**
  * Implement, check, judge; a rejection goes back with its reasons. Prumo calls
@@ -89,10 +89,33 @@ function reserved(s: State, task: string, lease: string) {
   return { job, contract: s.contract };
 }
 /** A reported total such as `{"tokens": 1200}` on a line of its own. */
-function reportedTokens(output: string) {
-  for (const line of output.split("\n").reverse()) {
-    const match = /^\s*\{\s*"tokens"\s*:\s*(\d{1,12})\s*\}\s*$/.exec(line);
-    if (match) return Number(match[1]);
+const tokenLine = /^\s*\{\s*"tokens"\s*:\s*(\d{1,12})\s*\}\s*$/;
+/**
+ * A stored message, cut to size. The cut can leave what looks like a secret,
+ * which the state refuses to save, so the reasons are dropped instead.
+ */
+function clip(head: string, reasons = "") {
+  const text = (head + reasons).slice(0, 1900);
+  return unsafeToStore(text)
+    ? head + " Motivos omitidos: pareciam conter um segredo."
+    : text;
+}
+
+const withheld =
+  "Texto omitido: junto com o estado, parecia conter um segredo.";
+const unsaveable =
+  "O juiz aprovou, mas os nomes dos arquivos parecem conter um segredo. Nada foi entregue: use outros nomes.";
+/**
+ * The state is checked as one JSON document, where two harmless texts can add
+ * up to what looks like a secret. Verdicts and tokens must not be lost with
+ * them, so a refused write is repeated without any of its free text.
+ */
+function withoutRefusedText<T>(write: (hide: boolean) => T): T {
+  try {
+    return write(false);
+  } catch (e) {
+    if (!(e instanceof SecretRefused)) throw e;
+    return write(true);
   }
 }
 
@@ -201,12 +224,15 @@ export async function runLoop(
   const { record, lease, job } = start;
 
   /** Applies `change` to the stored record, if the reservation still holds. */
-  const save = (change: (r: LoopRecord, s: State) => void) =>
-    transaction(root, false, (s) => {
+  const save = (change: (r: LoopRecord, s: State) => void) => {
+    // Copied only once saved: a refused write must leave `record` as it was.
+    const saved = transaction(root, false, (s) => {
       reserved(s, task, lease);
       change(s.loops![task]!, s);
-      Object.assign(record, s.loops![task]);
+      return s.loops![task]!;
     });
+    Object.assign(record, saved);
+  };
   const answer = () => ({
     task,
     approved: record.status === "APPLIED",
@@ -230,17 +256,25 @@ export async function runLoop(
     files: record.apply?.map((f) => f.path) ?? [],
   });
   function stop(reason: LoopStop, message: string) {
-    transaction(root, false, (s) => {
-      reserved(s, task, lease);
-      const stored = s.loops![task]!;
-      Object.assign(stored, { status: "STOPPED", stopped: reason, message });
-      delete stored.pid;
-      delete stored.apply;
-      event(s, "loop-stop", task + " " + reason);
-      // A broken command says nothing about the task, which stays reserved.
-      if (reason !== "erro") abandon(s, task, reason, message);
-      Object.assign(record, stored);
-    });
+    const saved = withoutRefusedText((hide) =>
+      transaction(root, false, (s) => {
+        reserved(s, task, lease);
+        const stored = s.loops![task]!;
+        const text = hide ? withheld : message;
+        Object.assign(stored, {
+          status: "STOPPED",
+          stopped: reason,
+          message: text,
+        });
+        delete stored.pid;
+        delete stored.apply;
+        event(s, "loop-stop", task + " " + reason);
+        // A broken command says nothing about the task, which stays reserved.
+        if (reason !== "erro") abandon(s, task, reason, text);
+        return stored;
+      }),
+    );
+    Object.assign(record, saved);
     return answer();
   }
   function release() {
@@ -309,13 +343,10 @@ export async function runLoop(
       if (attempts.length >= start.maxAttempts)
         return stop(
           "limite",
-          ("Limite de " + start.maxAttempts + " tentativas." + why).slice(
-            0,
-            1900,
-          ),
+          clip("Limite de " + start.maxAttempts + " tentativas.", why),
         );
       if (exhausted(spentMs, spentTokens))
-        return stop("orçamento", ("Fim do orçamento." + why).slice(0, 1900));
+        return stop("orçamento", clip("Fim do orçamento.", why));
       const remaining = config.budget.timeMs - spentMs;
       // The reservation must outlive the round that is about to start.
       save((_, s) => {
@@ -330,35 +361,54 @@ export async function runLoop(
       const common = { isolation, limits: config.limits, label };
       const n = record.rounds.length + 1;
       let tokens: number | undefined;
+      const roles: NonNullable<Round["roles"]> = {};
       let diff = "";
       let delivery: Apply = [];
       const elapsed = () =>
         Math.max(1, Math.round(performance.now() - started));
       /** Stores the round, and the approval with it, in one transaction. */
-      const count = (verdict: Round["verdict"], reasons: string[]) =>
-        save((r) => {
-          r.rounds.push({
-            n,
-            lease,
-            verdict,
-            reasons: cleanReasons(reasons),
-            diff,
-            durationMs: elapsed(),
-            ...(tokens === undefined ? {} : { tokens }),
-            at: new Date().toISOString(),
-          });
-          if (verdict === "APROVADO") {
-            r.status = "APPROVED";
-            r.apply = delivery;
-          }
-        });
+      const write = (verdict: Round["verdict"], reasons: string[]) =>
+        withoutRefusedText((hide) =>
+          save((r) => {
+            r.rounds.push({
+              n,
+              lease,
+              verdict,
+              reasons: hide ? [withheld] : cleanReasons(reasons),
+              diff,
+              durationMs: elapsed(),
+              ...(tokens === undefined ? {} : { tokens }),
+              roles,
+              at: new Date().toISOString(),
+            });
+            if (verdict === "APROVADO") {
+              r.status = "APPROVED";
+              r.apply = delivery;
+            }
+          }),
+        );
+      /** Returns the verdict that was stored. */
+      const count = (
+        verdict: Round["verdict"],
+        reasons: string[],
+      ): Round["verdict"] => {
+        try {
+          write(verdict, reasons);
+          return verdict;
+        } catch (e) {
+          // Only an approval stores more than text: the names of its files.
+          if (!(e instanceof SecretRefused) || verdict !== "APROVADO") throw e;
+          write("REPROVADO", [unsaveable]);
+          return "REPROVADO";
+        }
+      };
       /** Something outside the task failed: it costs budget, not an attempt. */
       const broken = (message: string) => {
         count("ERRO", [message]);
         const total = spentMs + elapsed();
         return exhausted(total, spentTokens + (tokens ?? 0))
-          ? stop("orçamento", ("Fim do orçamento. " + message).slice(0, 1900))
-          : stop("erro", message);
+          ? stop("orçamento", clip("Fim do orçamento. ", message))
+          : stop("erro", clip("", message));
       };
 
       const done = await execute({
@@ -381,14 +431,19 @@ export async function runLoop(
           }) + "\n",
         timeoutMs: limit(config.limits.timeoutMs),
         capture: "tail",
+        keep: tokenLine,
       });
       if (done.detail === "cancelled") break;
-      tokens = reportedTokens(done.output);
+      const reported = tokenLine.exec(done.kept ?? "")?.[1];
+      tokens = reported === undefined ? undefined : Number(reported);
+      // A number proves it ran, even with a code that says it did not.
+      if (tokens !== undefined) roles.implementer = tokens;
       if (notStarted(done))
         return broken(
           "Não foi possível iniciar o implementador: " +
             config.implementer.command,
         );
+      roles.implementer = tokens ?? null;
 
       const reasons: string[] = [];
       let verdict: "APROVADO" | "REPROVADO" = "REPROVADO";
@@ -404,10 +459,10 @@ export async function runLoop(
           count("REPROVADO", last.reasons);
           return stop(
             "sem mudança",
-            (
-              "A tentativa não mudou o que foi reprovado: " +
-              last.reasons.join("; ")
-            ).slice(0, 1900),
+            clip(
+              "A tentativa não mudou o que foi reprovado: ",
+              last.reasons.join("; "),
+            ),
           );
         }
         if (done.detail !== "exit" || done.code !== 0)
@@ -484,6 +539,7 @@ export async function runLoop(
         }
 
         if (!reasons.length) {
+          roles.judge = null;
           const answered = await judge(
             {
               requirements: start.requirements,
@@ -498,20 +554,22 @@ export async function runLoop(
             },
           );
           if (answered.verdict === "ERRO" && answered.cancelled) break;
-          if (answered.verdict === "ERRO")
-            return broken(answered.reasons.join("; "));
+          roles.judge = answered.tokens ?? null;
           if (answered.tokens !== undefined)
             tokens = (tokens ?? 0) + answered.tokens;
+          if (answered.verdict === "ERRO")
+            return broken(answered.reasons.join("; "));
           verdict = answered.verdict;
           reasons.push(...answered.reasons);
         }
       } catch (e) {
+        // Already counted: counting it again would double its tokens.
+        if (record.rounds.length >= n) throw e;
         // What the implementer left behind must not escape the count.
         verdict = "REPROVADO";
         reasons.push("Falha ao processar a alteração: " + describeError(e));
       }
-      count(verdict, reasons);
-      if (verdict === "APROVADO") return finish();
+      if (count(verdict, reasons) === "APROVADO") return finish();
     }
     // Interrupted with Ctrl+C: nothing is counted and the task stays reserved.
     release();

@@ -63,6 +63,7 @@ async function main() {
       "remove-memory": { type: "boolean" },
       "no-sandbox": { type: "boolean" },
       view: { type: "string" },
+      model: { type: "string" },
       budget: { type: "string" },
       "extra-attempts": { type: "string" },
       help: { type: "boolean", short: "h" },
@@ -124,6 +125,12 @@ async function main() {
       process.once("SIGTERM", shutdown);
     });
     return undefined;
+  }
+  if (op === "metrics") {
+    if (!values.model)
+      throw Error('Informe o modelo: prumo metrics --model "nome"');
+    const { writeMetrics } = await import("../../packages/core/metrics.js");
+    return writeMetrics(root, values.model);
   }
   if (op === "schema") return z.toJSONSchema(contract, { io: "input" });
   if (op === "adapter") {

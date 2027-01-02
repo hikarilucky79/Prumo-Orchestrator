@@ -5,6 +5,8 @@
 ### Adicionado
 
 - `prumo loop TAREFA --trust`: cópia da tarefa em container Docker, juiz configurável em processo novo e loop de correção com parada por tentativas, falta de mudança ou orçamento.
+- Tokens do loop por tarefa, rodada e papel em `status` e na página Desempenho do painel.
+- `prumo metrics --model "nome"`: atualiza no `README.md` o bloco marcado com as métricas de tokens.
 
 - Símbolos de Go: funções, métodos, structs e interfaces.
 - Monitoramento de `.dart`, `.lua`, `.luau`, `.s`, `go.mod`, `go.sum`, `go.work` e, em módulos Go, das pastas `build`, `out`, `target`, `dist` e `coverage`.
@@ -15,6 +17,9 @@
 
 ### Corrigido
 
+- Loop: um motivo cortado não faz mais o estado recusar a gravação, o que duplicava rodadas ou impedia a parada no limite.
+- Loop: tokens do juiz com resposta recusada e do implementador antes de muita saída são contados; as instruções do juiz não pedem mais `"tokens":0`.
+- `replan` descarta uma aprovação ainda não aplicada.
 - O painel podia demorar para encerrar quando o navegador mantinha uma conexão sem uso.
 
 ### Ao atualizar

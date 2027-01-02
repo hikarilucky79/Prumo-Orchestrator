@@ -148,12 +148,49 @@ export interface ReviewInfo {
   hash: string;
 }
 
+/** A number, a call that reported none, or a program that was not called. */
+export type RoleTokens = number | "não informado" | "não chamado";
+
+/** Mirrors `LoopTokens` of packages/core/tokens.ts. */
+export interface LoopTokens {
+  total: number | null;
+  partial: boolean;
+  implementer: number | null;
+  judge: number | null;
+  averagePerTask: number | null;
+  rejected: { rounds: number; informed: number; tokens: number | null };
+  approval: { tasks: number; averageAttempts: number | null };
+  coverage: {
+    rounds: number;
+    informed: number;
+    incomplete: number;
+    unseparated: number;
+    informedTasks: number;
+  };
+  tasks: {
+    id: string;
+    approved: boolean;
+    attempts: number;
+    total: number | null;
+    rounds: {
+      n: number;
+      verdict: string;
+      implementer: RoleTokens;
+      judge: RoleTokens;
+      total: number | null;
+      separated: boolean;
+    }[];
+  }[];
+}
+
 export interface TelemetrySummary {
   measuredTokens: {
     input: number;
     output: number;
     measuredTasks: number;
   } | null;
+  /** Absent in the state of older versions. */
+  loopTokens?: LoopTokens | null;
   totalDurationMs: number;
   activeMs: number;
   completedTasks: number;

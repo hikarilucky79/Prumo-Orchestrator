@@ -166,13 +166,14 @@ export type Program = {
   env?: string[];
   limits: ContainerLimits;
   label?: string;
-} & Pick<RunOptions, "input" | "timeoutMs" | "capture">;
+} & Pick<RunOptions, "input" | "timeoutMs" | "capture" | "keep">;
 
 export async function execute(p: Program) {
   const options = {
     input: p.input,
     timeoutMs: p.timeoutMs,
     capture: p.capture,
+    keep: p.keep,
   };
   if (p.isolation === "none") {
     const program =

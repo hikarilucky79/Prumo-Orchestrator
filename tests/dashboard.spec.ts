@@ -6,6 +6,7 @@ import { startDashboardServer } from "../dist/apps/dashboard/server.js";
 import { dispatch } from "../dist/packages/core/engine.js";
 import { draft, builtins } from "../dist/packages/core/planner.js";
 import type { Job } from "../dist/packages/core/schema.js";
+import { transaction } from "../dist/packages/core/store.js";
 
 const SCREENSHOT_DIR = join("test-results", "dashboard");
 
@@ -480,6 +481,128 @@ test("keyboard works in dialogs, focus returns and contrast meets AA", async ({
       });
       expect(weak, p.id).toEqual([]);
     }
+  } finally {
+    await server.close();
+  }
+});
+
+test("shows loop tokens by role, never zero for a missing number", async ({
+  page,
+}) => {
+  const root = createTempProject();
+  seedPopulatedProject(root);
+  const round = (n: number, verdict: "APROVADO" | "REPROVADO") => ({
+    n,
+    lease: "l",
+    verdict,
+    reasons: [],
+    diff: "",
+    durationMs: 1,
+    at: "2027-01-01T00:00:00.000Z",
+  });
+  transaction(root, false, (s) => {
+    s.loops = {
+      T3: {
+        status: "APPLIED",
+        isolation: "none",
+        lease: "l",
+        rounds: [
+          {
+            ...round(1, "REPROVADO"),
+            tokens: 1200,
+            roles: { implementer: 1200 },
+          },
+          {
+            ...round(2, "APROVADO"),
+            tokens: 300,
+            roles: { implementer: null, judge: 300 },
+          },
+        ],
+      },
+    };
+  });
+  const server = await startDashboardServer({ root, port: 0 });
+  const { consoleErrors, pageErrors } = trackErrors(page);
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${server.url}/#/performance`, {
+      waitUntil: "networkidle",
+    });
+    const panel = page.locator("section", { hasText: "Tokens do loop" });
+    for (const text of [
+      "Total do loop",
+      "1.500",
+      "Parcial: só o que foi informado",
+      "Média por tarefa",
+      "Em rodadas reprovadas",
+      "1 de 1 informaram",
+      "Tentativas até aprovar",
+      "2 de 2",
+      "aprovada em 2 tentativa(s)",
+      "não chamado",
+      "não informado",
+    ])
+      await expect(panel.getByText(text).first()).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await page.screenshot({
+      path: join(SCREENSHOT_DIR, "loop-tokens.png"),
+      fullPage: true,
+    });
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  } finally {
+    await server.close();
+  }
+});
+
+test("shows empty and legacy loop tokens as not informed", async ({ page }) => {
+  const root = createTempProject();
+  seedPopulatedProject(root);
+  const server = await startDashboardServer({ root, port: 0 });
+  const { consoleErrors, pageErrors } = trackErrors(page);
+  const panel = page.locator("section", { hasText: "Tokens do loop" });
+  try {
+    await page.goto(`${server.url}/#/performance`, {
+      waitUntil: "networkidle",
+    });
+    await expect(
+      panel.getByText("Nenhuma rodada do loop no plano atual."),
+    ).toBeVisible();
+    await expect(panel.getByText("não informado").first()).toBeVisible();
+    transaction(root, false, (s) => {
+      s.loops = {
+        T3: {
+          status: "APPLIED",
+          isolation: "none",
+          lease: "l",
+          rounds: [
+            {
+              n: 1,
+              lease: "l",
+              verdict: "APROVADO",
+              reasons: [],
+              diff: "",
+              durationMs: 1,
+              tokens: 900,
+              at: "2027-01-01T00:00:00.000Z",
+            },
+          ],
+        },
+      };
+    });
+    await page.reload({ waitUntil: "networkidle" });
+    await expect(
+      panel.getByText("900 (sem separação por papel)"),
+    ).toBeVisible();
+    await expect(
+      panel.getByText("Implementador: não informado · Juiz: não informado"),
+    ).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+    expect(pageErrors).toEqual([]);
   } finally {
     await server.close();
   }

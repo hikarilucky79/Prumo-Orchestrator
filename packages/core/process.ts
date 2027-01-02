@@ -44,6 +44,8 @@ export type Run = {
   detail: "exit" | "timeout" | "cancelled" | "spawn error" | "output limit";
   /** Empty unless `capture` was asked for. */
   output: string;
+  /** Last line that matched `keep`, even if it left the tail. */
+  kept?: string;
   durationMs: number;
 };
 export type RunOptions = {
@@ -57,6 +59,8 @@ export type RunOptions = {
    * printed. By default both streams go to the stderr of this process.
    */
   capture?: "stdout" | "tail";
+  /** With `capture`, remembers the last complete line that matches. */
+  keep?: RegExp;
   /** Stops whatever the process tree does not cover, such as a container. */
   onStop?: () => void;
 };
@@ -76,7 +80,13 @@ export function run(
   return new Promise((resolve) => {
     let detail: Run["detail"] = "exit",
       output = "",
-      done = false;
+      done = false,
+      kept: string | undefined;
+    // Each stream has its own unfinished line.
+    const partial = new Map<object, string>();
+    const remember = (line: string) => {
+      if (options.keep?.test(line)) kept = line;
+    };
     const child = spawn(program, args, {
       cwd: options.cwd,
       ...(options.env ? { env: options.env } : {}),
@@ -108,14 +118,21 @@ export function run(
         }
       }
     }
-    const collect = (chunk: Buffer) => {
+    const collect = (chunk: Buffer, stream: object) => {
       if (detail !== "exit") return;
+      if (options.keep) {
+        const lines = ((partial.get(stream) ?? "") + chunk.toString()).split(
+          "\n",
+        );
+        partial.set(stream, lines.pop()!.slice(-tail));
+        lines.forEach(remember);
+      }
       output += chunk.toString("utf8");
       if (capture === "tail") output = output.slice(-tail);
       else if (output.length > maxOutput) stop("output limit");
     };
-    child.stdout?.on("data", collect);
-    child.stderr?.on("data", collect);
+    for (const stream of [child.stdout, child.stderr])
+      stream?.on("data", (chunk: Buffer) => collect(chunk, stream));
     // A program may exit without reading what it was sent.
     child.stdin?.on("error", () => {});
     child.stdin?.end(input);
@@ -127,10 +144,12 @@ export function run(
       done = true;
       clearTimeout(timer);
       for (const signal of signals) process.off(signal, abort);
+      [...partial.values()].forEach(remember);
       resolve({
         code,
         detail,
         output,
+        ...(kept === undefined ? {} : { kept }),
         durationMs: Math.max(0, Math.round(performance.now() - started)),
       });
     }

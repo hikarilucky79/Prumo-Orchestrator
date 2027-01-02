@@ -328,7 +328,13 @@ export type Round = {
   /** Fingerprint of the changes. The diff itself is not stored. */
   diff: string;
   durationMs: number;
+  /** Sum of what was reported; the budget uses it. */
   tokens?: number;
+  /**
+   * What each program reported: null when it reported nothing, absent when it
+   * was not called. Rounds of older versions have no `roles`.
+   */
+  roles?: { implementer?: number | null; judge?: number | null };
   at: string;
 };
 export type LoopStop = "limite" | "sem mudança" | "orçamento" | "erro";

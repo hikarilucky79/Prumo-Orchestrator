@@ -32,6 +32,12 @@ export const sensitive = new RegExp(
   ].join("|"),
   "iu",
 );
+/**
+ * For text about to be saved. The state is checked as JSON, where an escaped
+ * quote or backslash can complete what the plain text did not.
+ */
+export const unsafeToStore = (text: string) =>
+  sensitive.test(text) || sensitive.test(JSON.stringify(text));
 /** One readable, sanitized sentence for the CLI, MCP and dashboard. */
 export function describeError(error: unknown) {
   const text =
