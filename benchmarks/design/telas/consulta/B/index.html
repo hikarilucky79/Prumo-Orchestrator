@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendar consulta com a Dra. Helena Prado</title>
+<style>
+:root {
+  --surface: #ffffff;
+  --surface-soft: #edf2f2;
+  --text: #10262b;
+  --text-muted: #47595d;
+  --border: #6b7f83;
+  --accent: #0d4f5c;
+  --accent-hover: #083740;
+  --on-accent: #ffffff;
+  --choice: #ffdb66;
+  --danger: #a3221a;
+
+  --font-body: Inter, system-ui, "Segoe UI", Roboto, sans-serif;
+  --size-sm: 1.0625rem;
+  --size-md: 1.1875rem;
+  --size-lg: 1.375rem;
+  --size-title: 1.75rem;
+  --size-day: 2rem;
+  --size-time: 1.375rem;
+  --size-date: 1.375rem;
+  --size-chosen: 2.125rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius: 10px;
+  --line: 2px;
+  --line-strong: 3px;
+  --control: 3.75rem;
+  --day-height: 6rem;
+  --columns: 3;
+}
+@media (min-width: 960px) {
+  :root {
+    --size-sm: 1.125rem;
+    --size-md: 1.25rem;
+    --size-lg: 1.625rem;
+    --size-title: 2.75rem;
+    --size-day: 2.75rem;
+    --size-time: 1.625rem;
+    --size-date: 1.875rem;
+    --size-chosen: 3.5rem;
+    --control: 4.5rem;
+    --day-height: 9rem;
+    --columns: 5;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding: var(--space-5) 0; }
+body { margin: 0; background: var(--surface); color: var(--text); font: 400 var(--size-md)/1.45 var(--font-body); }
+h1, h2, p, fieldset, legend { margin: 0; padding: 0; border: 0; min-width: 0; }
+h1, h2, legend { font-weight: 700; line-height: 1.2; text-wrap: balance; }
+h1 { font-size: var(--size-title); letter-spacing: -0.02em; }
+h2, legend { font-size: var(--size-lg); }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: var(--line-strong) solid var(--accent); outline-offset: var(--line-strong); }
+.muted { color: var(--text-muted); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.page { max-width: 1240px; margin: 0 auto; padding: var(--space-5) var(--space-4); }
+.top p { margin-top: var(--space-2); }
+.booking { margin-top: var(--space-5); }
+.fields { display: grid; gap: var(--space-6); padding-bottom: var(--space-5); }
+
+.options { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--space-2); margin-top: var(--space-3); }
+.option { position: relative; display: grid; cursor: pointer; }
+.option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.face { display: grid; place-content: center; justify-items: center; text-align: center; min-height: var(--control); padding: var(--space-2) 0; border: var(--line) solid var(--border); border-radius: var(--radius); font-size: var(--size-time); font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.day .face { min-height: var(--day-height); font-size: var(--size-md); }
+.day strong { font-size: var(--size-day); line-height: 1.1; font-weight: 700; }
+.day small { font-size: var(--size-sm); font-weight: 500; letter-spacing: -0.02em; }
+.invalid .face { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.option:hover .face { border-color: var(--text); background: var(--surface-soft); }
+.option input:checked + .face { background: var(--choice); border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
+.option input:focus-visible + .face { outline: var(--line-strong) solid var(--accent); outline-offset: var(--line-strong); }
+.option input:disabled + .face { border-style: dashed; background: var(--surface); color: var(--text-muted); border-color: var(--border); }
+.option input:disabled + .face small { font-weight: 400; }
+.option:has(:disabled) { cursor: not-allowed; }
+.check { position: absolute; top: var(--space-1); right: var(--space-1); width: 1rem; height: 1rem; visibility: hidden; pointer-events: none; }
+.option input:checked ~ .check { visibility: visible; }
+
+.phone label { display: block; font-size: var(--size-lg); font-weight: 700; line-height: 1.2; }
+.phone input { display: block; width: 100%; max-width: 27rem; min-height: var(--control); margin-top: var(--space-3); padding: 0 var(--space-4); border: var(--line) solid var(--border); border-radius: var(--radius); background: var(--surface); font-size: var(--size-time); font-variant-numeric: tabular-nums; }
+.phone input[aria-invalid="true"] { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+.problem { margin-top: var(--space-2); color: var(--danger); font-weight: 600; text-wrap: balance; }
+
+.summary { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius); background: var(--surface-soft); }
+.summary.ready { background: var(--choice); }
+.summary h2, .summary .who { display: none; }
+.when { font-size: var(--size-date); font-weight: 600; line-height: 1.3; }
+.when:empty { display: none; }
+.when span { display: block; }
+.when .hour { font-size: var(--size-chosen); font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.missing { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
+.missing svg { flex: none; width: 1.5rem; height: 1.5rem; }
+.missing.late { color: var(--danger); }
+.actions { display: grid; gap: var(--space-3); }
+.main-action { display: block; width: 100%; min-height: var(--control); padding: var(--space-2) var(--space-5); border: 0; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font-size: var(--size-lg); font-weight: 700; cursor: pointer; }
+.main-action:hover { background: var(--accent-hover); }
+.main-action:disabled { background: var(--surface); color: var(--text-muted); box-shadow: inset 0 0 0 var(--line) var(--border); cursor: progress; }
+
+.bone { display: grid; place-items: center; min-height: var(--control); border: var(--line) solid var(--border); border-radius: var(--radius); }
+.bone::before { content: ""; width: 50%; height: var(--space-3); border-radius: var(--radius); background: var(--border); opacity: .5; animation: pulse 1s ease-in-out infinite alternate; }
+.bone.tall { min-height: var(--day-height); }
+.searching { margin-top: var(--space-2); font-weight: 600; }
+@keyframes pulse { to { opacity: .2; } }
+
+.message { max-width: 44rem; margin: var(--space-5) 0; padding: var(--space-5) var(--space-4); border-radius: var(--radius); background: var(--surface-soft); }
+.message p { margin-top: var(--space-3); text-wrap: balance; }
+.message .main-action { margin-top: var(--space-5); }
+
+.done { max-width: 44rem; padding-bottom: var(--space-7); }
+.done .receipt { margin-top: var(--space-5); padding: var(--space-5); border-radius: var(--radius); background: var(--choice); }
+.receipt .place { margin-top: var(--space-3); }
+.done .contact { margin-top: var(--space-5); overflow-wrap: anywhere; }
+.second-action { min-height: var(--control); margin-top: var(--space-4); padding: var(--space-2) var(--space-5); border: var(--line) solid var(--text); border-radius: var(--radius); background: var(--surface); font-weight: 600; cursor: pointer; }
+.second-action:hover { background: var(--surface-soft); }
+
+@media (max-width: 959px) {
+  .second-action { width: 100%; }
+}
+@media (min-width: 960px) {
+  .page { padding: var(--space-8) var(--space-5); }
+  .booking { display: grid; grid-template-columns: minmax(0, 1fr) 27rem; gap: var(--space-8); margin-top: var(--space-7); }
+  .fields { gap: var(--space-7); padding: 0; align-content: start; }
+  .options { gap: var(--space-3); margin-top: var(--space-4); }
+  .summary { gap: var(--space-4); padding: var(--space-6); }
+  .summary h2, .summary .who { display: block; }
+  .summary .when { font-size: var(--size-lg); }
+  .summary .when .hour { font-size: var(--size-chosen); }
+  .actions { margin-top: auto; }
+  .message { margin-top: var(--space-7); padding: var(--space-7); }
+  .message .main-action { width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .bone::before { animation: none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div id="booking-view">
+    <header class="top">
+      <h1>Consulta com a Dra. Helena Prado</h1>
+      <p class="muted">Clínica geral, Unidade Centro<br>Rua das Palmeiras, 120</p>
+    </header>
+
+    <form class="booking" id="form" novalidate>
+      <div class="fields">
+        <fieldset id="days">
+          <legend>Escolha o dia <span class="sr">, de 4 a 8 de janeiro</span></legend>
+          <p class="searching" id="searching" role="status"></p>
+          <div class="options" id="day-options"></div>
+        </fieldset>
+        <fieldset id="times">
+          <legend id="times-title"></legend>
+          <p class="problem" id="time-problem" hidden>Escolha um horário para continuar.</p>
+          <div class="options" id="time-options"></div>
+        </fieldset>
+        <div class="phone">
+          <label for="phone">Seu telefone com DDD</label>
+          <p class="problem" id="phone-problem" hidden></p>
+          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national">
+        </div>
+      </div>
+      <section class="summary" id="summary" aria-label="Sua consulta">
+        <h2>Sua consulta</h2>
+        <p class="when" id="when" aria-live="polite"></p>
+        <p class="place"><span class="who">Dra. Helena Prado, clínica geral</span>Unidade Centro<br>Rua das Palmeiras, 120</p>
+        <div class="actions">
+          <p class="missing" id="missing" aria-live="polite" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22.5 21h-21z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 9.5v5M12 16.6v2" stroke="currentColor" stroke-width="2.4"/></svg><span id="missing-text"></span></p>
+          <button class="main-action" id="confirm" type="submit">Confirmar consulta</button>
+        </div>
+      </section>
+    </form>
+
+    <section class="message" id="message" hidden>
+      <h2 id="message-title" tabindex="-1"></h2>
+      <p id="message-text"></p>
+      <p id="message-check" role="status" hidden></p>
+      <button class="main-action" id="retry" type="button"></button>
+    </section>
+  </div>
+
+  <section class="done" id="done-view" hidden>
+    <h1 id="done-title" tabindex="-1">Consulta confirmada</h1>
+    <div class="receipt">
+      <p class="when" id="done-when"></p>
+      <p class="place">Dra. Helena Prado, clínica geral<br>Unidade Centro<br>Rua das Palmeiras, 120</p>
+    </div>
+    <p class="contact">Seu telefone: <strong id="done-phone"></strong></p>
+    <button class="second-action" id="change" type="button">Trocar dia ou horário</button>
+  </section>
+</main>
+
+<script>
+// Dados de exemplo do pedido. Em produção, vêm da agenda da clínica.
+const WEEK = [
+  { id: "2027-01-04", times: ["08:00", "08:30", "10:00", "14:30", "16:00"] },
+  { id: "2027-01-05", times: ["09:00", "09:30", "11:00"] },
+  { id: "2027-01-06", times: [] },
+  { id: "2027-01-07", times: ["08:00", "13:30", "14:00", "15:30", "17:00"] },
+  { id: "2027-01-08", times: ["10:30", "11:00"] },
+].map((day) => {
+  const date = new Date(day.id + "T12:00:00");
+  const long = date.toLocaleDateString("pt-BR", { weekday: "long" });
+  return { ...day, number: date.getDate(), short: long.slice(0, 3), long,
+    full: long + ", " + date.getDate() + " de " + date.toLocaleDateString("pt-BR", { month: "long" }) };
+});
+
+const $ = (id) => document.getElementById(id);
+const CHECK = '<svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5 6.2 13 14 3.5" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+const countText = (n) => n === 0 ? "sem horários" : n === 1 ? "1 horário" : n + " horários";
+const whenHtml = () => `<span>${capital(day.full)}</span> <span class="hour"><span class="sr">às </span>${time}</span>`;
+
+const asked = new URLSearchParams(location.search).get("estado");
+let state = ["carregando", "vazio", "erro"].includes(asked) ? asked : "preenchido";
+let day = null;
+let time = null;
+
+function showState(next) {
+  state = next;
+  const loading = state === "carregando";
+  const blocked = state === "vazio" || state === "erro";
+  $("form").hidden = blocked;
+  $("message").hidden = !blocked;
+  $("form").setAttribute("aria-busy", loading);
+  $("confirm").disabled = loading;
+  $("searching").textContent = loading ? "Buscando horários livres…" : "";
+  $("searching").hidden = !loading;
+
+  if (loading) {
+    day = time = null;
+    $("day-options").innerHTML = '<div class="bone tall"></div>'.repeat(5);
+    $("time-options").innerHTML = '<div class="bone"></div>'.repeat(5);
+    $("times-title").textContent = "Escolha o horário";
+    $("when").textContent = "";
+    $("missing").hidden = true;
+    $("summary").classList.remove("ready");
+  } else if (state === "erro") {
+    $("message-title").textContent = "Não conseguimos buscar os horários";
+    $("message-text").textContent = "Nenhuma consulta foi marcada. Confira sua internet e tente de novo.";
+    $("retry").textContent = "Tentar de novo";
+  } else if (state === "vazio") {
+    $("message-title").textContent = "Não há horários livres de 4 a 8 de janeiro";
+    $("message-text").textContent = "Procure de novo mais tarde ou fale com a recepção da Unidade Centro, na Rua das Palmeiras, 120.";
+    $("retry").textContent = "Procurar de novo";
+  } else {
+    day = WEEK.find((d) => d.times.length);
+    drawDays();
+    drawTimes();
+  }
+}
+
+function drawDays() {
+  $("day-options").innerHTML = WEEK.map((d) => `<label class="option day">
+    <input type="radio" name="day" value="${d.id}" aria-label="${d.full}, ${countText(d.times.length)}" ${d === day ? "checked" : ""} ${d.times.length ? "" : "disabled"}>
+    <span class="face"><span>${d.short}</span><strong>${d.number}</strong><small>${countText(d.times.length)}</small></span>${CHECK}</label>`).join("");
+}
+
+function drawTimes() {
+  $("times-title").textContent = "Horários de " + day.long + ", dia " + day.number;
+  $("time-options").innerHTML = day.times.map((t) => `<label class="option">
+    <input type="radio" name="time" value="${t}" aria-describedby="time-problem" ${t === time ? "checked" : ""}>
+    <span class="face">${t}</span>${CHECK}</label>`).join("");
+  drawSummary();
+}
+
+function drawSummary() {
+  const phone = $("phone").value.trim();
+  const noPhone = !readPhone(phone);
+  const html = time ? whenHtml() : `<span>${capital(day.full)}</span>`;
+  if ($("when").innerHTML !== html) $("when").innerHTML = html;
+  const text = !time && noPhone ? "Faltam o horário e o telefone"
+    : !time ? "Falta escolher o horário"
+    : noPhone ? (phone ? "Falta completar o telefone" : "Falta seu telefone") : "";
+  if ($("missing-text").textContent !== text) $("missing-text").textContent = text;
+  $("missing").hidden = !text;
+  $("missing").classList.toggle("late", !$("time-problem").hidden || !$("phone-problem").hidden);
+  $("summary").classList.toggle("ready", !text);
+}
+
+function showTimeProblem(show) {
+  $("time-problem").hidden = !show;
+  $("times").classList.toggle("invalid", show);
+}
+
+// Em telas baixas, traz o campo de telefone para a parte visível depois da escolha do horário.
+function revealPhone() {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!readPhone($("phone").value)) $("phone").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
+}
+
+// Aceita número com ou sem +55 e devolve "(11) 91234-5678", ou null se estiver incompleto.
+function readPhone(value) {
+  let digits = value.replace(/\D/g, "").replace(/^0+/, "");
+  if (digits.length > 11 && digits.startsWith("55")) digits = digits.slice(2);
+  if (!/^[1-9][1-9](9\d{8}|[2-8]\d{7})$/.test(digits)) return null;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, -4)}-${digits.slice(-4)}`;
+}
+
+function checkPhone() {
+  const phone = readPhone($("phone").value);
+  $("phone-problem").hidden = Boolean(phone);
+  $("phone-problem").textContent = phone ? "" : $("phone").value.trim()
+    ? "Confira o número: faltam ou sobram dígitos. Comece pelo DDD."
+    : "Digite seu telefone, começando pelo DDD.";
+  $("phone").setAttribute("aria-invalid", !phone);
+  if (phone) $("phone").removeAttribute("aria-describedby");
+  else $("phone").setAttribute("aria-describedby", "phone-problem");
+  return phone;
+}
+
+$("form").addEventListener("change", (event) => {
+  if (event.target.name === "day") {
+    day = WEEK.find((d) => d.id === event.target.value);
+    time = null;
+    showTimeProblem(false);
+    drawTimes();
+  } else if (event.target.name === "time") {
+    time = event.target.value;
+    showTimeProblem(false);
+    drawSummary();
+    revealPhone();
+  } else if (event.target.id === "phone") {
+    const phone = readPhone(event.target.value);
+    if (phone) event.target.value = phone;
+    if (event.target.value.trim()) checkPhone();
+    if (state === "preenchido") drawSummary();
+  }
+});
+$("phone").addEventListener("input", () => {
+  if (!$("phone-problem").hidden && readPhone($("phone").value)) checkPhone();
+  if (state === "preenchido") drawSummary();
+});
+
+$("form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (state !== "preenchido" || $("confirm").disabled) return;
+  const phone = checkPhone();
+  showTimeProblem(!time);
+  drawSummary();
+  if (!time) {
+    $("time-options").querySelector("input").focus({ preventScroll: true });
+    $("times").scrollIntoView({ block: "start" });
+    return;
+  }
+  if (!phone) return $("phone").focus();
+  $("confirm").disabled = true;
+  $("confirm").textContent = "Confirmando…";
+  setTimeout(() => {
+    $("confirm").disabled = false;
+    $("confirm").textContent = "Confirmar consulta";
+    $("done-when").innerHTML = whenHtml();
+    $("done-phone").textContent = phone;
+    $("booking-view").hidden = true;
+    $("done-view").hidden = false;
+    scrollTo(0, 0);
+    $("done-title").focus();
+  }, 700);
+});
+
+$("change").addEventListener("click", () => {
+  $("done-view").hidden = true;
+  $("booking-view").hidden = false;
+  scrollTo(0, 0);
+  $("day-options").querySelector(":checked").focus();
+});
+
+$("retry").addEventListener("click", () => {
+  const before = state;
+  $("message-check").hidden = true;
+  showState("carregando");
+  setTimeout(() => {
+    showState(before === "erro" ? "preenchido" : "vazio");
+    if (before === "erro") return $("day-options").querySelector(":checked").focus();
+    $("message-check").textContent = "Procuramos agora, às " + new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + ". Ainda não há horários.";
+    $("message-check").hidden = false;
+    $("retry").focus();
+  }, 900);
+});
+
+showState(state);
+</script>
+</body>
+</html>

@@ -12,6 +12,8 @@ import {
   loadWorkflows,
   selectSkillsContextual,
 } from "../packages/core/catalogs.js";
+import { getPromptTemplate } from "../adapters/capabilities.js";
+import { flows } from "../packages/core/flows.js";
 import { folder, plan } from "./helpers.js";
 
 type Case = {
@@ -105,6 +107,51 @@ describe("cada skill", () => {
       for (const s of stage.skills) expect(names).toContain(s);
     }
   });
+});
+
+// The process depends on these rules being spread over three skills.
+test("processo de design: cada passo está na skill responsável", () => {
+  const rules: Record<string, RegExp[]> = {
+    "frontend-design": [
+      /usuário, ação principal, aparelho e referências/,
+      /3 layouts com estruturas diferentes/,
+      /espere a pessoa escolher/,
+      /carregando, vazio, erro .*preenchido, em 1440 e 390 px/,
+      /carregue `design-system`/,
+      /carregue `visual-review`/,
+      /Ajuste pequeno segue só/,
+    ],
+    "design-system": [/paleta, até 2 famílias de fonte e uma escala de espaço/],
+    "visual-review": [
+      /4,5:1 \(3:1 em texto/,
+      /24×24 px/,
+      /foco visível/,
+      /subagente que não implementou/,
+      /hierarquia, contraste, equilíbrio, escala e agrupamento/,
+      /Máximo de 3 ciclos/,
+      /melhor versão, não a última/,
+      /Sem captura.*não afirme que revisou/,
+      /Sem subagente.*sem crítica independente/,
+    ],
+  };
+  for (const [name, list] of Object.entries(rules)) {
+    const body = loadSkill(name, []);
+    for (const rule of list) expect(body).toMatch(rule);
+    const meta = builtins.find((s) => s.name === name)!;
+    expect(body).toContain(`description: ${meta.description}\n`);
+  }
+});
+
+// Only frontend-design is selected for a new screen, so the other two are
+// reached through its text. The shared rules must allow that.
+test("comandos permitem carregar as skills que a selecionada pede", () => {
+  const files = ["pedidos.html"];
+  const goal = "Criar a tela de pedidos com lista e filtro";
+  expect(pick({ goal, files })).not.toContain("visual-review");
+  for (const flow of flows)
+    expect(getPromptTemplate(flow).text).toContain(
+      "apenas das selecionadas e das que elas mandarem carregar",
+    );
 });
 
 test("os exemplos dos guias de skill e agente funcionam como escritos", () => {

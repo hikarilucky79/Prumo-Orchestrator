@@ -91,6 +91,21 @@ Sem Docker o comando para e avisa. `--no-sandbox` roda os comandos direto no com
 
 Testado no Linux com Docker 29 e `node:24-alpine`. No Windows, os testes com Docker são pulados e o Docker Desktop não foi testado. Nenhum modelo real foi usado como implementador ou juiz: os testes usam scripts. Veja o formato completo e os limites na [referência](docs/API.md#loop).
 
+## Processo de design
+
+Em tela nova ou redesign, as skills `frontend-design`, `design-system` e `visual-review` pedem ao agente o problema por escrito, 3 rascunhos para você escolher, tokens, 4 estados em 1440 e 390 px, medição e crítica de um subagente que não implementou, em até 3 ciclos. Sem captura ou sem subagente, o agente deve declarar a limitação. São instruções: o Prumo não confere se foram seguidas.
+
+Teste de 2 de janeiro de 2027: 3 telas de exemplo, cada uma feita com as skills anteriores e com as atuais, nos 4 estados e nas 2 larguras (48 capturas).
+
+| Medida                                       | Anteriores | Atuais |
+| -------------------------------------------- | ---------: | -----: |
+| Textos abaixo de 4,5:1 (3:1 em texto grande) |          0 |      0 |
+| Alvos menores que 24×24 px                   |          0 |      0 |
+| Controles sem foco visível                   |          0 |      0 |
+| Capturas com rolagem lateral                 |          0 |      0 |
+
+Essas medidas não mostram diferença entre as duas versões das skills. Também não avaliam beleza: a escolha entre os pares é um voto cego que ainda não foi feito. Janelas abertas por clique, leitor de tela, aparelho físico, Firefox e Safari não foram testados. Capturas, medidor e limites estão em [benchmarks/design](https://github.com/hikarilucky79/Prumo-Orchestrator/tree/main/benchmarks/design).
+
 ## Tokens do loop
 
 O Prumo só conta o que o implementador e o juiz informam. `prumo metrics --model "nome do modelo"` reescreve o trecho entre os marcadores abaixo com a data, o modelo informado, o tamanho da amostra e as métricas do plano atual. O que não foi informado aparece como "não informado".

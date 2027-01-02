@@ -1,6 +1,6 @@
 ---
 name: visual-review
-description: Inspeciona telas renderizadas em busca de desalinhamento, hierarquia fraca, corte e inconsistência. Use após mudar interface; não use para implementar nem sem renderização.
+description: Mede e critica telas renderizadas em busca de contraste baixo, hierarquia fraca, corte e inconsistência. Use após mudar interface; não use para implementar nem sem renderização.
 ---
 
 # Visual Review
@@ -19,25 +19,30 @@ description: Inspeciona telas renderizadas em busca de desalinhamento, hierarqui
 
 ## Procedimento
 
-1. Capture cada tela em 1440 e 390 px.
-2. Confira se a informação principal aparece primeiro.
-3. Procure cortes, sobreposição, espaços desiguais e estilos fora do padrão.
-4. Repita com vazio, erro, carregando e texto longo.
-5. Anote tela, largura, problema e ajuste; corrija e capture de novo.
+Um ciclo são os passos 1 a 4 sobre uma versão. Máximo de 3 ciclos.
+
+1. Capture carregando, vazio, erro e preenchido em 1440 e 390 px. Guarde cada versão.
+2. Meça na tela renderizada: contraste 4,5:1 (3:1 em texto a partir de 24 px, ou 18,66 px em negrito), alvo mínimo de 24×24 px e foco visível com Tab em cada controle. Anote o que não deu para medir.
+3. Entregue só as capturas e o problema a um subagente que não implementou. Peça hierarquia, contraste, equilíbrio, escala e agrupamento, além de cortes e sobreposição.
+4. Cada problema cita estado, largura, elemento, gravidade e ajuste. Descarte o que não diz onde está.
+5. Sem problema grave nem falha medida, pare. Senão, corrija e abra outro ciclo.
+6. Fique com a melhor versão, não a última: menos falhas medidas, depois menos problemas graves; no empate, a mais antiga.
 
 ## Saídas
 
-- Lista de achados com a confirmação de cada correção.
+- Medições, achados por ciclo e a versão escolhida com o motivo.
 
 ## Critérios de aceitação
 
 - Nenhum texto essencial cortado.
-- Achados citam tela e largura.
+- Achados citam tela, largura e elemento.
+- Falhas restantes são declaradas.
 
 ## Tratamento de erros
 
-- **Sem renderização**: diga que só houve revisão estática de CSS e JSX.
+- **Sem captura**: diga que só houve revisão estática de CSS e JSX; não afirme que revisou a tela.
+- **Sem subagente disponível ou autorizado**: meça e declare "sem crítica independente"; não apresente a própria opinião como revisão.
 
 ## Exemplo
 
-`/pedidos` 390 px: botão "Exportar" fica fora da tela → passar para a linha abaixo do título. Recapturado: visível.
+`/pedidos`, preenchido, 390 px: botão "Exportar" fica fora da tela (grave) → passar para a linha abaixo do título. Ciclo 2: visível.

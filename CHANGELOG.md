@@ -7,6 +7,9 @@
 - `prumo loop TAREFA --trust`: cópia da tarefa em container Docker, juiz configurável em processo novo e loop de correção com parada por tentativas, falta de mudança ou orçamento.
 - Tokens do loop por tarefa, rodada e papel em `status` e na página Desempenho do painel.
 - `prumo metrics --model "nome"`: atualiza no `README.md` o bloco marcado com as métricas de tokens.
+- Processo de design em `frontend-design`, `design-system` e `visual-review`: problema, 3 rascunhos para escolha, tokens, 4 estados, medição e crítica independente em até 3 ciclos.
+- `benchmarks/design`: medidor de contraste, alvo mínimo e foco visível, e 3 telas de exemplo em pares A e B.
+- As regras comuns dos comandos permitem carregar as skills que a skill selecionada pedir.
 
 - Símbolos de Go: funções, métodos, structs e interfaces.
 - Monitoramento de `.dart`, `.lua`, `.luau`, `.s`, `go.mod`, `go.sum`, `go.work` e, em módulos Go, das pastas `build`, `out`, `target`, `dist` e `coverage`.
