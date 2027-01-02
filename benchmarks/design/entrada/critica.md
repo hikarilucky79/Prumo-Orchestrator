@@ -1,6 +1,6 @@
 # Crítica independente
 
-Dois ciclos, feitos por um agente que não implementou o app e recebeu só as capturas e o problema. O primeiro viu as 50 capturas. O segundo viu as 25 de 390 px e 8 de 1440 px. Fica a última versão: nenhuma falha medida e nenhum problema grave.
+Dois ciclos, feitos por um agente que não implementou o app e recebeu só as capturas e o problema. O primeiro viu as 50 capturas. O segundo viu as 25 de 390 px e 8 de 1440 px. Fica a última versão: nenhuma falha medida e nenhum problema grave conhecido em aberto.
 
 ## Medição
 
@@ -8,9 +8,9 @@ Dois ciclos, feitos por um agente que não implementou o app e recebeu só as ca
 | -------- | -------- | -------------- | ---------------- |
 | Ciclo 1  | 50       | 0              | 1                |
 | Ciclo 2  | 50       | 0              | 0                |
-| Entregue | 50       | 0              | não criticada    |
+| Entregue | 54       | 0              | não criticada    |
 
-A versão entregue recebeu, depois do ciclo 2, só os ajustes de texto e estilo marcados abaixo. Antes do ciclo 1, a medição achou um controle que recebia foco atrás da barra fixa do plano (390 e 1440 px), já corrigido.
+A versão entregue recebeu, depois do ciclo 2, os ajustes de texto e estilo marcados abaixo e, na auditoria final, duas telas: 26 (sessão terminou) e 27 (servidor fora do ar). Antes do ciclo 1, a medição achou um controle que recebia foco atrás da barra fixa do plano (390 e 1440 px), já corrigido.
 
 ## Ciclo 1: 1 grave, 10 médios, 4 leves
 

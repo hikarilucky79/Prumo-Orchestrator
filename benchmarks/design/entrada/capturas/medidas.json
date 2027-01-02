@@ -444,7 +444,7 @@
           "<button class=\"voltar\" data-acao=\"voltar\" data-measure=\"0\"><svg viewBox=\"0 0 24 ",
           "<input id=\"email\" name=\"email\" aria-describedby=\"email-erro\" type=\"email\" autoco",
           "<input id=\"senha\" name=\"senha\" aria-describedby=\"senha-erro senha-ajuda\" type=\"p",
-          "<button type=\"button\" class=\"link\" data-acao=\"ver\" aria-pressed=\"false\" data-mea",
+          "<button type=\"button\" class=\"link\" data-acao=\"ver\" data-measure=\"3\">Mostrar<span",
           "<input type=\"checkbox\" id=\"aceite\" name=\"aceite\" aria-describedby=\"aceite-erro\" ",
           "<button type=\"button\" class=\"link\" data-acao=\"politica\" data-measure=\"5\">Ler a p",
           "<button class=\"principal\" data-measure=\"6\">Criar conta</button>",
@@ -475,7 +475,7 @@
           "<button class=\"voltar\" data-acao=\"voltar\" data-measure=\"0\"><svg viewBox=\"0 0 24 ",
           "<input id=\"email\" name=\"email\" aria-describedby=\"email-erro\" type=\"email\" autoco",
           "<input id=\"senha\" name=\"senha\" aria-describedby=\"senha-erro senha-ajuda\" type=\"p",
-          "<button type=\"button\" class=\"link\" data-acao=\"ver\" aria-pressed=\"false\" data-mea",
+          "<button type=\"button\" class=\"link\" data-acao=\"ver\" data-measure=\"3\">Mostrar<span",
           "<input type=\"checkbox\" id=\"aceite\" name=\"aceite\" aria-describedby=\"aceite-erro\" ",
           "<button type=\"button\" class=\"link\" data-acao=\"politica\" data-measure=\"5\">Ler a p",
           "<button class=\"principal\" data-measure=\"6\">Criar conta</button>",
@@ -1067,6 +1067,90 @@
       "overflow": false,
       "focus": {
         "checked": 3,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "26-sessao-terminou",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 9,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 7,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "26-sessao-terminou",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 10,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 7,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "27-servidor-fora",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "27-servidor-fora",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
         "failures": [],
         "unreached": []
       }

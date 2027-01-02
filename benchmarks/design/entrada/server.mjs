@@ -84,8 +84,10 @@ export function criarServidor() {
       const link = links.get(corpo.chave);
       if (!link || link.ate < Date.now()) return [410, { erro: "link" }];
       if (String(corpo.senha ?? "").length < 8) return [400, { erro: "dados" }];
-      links.delete(corpo.chave);
       contas.get(link.email).senha = guardar(corpo.senha);
+      // A new password ends every older link and session of the account.
+      for (const [chave, outro] of links)
+        if (outro.email === link.email) links.delete(chave);
       for (const [id, email] of sessoes)
         if (email === link.email) sessoes.delete(id);
       return [200, { conta: entrar(link.email) }];
@@ -127,7 +129,8 @@ export function criarServidor() {
           );
         const [status, resposta] = rota(corpo, {
           conta: ver(sessoes.get(sessao)),
-          origem: `http://${req.headers.host}`,
+          // The Host header comes from the client and could be forged.
+          origem: `http://127.0.0.1:${server.address().port}`,
           entrar: (email) => {
             const id = randomBytes(24).toString("base64url");
             sessoes.set(id, email);

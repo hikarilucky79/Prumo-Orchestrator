@@ -31,6 +31,7 @@ node benchmarks/design/entrada/capture.mjs benchmarks/design/entrada/capturas
 
 - O servidor guarda tudo na memória, não limita tentativas de senha e não envia e-mail. Não use como base de um login real.
 - Criar conta com um e-mail usado revela que ele tem conta. É o preço de oferecer o login nesse momento.
+- Com o servidor fora do ar na abertura, quem tem conta vê a tela inicial com um aviso, não o próprio plano.
 - Depois de aberto, o app responde sem internet. Abrir a página do zero sem internet não funciona: não há service worker.
 - Uma resposta de luz vale para todas as plantas, e "Outra planta" não tem nome. Os intervalos são ilustrativos.
 - Testado só no Chromium, sem leitor de tela nem aparelho físico.

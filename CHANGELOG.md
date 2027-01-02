@@ -5,8 +5,8 @@
 ### Adicionado
 
 - `frontend-design` 2.2.0 cobre fluxos de entrada (welcome, perguntas, registro e login): uso de cada pergunta, uma por tela, conta depois do valor, mínimo de dados com aceite da política, cinco casos de falha e identidade própria.
-- Pedidos de onboarding, welcome, registro, login e "esqueci a senha" selecionam `frontend-design`. Antes, a maioria não selecionava.
-- `benchmarks/design/entrada`: app de exemplo com 25 telas e testes de e-mail já usado, senha errada, esqueci a senha, sem internet e app fechado no meio.
+- Pedidos de onboarding, welcome, "esqueci a senha" e registro ou login do app selecionam `frontend-design`. Antes, a maioria não selecionava. "Registro e login" sem citar app ou tela não seleciona, para não pegar pedidos só de backend.
+- `benchmarks/design/entrada`: app de exemplo com 27 telas e testes de e-mail já usado, senha errada, esqueci a senha, sem internet e app fechado no meio.
 
 ## 0.4.0 — 2027-01-02
 

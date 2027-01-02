@@ -42,6 +42,7 @@ let conta = null;
 let email = "";
 let retomou = false;
 let abertura = "carregando";
+let semServidor = false;
 
 // ---- Helpers ----
 
@@ -62,6 +63,8 @@ const nomes = (plantas) =>
   juntar(plantas.map((p, i) => (i ? p.nome.toLowerCase() : p.nome)));
 const comArtigo = (plantas) =>
   juntar(plantas.map((p) => `${p.artigo} ${p.nome.toLowerCase()}`));
+
+const iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 class Falha extends Error {
   constructor(tipo) {
@@ -111,6 +114,9 @@ function permitida(destino) {
 function mostrar(destino) {
   tela = permitida(destino);
   if (RETOMAVEIS.includes(tela)) guardar();
+  // A copy equal to the plan of the account must not outlive the session.
+  if (tela === "inicio" && iguais(conta?.respostas, respostas))
+    esquecerRespostas();
   desenhar();
 }
 function ir(destino, { volta, trocar } = {}) {
@@ -177,7 +183,7 @@ const opcao = (tipo, nome, o, marcada) =>
   `<label class="opcao"><input type="${tipo}" name="${nome}" value="${o.id}"${marcada ? " checked" : ""}><span>${o.nome}${o.ajuda ? `<small>${o.ajuda}</small>` : ""}</span></label>`;
 
 const campo = (id, rotulo, atributos, ajuda = "") =>
-  `<div class="campo"><label for="${id}">${rotulo}</label><div class="caixa"><input id="${id}" name="${id}" aria-describedby="${id}-erro${ajuda ? ` ${id}-ajuda` : ""}" ${atributos}>${id === "senha" ? '<button type="button" class="link" data-acao="ver" aria-pressed="false">Mostrar<span class="so-leitor"> senha</span></button>' : ""}</div>${ajuda ? `<p class="ajuda" id="${id}-ajuda">${ajuda}</p>` : ""}<p class="erro" id="${id}-erro"></p></div>`;
+  `<div class="campo"><label for="${id}">${rotulo}</label><div class="caixa"><input id="${id}" name="${id}" aria-describedby="${id}-erro${ajuda ? ` ${id}-ajuda` : ""}" ${atributos}>${id === "senha" ? '<button type="button" class="link" data-acao="ver">Mostrar<span class="so-leitor"> senha</span></button>' : ""}</div>${ajuda ? `<p class="ajuda" id="${id}-ajuda">${ajuda}</p>` : ""}<p class="erro" id="${id}-erro"></p></div>`;
 const campoEmail = () =>
   campo(
     "email",
@@ -250,7 +256,7 @@ const TELAS = {
       <p class="marca">Rega</p><img class="arte" src="plantas.svg" alt="" width="390" height="300">
       <h1 tabindex="-1">Saiba o dia certo de regar cada planta</h1>
       <p class="apoio">Responda até três perguntas e veja o seu plano. A conta fica para depois.</p>
-      <div class="rodape"><button class="principal" data-ir="plantas">Montar meu plano</button>
+      <div class="rodape">${semServidor ? aviso("Não deu para falar com o servidor. Você pode começar e criar a conta depois.") : ""}<button class="principal" data-ir="plantas">Montar meu plano</button>
       <button class="secundario" data-ir="entrar">Já tenho conta</button></div></div>`,
 
   plantas: () =>
@@ -355,10 +361,7 @@ const TELAS = {
         "Este plano ainda não está na sua conta.",
         botoes(["usar-novas", "Guardar na conta"]),
       );
-    else if (
-      completo(respostas) &&
-      JSON.stringify(respostas) !== JSON.stringify(r)
-    )
+    else if (completo(respostas) && !iguais(respostas, r))
       nota = aviso(
         `Este plano está na sua conta. Neste aparelho há outro: <strong>${valor("plantas").toLowerCase()}</strong>. Trocar substitui o plano da conta.`,
         botoes(
@@ -385,6 +388,7 @@ const ANTERIOR = {
 
 function desenhar({ foco = true } = {}) {
   app.dataset.tela = tela;
+  app.removeAttribute("data-ocupado");
   if (abertura === "carregando") {
     app.innerHTML = `<div class="tela espera"><p class="marca">Rega</p><p role="status">Abrindo…</p></div>`;
     return;
@@ -476,12 +480,14 @@ async function enviar(botao, textoEspera, acao) {
     await acao();
   } catch (e) {
     if (!(e instanceof Falha)) throw e;
+    // The person left this screen while waiting: there is nowhere to show it.
+    if (!botao.isConnected) return;
     botao.textContent = original;
     if (["internet", "servidor"].includes(e.tipo)) falhar(e.tipo, botao);
     else recusa(e.tipo);
   } finally {
     botao.removeAttribute("aria-disabled");
-    app.removeAttribute("data-ocupado");
+    if (botao.isConnected) app.removeAttribute("data-ocupado");
   }
 }
 function recusa(tipo) {
@@ -498,6 +504,12 @@ function recusa(tipo) {
     entrada("senha").focus();
   } else if (tipo === "link") {
     ir("vencido", { trocar: true });
+  } else if (tipo === "sessao") {
+    conta = null;
+    ir("entrar", { trocar: true });
+    entrada("falha").innerHTML = aviso(
+      "Sua sessão terminou. Entre de novo para guardar a mudança.",
+    );
   } else falhar("servidor");
 }
 
@@ -509,8 +521,6 @@ async function abrirConta(dados) {
     const corpo = { respostas };
     conta = (await api("PUT", "plano", corpo).catch(() => ({ conta }))).conta;
   }
-  if (JSON.stringify(conta.respostas) === JSON.stringify(respostas))
-    esquecerRespostas();
   ir("inicio", { trocar: true });
 }
 function esquecerRespostas() {
@@ -604,7 +614,8 @@ async function seguirOuGuardar() {
   try {
     conta = (await api("PUT", "plano", { respostas })).conta;
     esquecerRespostas();
-  } catch {
+  } catch (e) {
+    if (e.tipo === "sessao") return recusa("sessao");
     // The answers stay on the device and the notice offers to send them.
   }
   desenhar({ foco: false });
@@ -630,7 +641,6 @@ const ACOES = {
     const entrada = document.getElementById("senha");
     const mostra = entrada.type === "password";
     entrada.type = mostra ? "text" : "password";
-    botao.setAttribute("aria-pressed", String(mostra));
     botao.firstChild.textContent = mostra ? "Ocultar" : "Mostrar";
   },
   sair: (botao) =>
@@ -670,7 +680,8 @@ desenhar();
 try {
   conta = (await api("GET", "eu")).conta;
 } catch {
-  // Without a connection the questions and the saved plan still work.
+  // The questions and the plan kept on the device still work.
+  semServidor = true;
 }
 abertura = "pronta";
 if (chave) {

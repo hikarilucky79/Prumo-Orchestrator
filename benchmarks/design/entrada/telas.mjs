@@ -220,4 +220,22 @@ export const TELAS = [
       await page.getByText("Neste aparelho há outro").waitFor();
     },
   },
+  {
+    nome: "26-sessao-terminou",
+    async abrir(page) {
+      await passos.criar(page);
+      await page.context().clearCookies();
+      await page.getByRole("button", { name: "Mudar luz" }).click();
+      await page.getByRole("radio", { name: /^Sol direto/ }).check();
+      await botao(page, "Continuar");
+      await page.getByText("Sua sessão terminou.").waitFor();
+    },
+  },
+  {
+    nome: "27-servidor-fora",
+    antes: (page) =>
+      page.route("**/api/eu", (rota) => rota.fulfill({ status: 500 })),
+    abrir: (page) =>
+      page.getByText("Não deu para falar com o servidor.").waitFor(),
+  },
 ];

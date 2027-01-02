@@ -229,6 +229,36 @@
       "goal": "Registrar cada login no log de auditoria",
       "expect": [],
       "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Criar a entrada do app com registro e login",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Criar API de registro e login",
+      "expect": ["backend-development"],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Registrar o login do usuário no banco",
+      "expect": ["security-review"],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Adicionar endpoint de signup",
+      "expect": ["backend-development"],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Integrar o welcome email no backend",
+      "expect": ["backend-development"],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Melhorar a tela de login que chama a API",
+      "expect": ["frontend-design"],
+      "reject": ["debugging"]
     }
   ],
   "holdout": [

@@ -10,7 +10,7 @@ import { HOJE, TELAS } from "./telas.mjs";
 
 const LARGURAS = { 390: 844, 1440: 900 };
 // Answers the browser logs by itself when a case is refused on purpose.
-const ESPERADO = /status of (401|409|410)|ERR_INTERNET_DISCONNECTED/;
+const ESPERADO = /status of (401|409|410|500)|ERR_INTERNET_DISCONNECTED/;
 
 const saida = process.argv[2];
 if (!saida) throw Error("Uso: capture.mjs PASTA");

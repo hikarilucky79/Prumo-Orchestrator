@@ -400,6 +400,96 @@ test("depois de entrar, voltar não reabre as perguntas", async ({ page }) => {
   await heading(page, "Saiba o dia certo de regar cada planta");
 });
 
+test("sair da tela durante o envio não quebra a tela seguinte", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await contaDeOutroAparelho(page);
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route("**/api/conta", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/");
+  await passos.conta(page);
+  await passos.preencher(page, { aceite: true });
+  await press(page, "Criar conta");
+  await press(page, "Voltar");
+  await expect(
+    page.getByRole("button", { name: "Continuar sem conta" }),
+  ).toBeVisible();
+  const refused = page.waitForResponse("**/api/conta");
+  release();
+  await (await refused).finished();
+  await press(page, "Criar conta e guardar");
+  await heading(page, "Crie a conta para guardar o plano");
+  expect(errors).toEqual([]);
+});
+
+test("sair da conta não deixa o plano dela no aparelho", async ({ page }) => {
+  await page.goto("/");
+  await passos.criar(page);
+  await page.getByRole("button", { name: "Mudar luz" }).click();
+  await press(page, "Voltar");
+  await press(page, "Sair");
+  await heading(page, "Saiba o dia certo de regar cada planta");
+  expect(await kept(page)).not.toContain("samambaia");
+});
+
+test("sessão vencida pede para entrar e não perde a mudança", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await passos.criar(page);
+  await signOut(page);
+  await page.getByRole("button", { name: "Mudar luz" }).click();
+  await page.getByRole("radio", { name: /^Sol direto/ }).check();
+  await press(page, "Continuar");
+  await heading(page, "Entre na sua conta");
+  await expect(page.getByRole("alert")).toContainText("Sua sessão terminou");
+  await passos.preencher(page);
+  await press(page, "Entrar");
+  await press(page, "Trocar pelo deste aparelho");
+  await expect(page.getByText("a cada 2 dias")).toBeVisible();
+});
+
+test("link de senha: outro pedido não sobrevive à troca nem aceita Host alheio", async ({
+  page,
+  server,
+  baseURL,
+}) => {
+  await contaDeOutroAparelho(page);
+  const api = page.context().request;
+  const headers = { host: "mal.exemplo" };
+  const data = { email: EMAIL };
+  await api.post("/api/senha", { data, headers });
+  await api.post("/api/senha", { data });
+  const links = server.enviados.map((m) => new URL(m.link));
+  expect(links.map((l) => l.origin)).toEqual([baseURL, baseURL]);
+  const reset = async (link: URL) => {
+    const chave = link.searchParams.get("redefinir");
+    const senha = "outra-senha-boa";
+    const r = await api.post("/api/redefinir", { data: { chave, senha } });
+    return r.status();
+  };
+  expect(await reset(links[1]!)).toBe(200);
+  expect(await reset(links[0]!)).toBe(410);
+});
+
+test("servidor fora do ar na abertura: avisa e deixa começar", async ({
+  page,
+}) => {
+  await page.route("**/api/eu", (r) => r.fulfill({ status: 500 }));
+  await page.goto("/");
+  await expect(
+    page.getByText("Não deu para falar com o servidor."),
+  ).toBeVisible();
+  await passos.plano(page);
+  await heading(page, PLAN);
+});
+
 test("o caminho principal funciona só com o teclado", async ({ page }) => {
   const tabTo = async (name: string) => {
     for (let i = 0; i < 20; i++) {

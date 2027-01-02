@@ -142,11 +142,11 @@
       "menu",
       "onboarding",
       "welcome",
-      "boas-vindas",
       "entrada do app",
-      "registro e login",
-      "cadastro e login",
-      "signup",
+      "cadastro do app",
+      "login do app",
+      "login do aplicativo",
+      "signup flow",
       "esqueci a senha"
     ],
     "exclude": [
@@ -155,7 +155,8 @@
       "backend only",
       "onboarding de funcionários",
       "employee onboarding",
-      "log de auditoria"
+      "onboarding da api",
+      "welcome email"
     ],
     "dependencies": [],
     "conflicts": [],
