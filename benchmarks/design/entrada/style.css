@@ -319,7 +319,7 @@ input[type="radio"] {
 }
 .aceite [aria-invalid="true"]:not(:focus-visible) {
   outline: 2px solid var(--danger);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .link {
@@ -351,17 +351,18 @@ input[type="radio"] {
   color: var(--on-accent);
 }
 .principal[aria-disabled="true"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: progress;
 }
 .principal[aria-disabled="true"]::before {
-  display: inline-block;
   width: 18px;
   height: 18px;
   margin-right: var(--space-2);
   border: 3px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
-  vertical-align: -3px;
   content: "";
   animation: girar 0.9s linear infinite;
 }
@@ -371,7 +372,7 @@ input[type="radio"] {
   }
 }
 /* While a request runs, only the busy button remains as an action. */
-[data-ocupado] .secundario {
+[data-ocupado] .secundario:not([aria-disabled="true"]) {
   display: none;
 }
 [data-ocupado] .caixa {

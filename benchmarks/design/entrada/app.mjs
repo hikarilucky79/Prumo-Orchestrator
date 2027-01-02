@@ -226,7 +226,7 @@ function resumo(r) {
   };
 }
 // Nobody was asked about the last watering, so the plan never orders one.
-const ressalva = `<p class="apoio">Regue se a terra estiver seca ao toque. Se ainda estiver úmida, espere a próxima data.</p>`;
+const ressalva = `<p class="apoio">Regue se a terra estiver seca ao toque. Se ainda estiver úmida, confira de novo amanhã.</p>`;
 const lista = (regas) =>
   `<h2>Próximas regas</h2><ul class="regas">${regas
     .map(
@@ -266,7 +266,7 @@ const TELAS = {
     pergunta({
       titulo: "Quanta luz elas recebem?",
       ajuda:
-        "Com mais luz, a terra seca antes. Se variar, escolha a da maioria.",
+        "Com mais luz, a terra seca antes. Se variar, escolha a do lugar com menos luz.",
       opcoes: LUZES.map((l) =>
         opcao("radio", "luz", l, respostas.luz === l.id),
       ).join(""),
@@ -321,7 +321,7 @@ const TELAS = {
   enviado:
     () => `${topo()}<div class="tela"><h1 tabindex="-1">Confira o seu e-mail</h1>
       <p class="apoio">Se ${email ? `<strong>${esc(email)}</strong>` : "esse e-mail"} tiver conta, o link chega em alguns minutos e vale por 30 minutos. Veja também o spam.</p>
-      <div class="rodape"><div id="falha" role="alert"></div><button class="principal" data-acao="reenviar">Enviar de novo</button>
+      <div class="rodape"><div id="falha" role="alert"></div><button class="secundario" data-acao="reenviar">Enviar de novo</button>
       <button class="secundario" data-ir="esqueci">Usar outro e-mail</button></div></div>`,
 
   redefinir: () => `<form class="tela" novalidate><p class="marca">Rega</p>
@@ -360,7 +360,7 @@ const TELAS = {
       JSON.stringify(respostas) !== JSON.stringify(r)
     )
       nota = aviso(
-        `Este plano está na sua conta. Neste aparelho há outro: <strong>${valor("plantas").toLowerCase()}</strong>.`,
+        `Este plano está na sua conta. Neste aparelho há outro: <strong>${valor("plantas").toLowerCase()}</strong>. Trocar substitui o plano da conta.`,
         botoes(
           ["usar-novas", "Trocar pelo deste aparelho"],
           ["manter", "Manter o da conta"],

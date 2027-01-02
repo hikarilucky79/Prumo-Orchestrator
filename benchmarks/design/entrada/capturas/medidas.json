@@ -1,0 +1,1075 @@
+{
+  "failures": 0,
+  "results": [
+    {
+      "tela": "01-abrindo",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 2,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 0,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 0,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "01-abrindo",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 2,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 0,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 0,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "02-entrada",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 5,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "02-entrada",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 5,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "03-plantas",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 13,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 9,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "03-plantas",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 14,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 9,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "04-plantas-sem-escolha",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 14,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 9,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "04-plantas-sem-escolha",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 15,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 9,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "05-luz",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 14,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 6,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "05-luz",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 15,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 6,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "06-dia-opcional",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 19,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 12,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 5,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "06-dia-opcional",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 20,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 12,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 5,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "07-plano",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 29,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 6,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "07-plano",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 30,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 6,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "08-sem-conta",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 29,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "08-sem-conta",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 29,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "09-criar-conta",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 11,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 8,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "09-criar-conta",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 12,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 8,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "10-campos-com-erro",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 15,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 8,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "10-campos-com-erro",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 16,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 8,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "11-politica",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 20,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": [],
+        "atrasDoDialogo": [
+          "<button class=\"voltar\" data-acao=\"voltar\" data-measure=\"0\"><svg viewBox=\"0 0 24 ",
+          "<input id=\"email\" name=\"email\" aria-describedby=\"email-erro\" type=\"email\" autoco",
+          "<input id=\"senha\" name=\"senha\" aria-describedby=\"senha-erro senha-ajuda\" type=\"p",
+          "<button type=\"button\" class=\"link\" data-acao=\"ver\" aria-pressed=\"false\" data-mea",
+          "<input type=\"checkbox\" id=\"aceite\" name=\"aceite\" aria-describedby=\"aceite-erro\" ",
+          "<button type=\"button\" class=\"link\" data-acao=\"politica\" data-measure=\"5\">Ler a p",
+          "<button class=\"principal\" data-measure=\"6\">Criar conta</button>",
+          "<button type=\"button\" class=\"secundario\" data-ir=\"entrar\" data-measure=\"7\">Já te"
+        ]
+      }
+    },
+    {
+      "tela": "11-politica",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 21,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": [],
+        "atrasDoDialogo": [
+          "<button class=\"voltar\" data-acao=\"voltar\" data-measure=\"0\"><svg viewBox=\"0 0 24 ",
+          "<input id=\"email\" name=\"email\" aria-describedby=\"email-erro\" type=\"email\" autoco",
+          "<input id=\"senha\" name=\"senha\" aria-describedby=\"senha-erro senha-ajuda\" type=\"p",
+          "<button type=\"button\" class=\"link\" data-acao=\"ver\" aria-pressed=\"false\" data-mea",
+          "<input type=\"checkbox\" id=\"aceite\" name=\"aceite\" aria-describedby=\"aceite-erro\" ",
+          "<button type=\"button\" class=\"link\" data-acao=\"politica\" data-measure=\"5\">Ler a p",
+          "<button class=\"principal\" data-measure=\"6\">Criar conta</button>",
+          "<button type=\"button\" class=\"secundario\" data-ir=\"entrar\" data-measure=\"7\">Já te"
+        ]
+      }
+    },
+    {
+      "tela": "12-criando-conta",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 11,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 6,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "12-criando-conta",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 12,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 6,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "13-email-ja-usado",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 15,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 9,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "13-email-ja-usado",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 16,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 9,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "14-sem-internet",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 14,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 8,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "14-sem-internet",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 15,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 8,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "15-internet-voltou",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 14,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 8,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "15-internet-voltou",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 15,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 8,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "16-app-reaberto",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 21,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 13,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "16-app-reaberto",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 22,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 13,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "17-entrar",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 8,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 7,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "17-entrar",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 9,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 7,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "18-senha-errada",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 10,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 7,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "18-senha-errada",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 11,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 7,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "19-esqueci-a-senha",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 5,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 3,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 3,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "19-esqueci-a-senha",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 3,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 3,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "20-link-enviado",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 7,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 3,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 3,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "20-link-enviado",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 8,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 3,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 3,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "21-senha-nova",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 3,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 3,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "21-senha-nova",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 3,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 3,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "22-link-vencido",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 4,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "22-link-vencido",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 4,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "23-inicio",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 29,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "23-inicio",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 29,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "24-conta-sem-plano",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "24-conta-sem-plano",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "25-dois-planos",
+      "largura": 390,
+      "erros": [],
+      "contrast": {
+        "checked": 24,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 3,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 3,
+        "failures": [],
+        "unreached": []
+      }
+    },
+    {
+      "tela": "25-dois-planos",
+      "largura": 1440,
+      "erros": [],
+      "contrast": {
+        "checked": 24,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 3,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 3,
+        "failures": [],
+        "unreached": []
+      }
+    }
+  ]
+}
