@@ -2,5 +2,5 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prumo",
   "description": "Skills for evidence-based development workflows with Prumo Orchestrator",
-  "version": "0.2.0"
+  "version": "0.4.0"
 }
