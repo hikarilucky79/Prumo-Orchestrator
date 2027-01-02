@@ -12,6 +12,8 @@ import {
   loadWorkflows,
   selectSkillsContextual,
 } from "../packages/core/catalogs.js";
+import { getPromptTemplate } from "../adapters/capabilities.js";
+import { flows } from "../packages/core/flows.js";
 import { folder, plan } from "./helpers.js";
 
 type Case = {
@@ -138,6 +140,18 @@ test("processo de design: cada passo está na skill responsável", () => {
     const meta = builtins.find((s) => s.name === name)!;
     expect(body).toContain(`description: ${meta.description}\n`);
   }
+});
+
+// Only frontend-design is selected for a new screen, so the other two are
+// reached through its text. The shared rules must allow that.
+test("comandos permitem carregar as skills que a selecionada pede", () => {
+  const files = ["pedidos.html"];
+  const goal = "Criar a tela de pedidos com lista e filtro";
+  expect(pick({ goal, files })).not.toContain("visual-review");
+  for (const flow of flows)
+    expect(getPromptTemplate(flow).text).toContain(
+      "apenas das selecionadas e das que elas mandarem carregar",
+    );
 });
 
 test("os exemplos dos guias de skill e agente funcionam como escritos", () => {

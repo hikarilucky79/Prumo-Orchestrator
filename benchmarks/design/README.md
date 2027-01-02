@@ -34,5 +34,6 @@ Controles desativados e seus rótulos não entram na conta. Texto sobre imagem o
 
 - São 3 telas e uma pessoa votando: o resultado mostra uma preferência, não uma prova estatística.
 - Nesta comparação, um agente neutro escolheu os rascunhos no lugar da pessoa, para o voto continuar cego. No uso normal, a pessoa escolhe.
+- Os agentes receberam os textos das três skills diretamente. O caminho completo, do comando do Prumo até a crítica, não foi exercitado.
 - As medidas cobrem os quatro estados iniciais. Janelas e mensagens abertas por clique não foram medidas aqui.
 - Nada foi testado com leitor de tela, aparelho físico, Firefox ou Safari.
