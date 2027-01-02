@@ -12,7 +12,7 @@
 1. Confira o arquivo. O resultado deve ser igual ao conteúdo do `.sha256`:
 
    ```powershell
-   (Get-FileHash .\prumo-orchestrator-0.2.0.zip).Hash
+   (Get-FileHash .\prumo-orchestrator-0.4.0.zip).Hash
    ```
 
 2. Extraia para uma pasta definitiva, por exemplo `C:\Ferramentas`. O atalho aponta para ela.

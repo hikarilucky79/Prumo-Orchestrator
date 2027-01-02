@@ -1,0 +1,67 @@
+name: pacote
+
+# The archive and its installation test only run on Windows. A manual run on
+# main with "rascunho" creates a draft release; publishing it is left to a person.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - package.json
+      - pnpm-lock.yaml
+      - scripts/**
+  workflow_dispatch:
+    inputs:
+      rascunho:
+        description: Criar um release em rascunho com o pacote
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pacote:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      # Builds, archives, then installs the archive and uses it.
+      - run: pnpm package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacote
+          path: release/
+          if-no-files-found: error
+
+  rascunho:
+    needs: pacote
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pacote
+          path: release
+      - run: sha256sum -c ./*.sha256
+        working-directory: release
+      - name: Criar o release em rascunho
+        if: github.event_name == 'workflow_dispatch' && inputs.rascunho && github.ref == 'refs/heads/main'
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          archive=$(ls prumo-orchestrator-*.zip)
+          version=${archive#prumo-orchestrator-}
+          version=${version%.zip}
+          gh release create "v$version" "$archive" "$archive.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "Prumo $version" \
+            --notes "Veja o CHANGELOG.md. Requer Windows 10 ou 11 e Node.js 24.12+ ou 26."

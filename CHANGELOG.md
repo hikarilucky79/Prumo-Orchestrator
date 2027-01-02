@@ -1,9 +1,10 @@
 # Mudanças
 
-## Não lançado
+## 0.4.0 — 2027-01-02
 
 ### Adicionado
 
+- Workflow `pacote`: gera e testa o pacote no Windows e, a pedido, cria um release em rascunho.
 - `prumo loop TAREFA --trust`: cópia da tarefa em container Docker, juiz configurável em processo novo e loop de correção com parada por tentativas, falta de mudança ou orçamento.
 - Tokens do loop por tarefa, rodada e papel em `status` e na página Desempenho do painel.
 - `prumo metrics --model "nome"`: atualiza no `README.md` o bloco marcado com as métricas de tokens.

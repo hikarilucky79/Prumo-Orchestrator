@@ -104,7 +104,11 @@ Teste de 2 de janeiro de 2027: 3 telas de exemplo, cada uma feita com as skills 
 | Controles sem foco visível                   |          0 |      0 |
 | Capturas com rolagem lateral                 |          0 |      0 |
 
-Essas medidas não mostram diferença entre as duas versões das skills. Também não avaliam beleza: a escolha entre os pares é um voto cego que ainda não foi feito. Janelas abertas por clique, leitor de tela, aparelho físico, Firefox e Safari não foram testados. Capturas, medidor e limites estão em [benchmarks/design](https://github.com/hikarilucky79/Prumo-Orchestrator/tree/main/benchmarks/design).
+Essas medidas não mostram diferença entre as duas versões das skills.
+
+No voto cego, o autor do pedido preferiu a tela feita com as skills atuais nas 3 telas. É a preferência de uma pessoa, não prova de que o resultado será melhor em outros projetos. O sorteio também colocou a versão atual como B nas três, então o voto não exclui uma preferência pela posição.
+
+Janelas abertas por clique, leitor de tela, aparelho físico, Firefox e Safari não foram testados. Capturas, medidor e limites estão em [benchmarks/design](https://github.com/hikarilucky79/Prumo-Orchestrator/tree/main/benchmarks/design).
 
 ## Tokens do loop
 
