@@ -32,7 +32,7 @@ export const passos = {
   },
   async conta(page) {
     await passos.plano(page);
-    await botao(page, "Guardar meu plano");
+    await botao(page, "Criar conta e guardar");
   },
   async preencher(page, { email = EMAIL, senha = SENHA, aceite } = {}) {
     await page.getByLabel("E-mail").fill(email);
@@ -103,7 +103,7 @@ export const TELAS = [
     nome: "08-sem-conta",
     async abrir(page) {
       await passos.plano(page);
-      await botao(page, "Agora não");
+      await botao(page, "Continuar sem conta");
     },
   },
   { nome: "09-criar-conta", abrir: passos.conta },
@@ -217,7 +217,7 @@ export const TELAS = [
       await botao(page, "Já tenho conta");
       await passos.preencher(page);
       await botao(page, "Entrar");
-      await page.getByText("Há respostas novas neste aparelho.").waitFor();
+      await page.getByText("Neste aparelho há outro").waitFor();
     },
   },
 ];

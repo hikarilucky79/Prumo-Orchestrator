@@ -4,6 +4,7 @@ import {
   PLANTAS,
   VAZIO,
   agenda,
+  comDiaFixo,
   completo,
   diaImporta,
   limpar,
@@ -87,8 +88,8 @@ async function api(metodo, rota, corpo) {
 
 // ---- Navigation ----
 
-const perguntas = () =>
-  diaImporta(respostas) ? ["plantas", "luz", "dia"] : ["plantas", "luz"];
+const perguntas = (r = respostas) =>
+  diaImporta(r) ? ["plantas", "luz", "dia"] : ["plantas", "luz"];
 
 /** Sends the person to the first missing answer instead of a broken screen. */
 function permitida(destino) {
@@ -102,6 +103,7 @@ function permitida(destino) {
   if (exige >= 2 && !respostas.luz) return "luz";
   if (destino === "dia" && !diaImporta(respostas)) return "plano";
   if (destino === "inicio" && !conta && !completo(respostas)) return "entrada";
+  if (destino === "enviado" && !email) return "esqueci";
   if (["entrada", "conta", "entrar"].includes(destino) && conta)
     return "inicio";
   return destino;
@@ -141,22 +143,21 @@ function progresso() {
     .join("")}</div><p class="conta-passos">${n} de ${lista.length}</p>`;
 }
 
-function valor(campo) {
+function valor(campo, r = respostas) {
   if (campo === "plantas")
-    return nomes(PLANTAS.filter((p) => respostas.plantas.includes(p.id)));
-  if (campo === "luz")
-    return LUZES.find((l) => l.id === respostas.luz)?.nome ?? "";
-  return DIAS.find((d) => d.id === respostas.dia)?.nome ?? "Qualquer dia";
+    return nomes(PLANTAS.filter((p) => r.plantas.includes(p.id)));
+  if (campo === "luz") return LUZES.find((l) => l.id === r.luz)?.nome ?? "";
+  return DIAS.find((d) => d.id === r.dia)?.nome ?? "Qualquer dia";
 }
 const ROTULOS = { plantas: "Plantas", luz: "Luz", dia: "Melhor dia" };
 
 /** Answers already given, each with its own way back. */
-function ficha(campos) {
+function ficha(campos, r) {
   if (!campos.length) return "";
   return `<dl class="ficha">${campos
     .map(
       (c) =>
-        `<div><dt>${ROTULOS[c]}</dt><dd>${esc(valor(c))}</dd><dd class="mudar"><button class="link" data-mudar="${c}">Mudar<span class="so-leitor"> ${ROTULOS[c].toLowerCase()}</span></button></dd></div>`,
+        `<div><dt>${ROTULOS[c]}</dt><dd>${esc(valor(c, r))}</dd><dd class="mudar"><button class="link" data-mudar="${c}">Mudar<span class="so-leitor"> ${ROTULOS[c].toLowerCase()}</span></button></dd></div>`,
     )
     .join("")}</dl>`;
 }
@@ -191,12 +192,18 @@ const campoSenha = (nova, rotulo = nova ? "Crie uma senha" : "Senha") =>
     nova ? "Use 8 caracteres ou mais." : "",
   );
 
-const pergunta = ({ titulo, ajuda, opcoes, grade = "", pular = "" }) => {
+const pergunta = ({
+  titulo,
+  ajuda,
+  opcoes,
+  grade = "",
+  botao = "Continuar",
+}) => {
   const anteriores = perguntas().slice(0, perguntas().indexOf(tela));
   return `${topo(progresso())}${avisoRetomada()}${ficha(anteriores)}
     <form class="tela" novalidate><fieldset aria-describedby="ajuda erro-pergunta"><legend><h1 tabindex="-1">${titulo}</h1></legend>
-    <p class="ajuda" id="ajuda">${ajuda}</p><div class="opcoes ${grade}">${opcoes}</div></fieldset>
-    <div class="rodape"><p class="erro" id="erro-pergunta"></p><button class="principal">Continuar</button>${pular}</div></form>`;
+    <p class="ajuda" id="ajuda">${ajuda}</p><p class="erro" id="erro-pergunta"></p><div class="opcoes ${grade}">${opcoes}</div></fieldset>
+    <div class="rodape"><button class="principal">${botao}</button></div></form>`;
 };
 
 // ---- Dates ----
@@ -213,11 +220,13 @@ function resumo(r) {
   return {
     titulo:
       primeira.n === 0
-        ? `Hoje, regue ${quais}`
-        : `${quando(primeira)}, regue ${quais}`,
+        ? `Hoje, confira ${quais}`
+        : `${quando(primeira)}, confira ${quais}`,
     proximas: regas.slice(1, 5),
   };
 }
+// Nobody was asked about the last watering, so the plan never orders one.
+const ressalva = `<p class="apoio">Regue se a terra estiver seca ao toque. Se ainda estiver úmida, espere a próxima data.</p>`;
 const lista = (regas) =>
   `<h2>Próximas regas</h2><ul class="regas">${regas
     .map(
@@ -256,7 +265,8 @@ const TELAS = {
   luz: () =>
     pergunta({
       titulo: "Quanta luz elas recebem?",
-      ajuda: "Com mais luz, a terra seca antes.",
+      ajuda:
+        "Com mais luz, a terra seca antes. Se variar, escolha a da maioria.",
       opcoes: LUZES.map((l) =>
         opcao("radio", "luz", l, respostas.luz === l.id),
       ).join(""),
@@ -265,21 +275,25 @@ const TELAS = {
   dia: () =>
     pergunta({
       titulo: "Que dia é melhor para você?",
-      ajuda:
-        "Opcional. Vale para as plantas regadas uma vez por semana ou menos.",
+      ajuda: `Opcional. Só muda o dia d${juntar(
+        comDiaFixo(respostas).map((p) => `${p.artigo} ${p.nome.toLowerCase()}`),
+      )
+        .replaceAll(" e ", " e d")
+        .replaceAll(", ", ", d")}.`,
       grade: "dias",
-      opcoes: DIAS.map((d) =>
-        opcao("radio", "dia", d, respostas.dia === d.id),
-      ).join(""),
-      pular: `<button type="button" class="secundario" data-acao="pular">Pular</button>`,
+      opcoes:
+        DIAS.map((d) => opcao("radio", "dia", d, respostas.dia === d.id)).join(
+          "",
+        ) + opcao("radio", "dia", { id: "", nome: "Tanto faz" }),
+      botao: respostas.dia === null ? "Pular" : "Continuar",
     }),
 
   plano: () => {
     const { titulo, proximas } = resumo(respostas);
-    return `${topo()}${avisoRetomada()}<div class="tela"><h1 tabindex="-1">${titulo}</h1>
+    return `${topo()}${avisoRetomada()}<div class="tela"><h1 tabindex="-1">${titulo}</h1>${ressalva}
       ${lista(proximas)}${intervalos(respostas)}<h2>Suas respostas</h2>${ficha(perguntas())}
-      <div class="rodape"><button class="principal" data-ir="conta">Guardar meu plano</button>
-      <button class="secundario" data-ir="inicio">Agora não</button></div></div>`;
+      <div class="rodape"><button class="principal" data-ir="conta">Criar conta e guardar</button>
+      <button class="secundario" data-ir="inicio">Continuar sem conta</button></div></div>`;
   },
 
   conta: () => `${topo()}${avisoRetomada()}<form class="tela" novalidate>
@@ -307,7 +321,7 @@ const TELAS = {
   enviado:
     () => `${topo()}<div class="tela"><h1 tabindex="-1">Confira o seu e-mail</h1>
       <p class="apoio">Se ${email ? `<strong>${esc(email)}</strong>` : "esse e-mail"} tiver conta, o link chega em alguns minutos e vale por 30 minutos. Veja também o spam.</p>
-      <div class="rodape"><button class="principal" data-ir="entrar">Voltar para entrar</button>
+      <div class="rodape"><div id="falha" role="alert"></div><button class="principal" data-acao="reenviar">Enviar de novo</button>
       <button class="secundario" data-ir="esqueci">Usar outro e-mail</button></div></div>`,
 
   redefinir: () => `<form class="tela" novalidate><p class="marca">Rega</p>
@@ -326,8 +340,8 @@ const TELAS = {
       : "";
     if (!completo(r))
       return `<div class="tela"><p class="marca">Rega</p><h1 tabindex="-1">Você ainda não tem um plano</h1>
-        <p class="apoio">Conte quais são as suas plantas e veja os dias de rega.</p>${sair}
-        <div class="rodape"><button class="principal" data-ir="plantas">Montar meu plano</button></div></div>`;
+        <p class="apoio">Conte quais são as suas plantas e veja os dias de rega.</p>
+        <div class="rodape"><button class="principal" data-ir="plantas">Montar meu plano</button></div>${sair}</div>`;
     const botoes = (...lista) =>
       `<div class="escolha">${lista.map(([acao, texto]) => `<button class="link" data-acao="${acao}">${texto}</button>`).join("")}</div><div id="falha" role="alert"></div>`;
     let nota = "";
@@ -346,13 +360,16 @@ const TELAS = {
       JSON.stringify(respostas) !== JSON.stringify(r)
     )
       nota = aviso(
-        "Este é o plano da sua conta. Há respostas novas neste aparelho.",
-        botoes(["usar-novas", "Usar as novas"], ["manter", "Manter este"]),
+        `Este plano está na sua conta. Neste aparelho há outro: <strong>${valor("plantas").toLowerCase()}</strong>.`,
+        botoes(
+          ["usar-novas", "Trocar pelo deste aparelho"],
+          ["manter", "Manter o da conta"],
+        ),
       );
     const { titulo, proximas } = resumo(r);
-    return `<div class="tela"><p class="marca">Rega</p><h1 tabindex="-1">${titulo}</h1>
+    return `<div class="tela"><p class="marca">Rega</p><h1 tabindex="-1">${titulo}</h1>${ressalva}
       ${nota}
-      ${lista(proximas)}${intervalos(r)}${conta ? "" : `<h2>Suas respostas</h2>${ficha(perguntas())}`}${sair}</div>`;
+      ${lista(proximas)}${intervalos(r)}${nota && conta ? "" : `<h2>Suas respostas</h2>${ficha(perguntas(r), r)}`}${sair}</div>`;
   },
 };
 const ANTERIOR = {
@@ -454,6 +471,7 @@ async function enviar(botao, textoEspera, acao) {
   // aria-disabled keeps the focus, which `disabled` would drop.
   botao.setAttribute("aria-disabled", "true");
   botao.textContent = textoEspera;
+  app.toggleAttribute("data-ocupado", true);
   try {
     await acao();
   } catch (e) {
@@ -463,6 +481,7 @@ async function enviar(botao, textoEspera, acao) {
     else recusa(e.tipo);
   } finally {
     botao.removeAttribute("aria-disabled");
+    app.removeAttribute("data-ocupado");
   }
 }
 function recusa(tipo) {
@@ -546,8 +565,10 @@ app.addEventListener("change", ({ target }) => {
       (i) => i.value,
     );
   else if (target.name === "luz") respostas.luz = target.value;
-  else if (target.name === "dia") respostas.dia = Number(target.value);
-  else return;
+  else if (target.name === "dia") {
+    respostas.dia = target.value === "" ? null : Number(target.value);
+    app.querySelector(".principal").textContent = "Continuar";
+  } else return;
   respostas = limpar(respostas);
   guardar();
   document.getElementById("erro-pergunta").textContent = "";
@@ -568,7 +589,6 @@ app.addEventListener("submit", async (evento) => {
   const falta = {
     plantas: !respostas.plantas.length && "Marque ao menos uma planta.",
     luz: !respostas.luz && "Escolha a opção mais próxima.",
-    dia: respostas.dia === null && "Escolha um dia ou toque em Pular.",
   }[tela];
   if (!falta) return seguirOuGuardar();
   const alvo = document.getElementById("erro-pergunta");
@@ -577,16 +597,15 @@ app.addEventListener("submit", async (evento) => {
   form.querySelector("input").focus();
 });
 
-/** Signed in without a plan: the answers go straight to the account. */
+/** Signed in: the answers go straight to the account. */
 async function seguirOuGuardar() {
   seguir();
-  if (tela !== "inicio" || !conta || conta.respostas) return;
+  if (tela !== "inicio" || !conta || !completo(respostas)) return;
   try {
     conta = (await api("PUT", "plano", { respostas })).conta;
     esquecerRespostas();
   } catch {
-    // The answers stay on the device and are sent on the next sign-in.
-    conta = { ...conta, respostas: null };
+    // The answers stay on the device and the notice offers to send them.
   }
   desenhar({ foco: false });
 }
@@ -597,11 +616,14 @@ const ACOES = {
     esquecerRespostas();
     ir("entrada", { trocar: true });
   },
-  pular: () => {
-    respostas.dia = null;
-    guardar();
-    seguirOuGuardar();
-  },
+  reenviar: (botao) =>
+    enviar(botao, "Enviando…", async () => {
+      await api("POST", "senha", { email });
+      botao.textContent = "Enviar de novo";
+      document.getElementById("falha").innerHTML = aviso(
+        "Enviamos outro link.",
+      );
+    }),
   criar: () => ir(completo(respostas) ? "conta" : "plantas"),
   politica: () => document.getElementById("politica").showModal(),
   ver: (botao) => {
@@ -635,8 +657,11 @@ app.addEventListener("click", ({ target }) => {
   const digitado = document.getElementById("email");
   if (digitado) email = digitado.value.trim();
   if (destino) ir(destino);
-  else if (mudar) ir(mudar, { volta: tela });
-  else if (acao) ACOES[acao](botao);
+  else if (mudar) {
+    // Editing the plan of the account starts from a copy of it.
+    if (conta?.respostas) respostas = limpar(conta.respostas);
+    ir(mudar, { volta: tela });
+  } else if (acao) ACOES[acao](botao);
 });
 
 // ---- Opening ----

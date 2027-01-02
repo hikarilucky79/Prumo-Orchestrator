@@ -42,12 +42,17 @@ async function capturar({ tela, largura }) {
     await page.goto("/", { waitUntil: "commit" });
     await tela.abrir(page, app);
     await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => scrollTo(0, 0));
+    // The window takes the height of the page, so that a fixed bar appears at
+    // the end of the picture and not over the text. Measures use the real one.
+    const altura = await page.evaluate(
+      () => document.documentElement.scrollHeight,
+    );
+    await page.setViewportSize({ width: largura, height: altura });
     await page.screenshot({
       path: join(saida, `${tela.nome}-${largura}.png`),
-      fullPage: true,
       animations: "disabled",
     });
+    await page.setViewportSize({ width: largura, height: LARGURAS[largura] });
     await page.bringToFront();
     const medida = await measure(page, helper);
     // Behind an open dialog the page must be out of reach. It is listed apart.

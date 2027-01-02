@@ -308,11 +308,18 @@ input[type="radio"] {
   color: var(--danger);
   font-weight: 700;
 }
-.campo .erro:not(:empty) {
-  margin-top: var(--space-1);
+.erro:not(:empty) {
+  margin-top: var(--space-3);
 }
-.rodape .erro:not(:empty) {
-  margin-bottom: var(--space-3);
+.erro .link {
+  color: var(--text);
+}
+.campo:has(.erro:not(:empty)) .ajuda {
+  display: none;
+}
+.aceite [aria-invalid="true"]:not(:focus-visible) {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
 }
 
 .link {
@@ -346,13 +353,44 @@ input[type="radio"] {
 .principal[aria-disabled="true"] {
   cursor: progress;
 }
+.principal[aria-disabled="true"]::before {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-right: var(--space-2);
+  border: 3px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: -3px;
+  content: "";
+  animation: girar 0.9s linear infinite;
+}
+@keyframes girar {
+  to {
+    rotate: 1turn;
+  }
+}
+/* While a request runs, only the busy button remains as an action. */
+[data-ocupado] .secundario {
+  display: none;
+}
+[data-ocupado] .caixa {
+  background: var(--surface-muted);
+}
 .secundario {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
+  border: 1.5px solid var(--line-strong);
   background: none;
 }
 .rodape {
   margin-top: auto;
   padding-top: var(--space-6);
+}
+/* Next to the fields, the button stays visible above the keyboard. */
+form:not(:has(fieldset)) .rodape,
+:is([data-tela="enviado"], [data-tela="vencido"], [data-tela="inicio"])
+  .rodape {
+  margin-top: 0;
 }
 
 /* The plan is long: its actions stay in reach while it scrolls. */
@@ -382,7 +420,7 @@ html:has([data-tela="plano"]) {
   border-radius: var(--radius);
   background: var(--surface-muted);
 }
-h1 + .aviso {
+.apoio + .aviso {
   margin: var(--space-4) 0 0;
 }
 .aviso.grave {
@@ -392,7 +430,8 @@ h1 + .aviso {
 }
 .escolha {
   display: flex;
-  gap: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
 }
 .regas {
   margin-top: var(--space-2);
@@ -480,14 +519,27 @@ dialog .principal {
   main .marca {
     display: none;
   }
-  .espera .marca {
-    display: block;
+  [data-tela="entrada"],
+  main:has(.espera) {
+    justify-content: center;
   }
   .rodape {
     margin-top: 0;
     padding-top: var(--space-8);
   }
+  [data-tela="plano"] .rodape {
+    position: static;
+    margin-inline: 0;
+    padding: 0;
+    border: 0;
+  }
   .tela {
     flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .principal::before {
+    animation: none !important;
   }
 }

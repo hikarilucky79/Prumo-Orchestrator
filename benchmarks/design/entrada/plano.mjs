@@ -69,11 +69,9 @@ export function intervalo(planta, luz) {
 const escolhidas = (r) => PLANTAS.filter((p) => r.plantas.includes(p.id));
 
 /** The preferred day only moves plants watered about once a week or less. */
-export function diaImporta(r) {
-  if (!r.plantas.length) return true;
-  const luz = r.luz ?? "pouca";
-  return escolhidas(r).some((p) => intervalo(p, luz) >= 6);
-}
+export const comDiaFixo = (r) =>
+  escolhidas(r).filter((p) => intervalo(p, r.luz ?? "pouca") >= 6);
+export const diaImporta = (r) => !r.plantas.length || comDiaFixo(r).length > 0;
 
 const maisDias = (data, n) =>
   new Date(data.getFullYear(), data.getMonth(), data.getDate() + n);

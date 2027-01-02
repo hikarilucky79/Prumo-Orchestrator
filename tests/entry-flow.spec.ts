@@ -36,7 +36,7 @@ const kept = (page: Page) =>
     JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href]),
   );
 const signOut = (page: Page) => page.context().clearCookies();
-const PLAN = "Hoje, regue a samambaia";
+const PLAN = "Hoje, confira a samambaia";
 
 test("e-mail já usado: oferece entrar e não perde as respostas", async ({
   page,
@@ -76,12 +76,12 @@ test("conta que já tem plano: a pessoa escolhe entre os dois", async ({
   await press(page, "Já tenho conta");
   await passos.preencher(page);
   await press(page, "Entrar");
-  await heading(page, "Hoje, regue a orquídea");
-  await press(page, "Usar as novas");
+  await heading(page, "Hoje, confira a orquídea");
+  await press(page, "Trocar pelo deste aparelho");
   await heading(page, PLAN);
   await page.reload();
   await heading(page, PLAN);
-  await expect(page.getByText("Há respostas novas")).toHaveCount(0);
+  await expect(page.getByText("Neste aparelho há outro")).toHaveCount(0);
 });
 
 test("senha errada: mantém o e-mail, limpa a senha e deixa tentar", async ({
@@ -128,6 +128,8 @@ test("esqueci a senha: link cria outra senha e vale uma vez", async ({
   await heading(page, "Confira o seu e-mail");
   expect(server.enviados).toEqual([]);
 
+  await press(page, "Enviar de novo");
+  await expect(page.getByRole("alert")).toContainText("Enviamos outro link");
   await press(page, "Usar outro e-mail");
   await page.getByLabel("E-mail").fill(EMAIL);
   await press(page, "Enviar link");
@@ -224,7 +226,7 @@ test("app fechado no meio: volta à mesma tela e nunca grava a senha", async ({
   await expect(page.getByRole("alert")).toContainText("servidor");
   await press(page, "Voltar");
   await heading(page, PLAN);
-  await press(page, "Guardar meu plano");
+  await press(page, "Criar conta e guardar");
   await heading(page, "Crie a conta para guardar o plano");
   const all = writes.join() + (await kept(page));
   expect(all).toContain("samambaia");
@@ -300,13 +302,15 @@ test("perguntas: uma por tela, progresso, voltar, mudar e pular", async ({
   await press(page, "Continuar");
   await press(page, "Continuar");
   await press(page, "Pular");
-  await heading(page, "Hoje, regue a jiboia");
+  await heading(page, "Hoje, confira a jiboia");
   await expect(page.getByText("Qualquer dia")).toBeVisible();
+  // Nobody was asked about the last watering, so the plan is not an order.
+  await expect(page.getByText(/Regue se a terra estiver seca/)).toBeVisible();
 
   await page.getByRole("button", { name: "Mudar luz" }).click();
   await page.getByLabel("Pouca luz").check();
   await press(page, "Continuar");
-  await heading(page, "Hoje, regue a jiboia");
+  await heading(page, "Hoje, confira a jiboia");
   await expect(page.getByText("a cada 10 dias")).toBeVisible();
 });
 
@@ -318,7 +322,7 @@ test("pergunta que não muda o plano não aparece", async ({ page }) => {
   await press(page, "Continuar");
   await page.getByLabel("Claridade").check();
   await press(page, "Continuar");
-  await heading(page, "Hoje, regue o manjericão");
+  await heading(page, "Hoje, confira o manjericão");
   await expect(page.getByText("Melhor dia")).toHaveCount(0);
 });
 
@@ -335,7 +339,7 @@ test("conta: depois do plano, com o mínimo de dados e aceite obrigatório", asy
   ).toBeVisible();
   await passos.plano(page);
   await heading(page, PLAN);
-  await press(page, "Guardar meu plano");
+  await press(page, "Criar conta e guardar");
   await expect(page.locator("form input")).toHaveCount(3);
   const consent = page.getByRole("checkbox");
   await expect(consent).not.toBeChecked();
@@ -364,12 +368,25 @@ test("conta: depois do plano, com o mínimo de dados e aceite obrigatório", asy
 test("sem conta o plano continua no aparelho", async ({ page }) => {
   await page.goto("/");
   await passos.plano(page);
-  await press(page, "Agora não");
+  await press(page, "Continuar sem conta");
   await expect(
     page.getByText("Seu plano está só neste aparelho."),
   ).toBeVisible();
   await page.goto("/");
   await heading(page, PLAN);
+});
+
+test("quem tem conta muda uma resposta e o plano é salvo", async ({ page }) => {
+  await page.goto("/");
+  await passos.criar(page);
+  await page.getByRole("button", { name: "Mudar luz" }).click();
+  await page.getByRole("radio", { name: /^Sol direto/ }).check();
+  await press(page, "Continuar");
+  await expect(page.getByText("a cada 2 dias")).toBeVisible();
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(page.getByText("a cada 2 dias")).toBeVisible();
+  await expect(page.getByText(EMAIL)).toBeVisible();
 });
 
 test("depois de entrar, voltar não reabre as perguntas", async ({ page }) => {
@@ -415,7 +432,7 @@ test("o caminho principal funciona só com o teclado", async ({ page }) => {
   await expect(page.getByLabel("Claridade")).toBeChecked();
   await page.keyboard.press("Enter");
   await expect(title).toHaveText(PLAN);
-  await tabTo("Guardar meu plano");
+  await tabTo("Criar conta e guardar");
   await page.keyboard.press("Enter");
   await tabTo("E-mail");
   await page.keyboard.type(EMAIL);
