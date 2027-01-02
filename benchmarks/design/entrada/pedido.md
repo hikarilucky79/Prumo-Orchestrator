@@ -26,3 +26,12 @@ App fictício para testar as regras de fluxo de entrada da skill `frontend-desig
 - Pedida depois do plano, para guardar e abrir em outro aparelho.
 - Dados: e-mail, senha e aceite da política de privacidade. Nada mais.
 - "Já tenho conta" aparece na primeira tela.
+
+## Rascunhos
+
+- **A, B e C** (em cinza: passo a passo, semana viva e ficha): recusados pela pessoa.
+- **D, janela**: a cena da casa muda a cada resposta.
+- **E, regador**: um personagem próprio faz as perguntas.
+- **F, frase**: cada resposta completa uma frase grande.
+
+Escolha: pendente.
