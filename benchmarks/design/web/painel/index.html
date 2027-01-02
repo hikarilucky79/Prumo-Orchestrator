@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Ordens de serviço | Oficina Corrente</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc800'/%3E%3Ccircle cx='8' cy='8' r='4.5' fill='none' stroke='%2314181a' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="../comum/archivo.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/api/ordens" as="fetch" crossorigin />
+    <link rel="stylesheet" href="../comum/base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+    <header class="top page">
+      <div class="name">
+        <span class="logo">Oficina Corrente</span>
+        <span class="muted" id="atualizado">Carregando…</span>
+      </div>
+      <button class="button" type="button" id="atualizar">Atualizar</button>
+    </header>
+    <main class="page" id="conteudo" tabindex="-1">
+      <h1 id="titulo">Ordens de serviço</h1>
+      <div class="controls">
+        <div role="group" aria-labelledby="filtrar">
+          <span class="muted" id="filtrar">Filtrar</span>
+          <div class="totals" id="totais"></div>
+        </div>
+        <fieldset class="views">
+          <legend>Ver como</legend>
+          <div>
+            <input
+              class="hidden-control"
+              type="radio"
+              name="ver"
+              id="v-fila"
+              value="fila"
+              checked
+            /><label for="v-fila">Fila</label>
+            <input
+              class="hidden-control"
+              type="radio"
+              name="ver"
+              id="v-quadro"
+              value="quadro"
+            /><label for="v-quadro">Quadro</label>
+            <input
+              class="hidden-control"
+              type="radio"
+              name="ver"
+              id="v-tabela"
+              value="tabela"
+            /><label for="v-tabela">Tabela</label>
+          </div>
+        </fieldset>
+      </div>
+      <div class="notice" id="aviso" role="status"></div>
+      <div id="ordens" aria-busy="true"></div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,405 @@
+:root {
+  --page: 100rem;
+}
+/* Narrower letters fit more on each line of dense data. */
+body {
+  font-stretch: 94%;
+}
+h1 {
+  font-size: var(--step-3);
+}
+h2 {
+  font-size: var(--step-1);
+}
+.top {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+  justify-content: space-between;
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+.top {
+  padding-block: var(--space-2);
+}
+main {
+  padding-block: var(--space-3) var(--space-7);
+}
+
+.controls {
+  align-items: end;
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-4);
+}
+.totals {
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--space-1);
+  min-height: 9.75rem;
+}
+.totals button {
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: grid;
+  line-height: 1.3;
+  padding: var(--space-3) var(--space-4);
+  position: relative;
+  align-content: start;
+  text-align: left;
+}
+.totals b {
+  display: block;
+  font-size: var(--step-2);
+  font-stretch: 114%;
+  font-weight: 800;
+}
+.totals .late b {
+  color: var(--danger);
+}
+.totals [aria-pressed="true"] {
+  box-shadow: inset 0 -4px 0 var(--text);
+  font-weight: 650;
+}
+.totals button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+  z-index: 1;
+}
+.views {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.views legend {
+  color: var(--text-muted);
+  margin-bottom: var(--space-1);
+  padding: 0;
+}
+.views div {
+  display: flex;
+  position: relative;
+}
+.views label {
+  align-items: center;
+  border: 1.5px solid var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  flex: 1;
+  font-weight: 650;
+  justify-content: center;
+  margin-left: -1.5px;
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
+}
+.views label:first-of-type {
+  border-radius: var(--radius) 0 0 var(--radius);
+  margin-left: 0;
+}
+.views label:last-of-type {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.views :checked + label {
+  background: var(--text);
+  color: #fff;
+}
+.views :focus-visible + label {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.notice {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  min-height: 2.75rem;
+  margin-block: var(--space-1);
+}
+.notice.bad {
+  color: var(--danger);
+  font-weight: 650;
+}
+.notice .button {
+  color: var(--text);
+}
+
+.queue {
+  display: grid;
+  gap: var(--space-5) var(--space-6);
+  grid-template-columns: minmax(0, 1fr);
+}
+.group + .group {
+  margin-top: var(--space-5);
+}
+.group.late h2 {
+  color: var(--danger);
+}
+.group ul {
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  margin-top: var(--space-2);
+}
+.order {
+  align-items: center;
+  display: grid;
+  gap: 0 var(--space-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--space-3) var(--space-4);
+}
+.order + .order {
+  border-top: 1px solid var(--line);
+}
+.order.open {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.open-order {
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+  padding: 0;
+  text-align: left;
+}
+.open-order span {
+  display: block;
+}
+.more {
+  text-decoration: underline;
+}
+.call {
+  grid-column: 1 / -1;
+  justify-self: start;
+  align-items: center;
+  display: inline-flex;
+  min-height: 2.75rem;
+}
+.open-order b {
+  display: block;
+  font-size: var(--step-1);
+  line-height: 1.3;
+}
+.order .details {
+  grid-column: 1 / -1;
+}
+.details {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+aside .details {
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+aside h2 {
+  font-size: var(--step-2);
+}
+dl {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  grid-template-columns: auto minmax(0, 1fr);
+}
+dt {
+  color: var(--text-muted);
+}
+dd {
+  font-weight: 650;
+}
+dd a {
+  display: inline-block;
+  min-height: 1.5rem;
+}
+.late-text {
+  color: var(--danger);
+  font-weight: 700;
+}
+.deadline {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+#por-extenso {
+  flex-basis: 100%;
+}
+.deadline label {
+  flex: 1 1 8rem;
+}
+.deadline input {
+  background: #fff;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  display: block;
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  width: 100%;
+}
+
+.board {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+}
+.board section {
+  align-content: start;
+  background: var(--surface-sunken);
+  border-radius: var(--radius);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+.board h2 {
+  display: flex;
+  justify-content: space-between;
+}
+.board ul {
+  display: grid;
+  gap: var(--space-2);
+}
+.card {
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  padding: var(--space-3) var(--space-4);
+}
+.card.late {
+  box-shadow: inset 4px 0 0 var(--danger);
+}
+.card .button {
+  margin-top: var(--space-2);
+}
+
+.scroll {
+  background: var(--surface-raised);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  /* The fixed first column must not cover the control that gets the focus. */
+  scroll-padding-inline: 11rem 1rem;
+}
+table {
+  border-collapse: collapse;
+  min-width: 56rem;
+  width: 100%;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  white-space: nowrap;
+}
+thead th {
+  color: var(--text-muted);
+  font-weight: 550;
+}
+tbody th {
+  background: var(--surface-raised);
+  left: 0;
+  position: sticky;
+}
+tr.late th {
+  box-shadow: inset 4px 0 0 var(--danger);
+}
+.due-below {
+  display: none;
+}
+.hint {
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+.right {
+  text-align: right;
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-2);
+}
+.loading span {
+  background: var(--surface-sunken);
+  border-radius: var(--radius);
+  height: 4.5rem;
+}
+
+@media (min-width: 40rem) {
+  .totals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-height: 5rem;
+  }
+}
+@media (max-width: 39.99rem) {
+  th,
+  td {
+    padding-inline: var(--space-2);
+  }
+  th:first-child {
+    padding-left: var(--space-3);
+  }
+  /* The deadline goes under the name, so the button fits whole. */
+  th:nth-child(2),
+  td:nth-child(2) {
+    display: none;
+  }
+  .due-below {
+    display: block;
+    font-weight: 400;
+  }
+  .late .due-below {
+    color: var(--danger);
+    font-weight: 700;
+  }
+}
+@media (min-width: 64rem) {
+  .hint,
+  .more {
+    display: none !important;
+  }
+  .controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .queue {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  }
+  .open-order {
+    display: grid;
+    gap: 0 var(--space-4);
+    grid-template-columns: minmax(0, 1fr) 10rem;
+  }
+  /* Equal buttons keep the deadlines in one column. */
+  .order .step {
+    min-width: 9.5rem;
+  }
+  .open-order .due {
+    align-self: center;
+    grid-area: 1 / 2 / span 3;
+  }
+  aside {
+    align-self: start;
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+@media (hover: hover) {
+  .totals button:hover {
+    background: var(--surface-sunken);
+  }
+  .open-order:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  .views :not(:checked) + label:hover {
+    background: var(--surface-sunken);
+  }
+}

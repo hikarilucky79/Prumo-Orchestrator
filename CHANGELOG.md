@@ -6,6 +6,9 @@
 
 - `frontend-design` 2.2.0 cobre fluxos de entrada (welcome, perguntas, registro e login): uso de cada pergunta, uma por tela, conta depois do valor, mínimo de dados com aceite da política, cinco casos de falha e identidade própria.
 - Pedidos de onboarding, welcome, "esqueci a senha" e registro ou login do app selecionam `frontend-design`. Antes, a maioria não selecionava. "Registro e login" sem citar app ou tela não seleciona, para não pegar pedidos só de backend.
+- `frontend-design` 2.3.0, `design-system` 2.2.0 e `visual-review` 2.2.0 cobrem design web: regras por tipo de página, grid e fonte fluidos, quatro larguras, linha de leitura, teclado, SEO básico e metas de desempenho. As regras de mobile e de fluxo de entrada continuam.
+- Pedidos de criar ou fazer painel, blog, site ou loja virtual selecionam `frontend-design`. "Criar API do blog" também seleciona, junto com `backend-development`.
+- `benchmarks/design/web`: landing page e painel de exemplo com testes, capturas, Lighthouse e relatório. O medidor ganhou linha de leitura, SEO básico e controles que só funcionam com o mouse.
 - `benchmarks/design/entrada`: app de exemplo com 27 telas e testes de e-mail já usado, senha errada, esqueci a senha, sem internet e app fechado no meio.
 
 ## 0.4.0 — 2027-01-02

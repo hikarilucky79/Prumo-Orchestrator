@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Conserto de bicicleta com preço na hora | Oficina Corrente</title>
+    <meta
+      name="description"
+      content="Escolha o defeito da bicicleta, veja o preço e o prazo e agende o conserto na Oficina Corrente. Diagnóstico gratuito e garantia de 90 dias."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffc800'/%3E%3Ccircle cx='8' cy='8' r='4.5' fill='none' stroke='%2314181a' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="preload"
+      href="../comum/archivo.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="../comum/base.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+    <header class="top page">
+      <a class="logo" href="./">Oficina Corrente</a>
+      <nav aria-label="Principal">
+        <ul>
+          <li><a href="#precos">Preços</a></li>
+          <li><a href="#chegar">Como chegar</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="conteudo" tabindex="-1">
+      <section class="hero page" aria-labelledby="titulo">
+        <div class="choose">
+          <h1 id="titulo">
+            <span>Aponte o defeito.</span> <span>Veja o preço.</span>
+          </h1>
+          <fieldset class="parts">
+            <legend>O que está com problema?</legend>
+            <div>
+              <input
+                class="hidden-control"
+                type="radio"
+                name="parte"
+                id="p-pneu"
+                value="pneu"
+              /><label for="p-pneu">Pneu</label
+              ><input
+                class="hidden-control"
+                type="radio"
+                name="parte"
+                id="p-freio"
+                value="freio"
+              /><label for="p-freio">Freio</label
+              ><input
+                class="hidden-control"
+                type="radio"
+                name="parte"
+                id="p-roda"
+                value="roda"
+              /><label for="p-roda">Roda</label
+              ><input
+                class="hidden-control"
+                type="radio"
+                name="parte"
+                id="p-marcha"
+                value="marcha"
+              /><label for="p-marcha">Marcha</label
+              ><input
+                class="hidden-control"
+                type="radio"
+                name="parte"
+                id="p-corrente"
+                value="corrente"
+                checked
+              /><label for="p-corrente">Corrente</label
+              ><input
+                class="hidden-control"
+                type="radio"
+                name="parte"
+                id="p-nao-sei"
+                value="nao-sei"
+              /><label for="p-nao-sei">Não sei</label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="stage">
+          <svg
+            viewBox="30 90 560 325"
+            width="560"
+            height="325"
+            aria-hidden="true"
+          >
+            <defs>
+              <path
+                id="d-roda"
+                d="M68 300a82 82 0 1 0 164 0a82 82 0 1 0 -164 0"
+              />
+              <path
+                id="d-pneu"
+                d="M375 300a95 95 0 1 0 190 0a95 95 0 1 0 -190 0"
+              />
+              <path
+                id="d-freio"
+                d="M455 114L441 142M447 128Q482 168 440 207M417 226Q432 209 455 206"
+              />
+              <path
+                id="d-marcha"
+                d="M152 318L170 344M162 350a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M168 358L158 372M150 380a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"
+              />
+              <path
+                id="d-corrente"
+                d="M150 283L285 278M150 317L285 338M255 308a30 30 0 1 0 60 0a30 30 0 1 0 -60 0M133 300a17 17 0 1 0 34 0a17 17 0 1 0 -34 0"
+              />
+            </defs>
+            <path
+              class="spokes"
+              d="M150 300L232 300M150 300L224 336M150 300L201 364M150 300L168 380M150 300L132 380M150 300L99 364M150 300L76 336M150 300L68 300M150 300L76 264M150 300L99 236M150 300L132 220M150 300L168 220M150 300L201 236M150 300L224 264M470 300L552 300M470 300L544 336M470 300L521 364M470 300L488 380M470 300L452 380M470 300L419 364M470 300L396 336M470 300L388 300M470 300L396 264M470 300L419 236M470 300L452 220M470 300L488 220M470 300L521 236M470 300L544 264"
+            />
+            <circle class="tyre" cx="150" cy="300" r="95" />
+            <circle class="rim" cx="470" cy="300" r="82" />
+            <g data-part="roda">
+              <use class="edge" href="#d-roda" />
+              <use class="ink" href="#d-roda" />
+            </g>
+            <g data-part="pneu">
+              <use class="edge" href="#d-pneu" />
+              <use class="ink" href="#d-pneu" />
+            </g>
+            <path
+              class="frame"
+              d="M285 308L247 172L414 158L285 308M150 300L285 308M150 300L247 172M409 138L424 190Q434 236 470 300M247 172L238 138M208 132Q236 126 272 136M409 138L430 116L462 112"
+            />
+            <g data-part="marcha">
+              <use class="edge" href="#d-marcha" />
+              <use class="ink" href="#d-marcha" />
+            </g>
+            <g data-part="corrente">
+              <use class="edge" href="#d-corrente" />
+              <use class="ink" href="#d-corrente" />
+            </g>
+            <g data-part="freio">
+              <use class="edge" href="#d-freio" />
+              <use class="ink" href="#d-freio" />
+            </g>
+            <path class="crank" d="M285 308L318 350M304 352L334 348" />
+          </svg>
+          <!-- Clicking the drawing is a shortcut to the same options above. -->
+          <div class="spots" aria-hidden="true">
+            <label
+              for="p-roda"
+              style="left: 3.6%; top: 33.8%; width: 13.9%; height: 61.5%"
+            ></label
+            ><label
+              for="p-pneu"
+              style="left: 78.9%; top: 33.8%; width: 20.7%; height: 61.5%"
+            ></label
+            ><label
+              for="p-freio"
+              style="left: 67%; top: 1.8%; width: 11.6%; height: 44.3%"
+            ></label
+            ><label
+              for="p-marcha"
+              style="left: 17.5%; top: 71.4%; width: 11.1%; height: 22.2%"
+            ></label
+            ><label
+              for="p-corrente"
+              style="left: 28.9%; top: 52.9%; width: 23.8%; height: 30.2%"
+            ></label>
+          </div>
+        </div>
+        <div class="ticket">
+          <p role="status" id="bilhete">
+            <strong id="bilhete-titulo">Corrente gasta: R$&nbsp;60</strong>
+            <span id="bilhete-prazo"
+              >Pronta no mesmo dia. A peça é à parte.</span
+            >
+          </p>
+          <a class="button main" href="#agendar">Agendar conserto</a>
+        </div>
+      </section>
+
+      <section class="prices" id="precos" aria-labelledby="precos-titulo">
+        <div class="page">
+          <div>
+            <h2 id="precos-titulo">O preço fica na porta</h2>
+            <p>
+              Você sabe quanto custa o serviço antes de sair de casa. Quando é
+              preciso trocar uma peça, ela é cobrada à parte, e só depois que
+              você aprova o valor por telefone.
+            </p>
+          </div>
+          <table>
+            <caption class="muted">
+              Mão de obra, sem peças
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Serviço</th>
+                <th scope="col">Prazo</th>
+                <th scope="col">Preço</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-service="pneu">
+                <th scope="row">Pneu furado</th>
+                <td>Na hora</td>
+                <td class="number">R$&nbsp;35</td>
+              </tr>
+              <tr data-service="freio">
+                <th scope="row">Freio fraco</th>
+                <td>No mesmo dia</td>
+                <td class="number">R$&nbsp;45</td>
+              </tr>
+              <tr data-service="roda">
+                <th scope="row">Roda torta</th>
+                <td>Em 1 dia</td>
+                <td class="number">R$&nbsp;50</td>
+              </tr>
+              <tr data-service="marcha">
+                <th scope="row">Marcha pulando</th>
+                <td>No mesmo dia</td>
+                <td class="number">R$&nbsp;55</td>
+              </tr>
+              <tr data-service="corrente">
+                <th scope="row">Corrente gasta</th>
+                <td>No mesmo dia</td>
+                <td class="number">R$&nbsp;60</td>
+              </tr>
+              <tr data-service="revisao">
+                <th scope="row">Revisão completa</th>
+                <td>Em 2 dias</td>
+                <td class="number">R$&nbsp;180</td>
+              </tr>
+              <tr data-service="nao-sei">
+                <th scope="row">Diagnóstico</th>
+                <td>Em 15 minutos</td>
+                <td class="number">Grátis</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="before page" aria-labelledby="antes-titulo">
+        <h2 id="antes-titulo">Antes de trazer</h2>
+        <div class="columns">
+          <div>
+            <h3>Não sabe o defeito?</h3>
+            <p>
+              O diagnóstico é gratuito e leva 15 minutos. Você espera aqui
+              mesmo.
+            </p>
+          </div>
+          <div>
+            <h3>Garantia de 90 dias</h3>
+            <p>Se o mesmo defeito voltar, refazemos o serviço sem cobrar.</p>
+          </div>
+          <div id="chegar" tabindex="-1">
+            <h3>Como chegar</h3>
+            <p>
+              Rua das Palmeiras, 120, ao lado da praça. Terça a sábado, das 9h
+              às 18h.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="booking"
+        id="agendar"
+        tabindex="-1"
+        aria-labelledby="agendar-titulo"
+      >
+        <div class="page">
+          <h2 id="agendar-titulo">Quando você quer trazer a bicicleta?</h2>
+          <form novalidate>
+            <div class="slots" id="horarios" aria-busy="true">
+              <p class="muted">Carregando os horários livres…</p>
+              <span class="wait"></span><span class="wait"></span
+              ><span class="wait"></span><span class="wait"></span
+              ><span class="wait"></span>
+            </div>
+            <p class="error" id="horario-erro" hidden></p>
+            <div class="fields" id="dados">
+              <div>
+                <label for="defeito">Defeito</label>
+                <select id="defeito" name="defeito">
+                  <option value="pneu">Pneu furado</option>
+                  <option value="freio">Freio fraco</option>
+                  <option value="roda">Roda torta</option>
+                  <option value="marcha">Marcha pulando</option>
+                  <option value="corrente" selected>Corrente gasta</option>
+                  <option value="revisao">Revisão completa</option>
+                  <option value="nao-sei">Não sei, quero o diagnóstico</option>
+                </select>
+              </div>
+              <div>
+                <label for="nome">Seu nome</label>
+                <input
+                  id="nome"
+                  name="nome"
+                  autocomplete="name"
+                  required
+                  aria-describedby="nome-erro"
+                />
+                <p class="error" id="nome-erro" hidden></p>
+              </div>
+              <div>
+                <label for="telefone">Telefone com DDD</label>
+                <input
+                  id="telefone"
+                  name="telefone"
+                  type="tel"
+                  autocomplete="tel"
+                  required
+                  aria-describedby="telefone-uso telefone-erro"
+                />
+                <p class="error" id="telefone-erro" hidden></p>
+                <p class="muted" id="telefone-uso">
+                  Só para avisar sobre esta bicicleta.
+                </p>
+              </div>
+            </div>
+            <div class="message bad" id="falha" role="alert" hidden></div>
+            <div class="send" id="envio">
+              <p id="resumo" role="status">Os horários estão carregando.</p>
+              <button class="button main" aria-disabled="true">
+                Aguarde os horários
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page">
+      <p>Oficina Corrente, Rua das Palmeiras, 120. Telefone (11) 5550-0100.</p>
+      <p class="muted">
+        Oficina fictícia, criada para testar regras de design. Nada é agendado
+        de verdade.
+      </p>
+    </footer>
+  </body>
+</html>

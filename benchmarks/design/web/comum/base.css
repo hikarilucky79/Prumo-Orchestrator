@@ -1,0 +1,195 @@
+/* Tokens and shared pieces of the two examples. */
+@font-face {
+  font-family: Archivo;
+  src: url("archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --surface: #e9edec;
+  --surface-raised: #fff;
+  --surface-sunken: #dbe1e0;
+  --text: #14181a;
+  --text-muted: #4b5558;
+  --line: #b9c2c1;
+  --line-strong: #6b7678;
+  /* Only for the main action and what is chosen. */
+  --accent: #ffc800;
+  --accent-hover: #ffd84a;
+  --danger: #b3261e;
+
+  --font: Archivo, "Helvetica Neue", Arial, sans-serif;
+  --step-0: 1rem;
+  --step-1: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --step-2: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  --step-3: clamp(1.625rem, 1.3rem + 1.4vw, 2.5rem);
+  --step-4: clamp(2rem, 1.35rem + 2.5vw, 3.75rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  --gutter: clamp(1rem, 0.25rem + 3.5vw, 4rem);
+  --page: 84rem;
+  /* About 65 letters: ch is the width of the zero, wider than the average. */
+  --measure: 56ch;
+  --radius: 0.375rem;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  background: var(--surface);
+  color: var(--text);
+  font: var(--step-0) / 1.5 var(--font);
+}
+h1,
+h2,
+h3 {
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: var(--step-4);
+}
+h2 {
+  font-size: var(--step-3);
+}
+h3 {
+  font-size: var(--step-1);
+}
+p {
+  max-width: var(--measure);
+}
+a {
+  color: inherit;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+input,
+select,
+button {
+  color: inherit;
+  font: inherit;
+}
+[hidden] {
+  display: none !important;
+}
+
+.page {
+  margin-inline: auto;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  padding-inline: var(--gutter);
+}
+.muted {
+  color: var(--text-muted);
+}
+.number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.logo {
+  font-stretch: 118%;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.button {
+  align-items: center;
+  background: none;
+  border: 1.5px solid var(--text);
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 650;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  text-align: center;
+  text-decoration: none;
+}
+.button.main {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 700;
+}
+.button[aria-disabled="true"],
+.button[aria-disabled="true"]:hover {
+  background: var(--surface-sunken);
+  border-color: var(--line);
+  cursor: progress;
+}
+
+/* The inner line keeps the ring visible on light, dark and yellow. */
+:focus-visible {
+  box-shadow: 0 0 0 2px #fff;
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+.hidden-control {
+  height: 1px;
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+}
+.skip {
+  background: var(--text);
+  color: #fff;
+  left: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  position: absolute;
+  top: -10rem;
+  z-index: 9;
+}
+.skip:focus {
+  top: var(--space-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.message {
+  background: var(--surface-raised);
+  border-left: 4px solid var(--text);
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-5);
+}
+.message.bad {
+  border-color: var(--danger);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--surface-sunken);
+  }
+  .button.main:hover {
+    background: var(--accent-hover);
+  }
+}
