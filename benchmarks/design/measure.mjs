@@ -341,3 +341,119 @@ export const failures = (m) =>
   m.focus.failures.length +
   m.focus.unreached.length +
   (m.overflow ? 1 : 0);
+
+/** Runs in the browser. */
+function inspectWeb({ isPublic, focusable }) {
+  const label = (el) =>
+    el.tagName.toLowerCase() +
+    (el.id ? "#" + el.id : "") +
+    (el.textContent.trim()
+      ? " " +
+        JSON.stringify(el.textContent.replace(/\s+/g, " ").trim().slice(0, 50))
+      : "");
+  const shown = (el) => {
+    const r = el.getBoundingClientRect();
+    return el.checkVisibility() && r.width > 1 && r.height > 1;
+  };
+  const all = (selector) =>
+    [...document.querySelectorAll(selector)].filter(shown);
+
+  /** Characters in each rendered line. */
+  const linesOf = (el) => {
+    const lines = [];
+    let bottom = -Infinity;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      for (let i = 0; i < node.length; i++) {
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const rect = range.getClientRects()[0];
+        if (!rect || rect.width === 0) continue;
+        // Superscripts and inline code share the line: compare the middle.
+        if ((rect.top + rect.bottom) / 2 > bottom) {
+          lines.push(0);
+          bottom = rect.bottom;
+        }
+        lines[lines.length - 1]++;
+      }
+    return lines;
+  };
+  const blocks = "p,li,dd,blockquote,figcaption";
+  const lines = { checked: 0, short: 0, failures: [] };
+  for (const el of all(blocks)) {
+    if (el.querySelector(blocks) || el.closest("nav")) continue;
+    const counts = linesOf(el);
+    if (!counts.length) continue;
+    lines.checked++;
+    const longest = Math.max(...counts);
+    const total = counts.reduce((sum, n) => sum + n, 0);
+    const fail = (rule, value) =>
+      lines.failures.push({ element: label(el), rule, value });
+    if (longest > 75) fail("até 75", longest);
+    // Below this the text is a caption or a card, read at a glance.
+    if (total < 120) {
+      lines.short++;
+      continue;
+    }
+    // The last line ends where the text ends.
+    const full = counts.slice(0, -1).sort((a, b) => a - b);
+    const typical = full[Math.floor(full.length / 2)] ?? longest;
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    // 45 characters of 16 px do not fit in a phone.
+    if (innerWidth >= 768) {
+      if (typical < 45) fail("ao menos 45", typical);
+    } else if (size < 16) fail("fonte de 16 px ou mais", size);
+  }
+
+  const page = [];
+  const meta = (name) =>
+    document.querySelector(`meta[name="${name}"]`)?.content.trim() ?? "";
+  if (!document.title.trim()) page.push("sem título");
+  if (!document.documentElement.lang) page.push("sem idioma");
+  if (isPublic && !meta("description")) page.push("sem descrição");
+  if (!isPublic && !/noindex/i.test(meta("robots")))
+    page.push("página interna sem noindex");
+  if (isPublic && /noindex/i.test(meta("robots")))
+    page.push("página pública com noindex");
+  const headings = all("h1,h2,h3,h4,h5,h6");
+  const first = headings.filter((h) => h.tagName === "H1").length;
+  if (first !== 1) page.push(`${first} h1 visíveis`);
+  let level = 0;
+  for (const h of headings) {
+    const now = Number(h.tagName[1]);
+    if (now > level + 1)
+      page.push(`título h${now} depois de ${level ? "h" + level : "nenhum"}`);
+    level = now;
+  }
+  const mains = all("main").length;
+  if (mains !== 1) page.push(`main: ${mains}`);
+  if (isPublic)
+    for (const tag of ["header", "nav", "footer"])
+      // A menu may be closed on a narrow screen.
+      if (!document.querySelector(tag)) page.push("sem " + tag);
+  for (const img of document.images) {
+    if (!img.hasAttribute("alt")) page.push(`${label(img)} sem alt`);
+    if (!img.hasAttribute("width") || !img.hasAttribute("height"))
+      page.push(`${label(img)} sem width e height`);
+  }
+
+  // A pointer cursor announces a click: the keyboard must reach it too.
+  const pointer = (el) => el && getComputedStyle(el).cursor === "pointer";
+  const mouseOnly = all("body *")
+    .filter((el) => pointer(el) && !pointer(el.parentElement))
+    .filter((el) => !el.closest(focusable + ",label,:disabled"))
+    .map(label);
+
+  return { lines, page, mouseOnly };
+}
+
+/**
+ * Web rules that do not depend on focus: line length, basic SEO and controls
+ * that only work with a mouse. `isPublic` is false for pages behind a login.
+ */
+export const measureWeb = (page, { isPublic }) =>
+  page.evaluate(inspectWeb, { isPublic, focusable: FOCUSABLE });
+
+export const webFailures = (m) =>
+  m.lines.failures.length + m.page.length + m.mouseOnly.length;

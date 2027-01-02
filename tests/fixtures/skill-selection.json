@@ -259,6 +259,56 @@
       "goal": "Melhorar a tela de login que chama a API",
       "expect": ["frontend-design"],
       "reject": ["debugging"]
+    },
+    {
+      "goal": "Criar um painel de vendas",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Criar painel administrativo",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Fazer o site de uma loja virtual de roupas",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Criar um blog com lista de artigos",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Criar site institucional",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Create an online store",
+      "expect": ["frontend-design"],
+      "reject": ["backend-development"]
+    },
+    {
+      "goal": "Criar API da loja",
+      "expect": ["backend-development"],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Corrigir o script que gera o painel de logs",
+      "expect": ["debugging"],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Restaurar o banco do blog",
+      "expect": [],
+      "reject": ["frontend-design"]
+    },
+    {
+      "goal": "Publicar o site no servidor novo",
+      "expect": ["backend-development"],
+      "reject": ["frontend-design"]
     }
   ],
   "holdout": [

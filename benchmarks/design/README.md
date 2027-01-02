@@ -1,6 +1,6 @@
 # Comparação cega das skills de design
 
-O app de exemplo dos fluxos de entrada fica em [entrada](entrada/README.md) e não faz parte desta comparação.
+O app de exemplo dos fluxos de entrada fica em [entrada](entrada/README.md), e a landing page e o painel, em [web](web/README.md). Eles não fazem parte desta comparação.
 
 Três telas de exemplo, cada uma feita duas vezes com o mesmo pedido, os mesmos dados e o mesmo modelo: uma com as skills `frontend-design`, `design-system` e `visual-review` anteriores e outra com as atuais. A ordem A e B foi sorteada em cada tela.
 

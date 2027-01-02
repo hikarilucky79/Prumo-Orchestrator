@@ -97,6 +97,8 @@ Em tela nova ou redesign, as skills `frontend-design`, `design-system` e `visual
 
 Em welcome, perguntas, registro e login, a `frontend-design` também pede o uso de cada pergunta, a conta só depois de mostrar valor e o tratamento de e-mail já usado, senha errada, senha esquecida, falta de internet e app fechado no meio. O [app de exemplo](https://github.com/hikarilucky79/Prumo-Orchestrator/tree/main/benchmarks/design/entrada) testa essas regras.
 
+Em página web, as três skills pedem também o tipo antes do desenho (landing page, painel, loja, blog ou formulário, cada um com suas regras), grid e fonte fluidos, 360, 768, 1440 e 1920 px sem rolagem horizontal, linhas de 45 a 75 caracteres, uso completo pelo teclado, SEO básico em página pública e Lighthouse com LCP até 2,5 s e CLS até 0,1. O Lighthouse é teste de laboratório: INP até 200 ms só se confirma com dados de usuários reais. A [landing page e o painel de exemplo](https://github.com/hikarilucky79/Prumo-Orchestrator/tree/main/benchmarks/design/web) trazem as capturas e o relatório.
+
 Teste de 2 de janeiro de 2027: 3 telas de exemplo, cada uma feita com as skills anteriores e com as atuais, nos 4 estados e nas 2 larguras (48 capturas).
 
 | Medida                                       | Anteriores | Atuais |

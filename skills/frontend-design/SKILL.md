@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Implementa páginas, componentes e fluxos de entrada (welcome, perguntas, registro, login) com tokens do projeto e todos os estados. Tela nova começa por problema e três rascunhos. Não use em API, CLI ou banco.
+description: Implementa páginas web (landing page, painel, loja, blog, formulário), componentes e fluxos de entrada (welcome, perguntas, registro, login) com tokens do projeto e todos os estados. Tela nova começa por problema e três rascunhos. Não use em API, CLI ou banco.
 ---
 
 # Frontend Design
@@ -22,13 +22,27 @@ description: Implementa páginas, componentes e fluxos de entrada (welcome, perg
 Tela nova ou redesign segue todos os passos. Ajuste pequeno segue só 1, 5, 6 e 7.
 
 1. Procure componentes prontos com `prumo_analyze`.
-2. **Problema**: antes do código, escreva usuário, ação principal, aparelho e referências enviadas, ou "nenhuma enviada".
+2. **Problema**: antes do código, identifique o tipo da página web e escreva usuário, ação principal, aparelho e referências enviadas, ou "nenhuma enviada".
 3. **Rascunhos**: faça 3 layouts com estruturas diferentes, não só cores. Mostre as capturas e espere a pessoa escolher.
 4. **Direção**: carregue `design-system`, mesmo não selecionada, e defina os tokens.
-5. Implemente com carregando, vazio, erro com nova tentativa e preenchido, em 1440 e 390 px.
+5. Implemente com carregando, vazio, erro com nova tentativa e preenchido, em 1440 e 390 px; na web, em 360, 768, 1440 e 1920 px. Declare o estado que a tela não tem.
 6. Use elementos nativos e foco visível. Sem dados fictícios em produção.
 7. Abra a tela e exercite o fluxo principal.
 8. **Crítica e medição**: carregue `visual-review`, mesmo não selecionada.
+
+Página web acrescenta as regras do tipo. Se misturar, vale o da ação principal:
+
+- **Landing page**: uma ação principal, visível sem rolar e repetida no fim; provas reais, nunca inventadas.
+- **Painel**: primeiro o dado que pede decisão; período e hora dos dados à vista; tabela com rolagem própria.
+- **Loja**: preço, frete e estoque antes da compra; carrinho mantido ao recarregar.
+- **Blog**: texto em uma coluna, com data, autor e títulos em ordem.
+- **Formulário**: rótulo sempre visível, erro junto do campo e dados mantidos após falha.
+
+E em todos os tipos:
+
+- **Interação**: o que o hover mostra também aparece com foco e toque. Tudo funciona com Tab, Enter, Espaço, setas e Escape.
+- **Página pública**: título e descrição próprios, um `h1`, `header`, `nav`, `main` e `footer`. Página interna recebe `noindex`.
+- **Desempenho**: imagem com `width` e `height`; não adie a principal.
 
 Fluxo de entrada acrescenta:
 

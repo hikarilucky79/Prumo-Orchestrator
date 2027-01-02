@@ -1,0 +1,218 @@
+{
+  "kind": "laboratório",
+  "lighthouse": "13.9.1",
+  "runs": 5,
+  "goals": {
+    "lcpMs": 2500,
+    "cls": 0.1
+  },
+  "inp": "não medido: exige dados de usuários reais",
+  "results": [
+    {
+      "page": "landing",
+      "device": "celular",
+      "passed": true,
+      "medians": {
+        "lcpMs": 904.445,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "failed": [],
+      "runs": [
+        {
+          "lcpMs": 910.418,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 904.445,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 901.351,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 901.902,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 904.805,
+          "cls": 0,
+          "tbtMs": 0
+        }
+      ],
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    },
+    {
+      "page": "landing",
+      "device": "desktop",
+      "passed": true,
+      "medians": {
+        "lcpMs": 248.28,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100,
+        "seo": 100
+      },
+      "failed": [],
+      "runs": [
+        {
+          "lcpMs": 242.444,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 261.936,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 241.791,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 259.975,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 248.28,
+          "cls": 0,
+          "tbtMs": 0
+        }
+      ],
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    },
+    {
+      "page": "painel",
+      "device": "celular",
+      "passed": true,
+      "medians": {
+        "lcpMs": 904.109,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "failed": [],
+      "runs": [
+        {
+          "lcpMs": 903.049,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 906.223,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 905.993,
+          "cls": 0.015,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 904.109,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 902.591,
+          "cls": 0,
+          "tbtMs": 0
+        }
+      ],
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    },
+    {
+      "page": "painel",
+      "device": "desktop",
+      "passed": true,
+      "medians": {
+        "lcpMs": 242.625,
+        "cls": 0,
+        "tbtMs": 0
+      },
+      "scores": {
+        "performance": 100,
+        "accessibility": 100,
+        "best-practices": 100
+      },
+      "failed": [],
+      "runs": [
+        {
+          "lcpMs": 242.625,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 243.761,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 241.905,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 241.873,
+          "cls": 0,
+          "tbtMs": 0
+        },
+        {
+          "lcpMs": 246.234,
+          "cls": 0,
+          "tbtMs": 0
+        }
+      ],
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    }
+  ]
+}

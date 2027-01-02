@@ -1,0 +1,1445 @@
+{
+  "failures": 0,
+  "results": [
+    {
+      "name": "landing-preenchido",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 79,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 24,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 10,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 9,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-preenchido",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 79,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 24,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 10,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 9,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-preenchido",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 79,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 24,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 10,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 9,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-preenchido",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 79,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 24,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 10,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 9,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-carregando",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 59,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 13,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 10,
+          "short": 9,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-carregando",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 59,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 13,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 10,
+          "short": 9,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-carregando",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 59,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 13,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 10,
+          "short": 9,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-carregando",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 59,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 13,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 8,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 10,
+          "short": 9,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-vazio",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 54,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 11,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 7,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-vazio",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 54,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 11,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 7,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-vazio",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 54,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 11,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 7,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-vazio",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 54,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 11,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 6,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 7,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-erro",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 55,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 12,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 7,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-erro",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 55,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 12,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 7,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-erro",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 55,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 12,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 7,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-erro",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 55,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 12,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 7,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-campos-com-erro",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 82,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 24,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 10,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 12,
+          "short": 11,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-campos-com-erro",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 82,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 24,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 10,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 12,
+          "short": 11,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-campos-com-erro",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 82,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 24,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 10,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 12,
+          "short": 11,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-campos-com-erro",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 82,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 24,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 10,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 12,
+          "short": 11,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-agendado",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 46,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 6,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-agendado",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 46,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 6,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-agendado",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 46,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 6,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "landing-agendado",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 46,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 4,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 6,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-preenchido",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 69,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 25,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 23,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-preenchido",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 69,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 25,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 23,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-preenchido",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 77,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 27,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 25,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 14,
+          "short": 14,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-preenchido",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 77,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 27,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 25,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 14,
+          "short": 14,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-carregando",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 10,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-carregando",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 10,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-carregando",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 10,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-carregando",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 10,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 4,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-vazio",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 5,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-vazio",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 5,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-vazio",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 5,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-vazio",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 5,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 1,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 1,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-erro",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-erro",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-erro",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-erro",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 6,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 2,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 2,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-quadro",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 66,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 17,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 15,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-quadro",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 66,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 17,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 15,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-quadro",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 66,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 17,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 15,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-quadro",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 66,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 17,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 15,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 8,
+          "short": 8,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-tabela",
+      "width": 360,
+      "errors": [],
+      "contrast": {
+        "checked": 98,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 9,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 7,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-tabela",
+      "width": 768,
+      "errors": [],
+      "contrast": {
+        "checked": 99,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 23,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 21,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 1,
+          "short": 1,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-tabela",
+      "width": 1440,
+      "errors": [],
+      "contrast": {
+        "checked": 98,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 25,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 23,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 0,
+          "short": 0,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    },
+    {
+      "name": "painel-tabela",
+      "width": 1920,
+      "errors": [],
+      "contrast": {
+        "checked": 98,
+        "failures": [],
+        "unmeasured": []
+      },
+      "targets": {
+        "checked": 25,
+        "failures": [],
+        "exceptions": []
+      },
+      "overflow": false,
+      "focus": {
+        "checked": 23,
+        "failures": [],
+        "unreached": []
+      },
+      "web": {
+        "lines": {
+          "checked": 0,
+          "short": 0,
+          "failures": []
+        },
+        "page": [],
+        "mouseOnly": []
+      }
+    }
+  ]
+}

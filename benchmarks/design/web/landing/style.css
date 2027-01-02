@@ -1,0 +1,427 @@
+html {
+  scroll-padding-top: var(--space-4);
+}
+.top {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  justify-content: space-between;
+  padding-block: var(--space-2);
+}
+.top a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 2.75rem;
+}
+.top ul {
+  display: flex;
+  font-size: clamp(0.9375rem, 0.85rem + 0.4vw, 1rem);
+  gap: clamp(0.75rem, 3vw, 2rem);
+}
+
+.hero {
+  align-items: center;
+  display: grid;
+  gap: var(--space-4) var(--space-7);
+  grid-template: "choose" "stage" "ticket" / minmax(0, 1fr);
+  padding-block: var(--space-2) var(--space-6);
+}
+.hero h1 {
+  font-size: clamp(2rem, 1.2rem + 2.2vw, 3.5rem);
+}
+.hero h1 span {
+  display: inline-block;
+}
+.choose {
+  grid-area: choose;
+}
+.parts {
+  border: 0;
+  margin-top: var(--space-3);
+  min-width: 0;
+  padding: 0;
+}
+.parts legend {
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+.parts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  position: relative;
+}
+.parts label {
+  align-items: center;
+  background: var(--surface-raised);
+  border: 1.5px solid var(--text);
+  border-radius: 2rem;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 650;
+  min-height: 2.5rem;
+  padding-inline: var(--space-4);
+}
+.parts :checked + label,
+.slots :checked + label {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--text);
+}
+.parts :focus-visible + label,
+.slots :focus-visible + label {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.stage {
+  grid-area: stage;
+  margin-inline: auto;
+  max-width: 50rem;
+  position: relative;
+  width: 100%;
+}
+.stage svg {
+  display: block;
+  fill: none;
+  height: auto;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 100%;
+}
+.spokes {
+  opacity: 0.45;
+  stroke-width: 1;
+}
+.tyre {
+  stroke-width: 12;
+}
+.rim {
+  opacity: 0.6;
+  stroke-width: 2;
+}
+.frame {
+  stroke-width: 11;
+}
+.crank {
+  stroke-width: 8;
+}
+[data-part] {
+  --thin: 4;
+  --on: 7;
+  --edge: 13;
+}
+[data-part="pneu"] {
+  --thin: 12;
+  --on: 10;
+  --edge: 17;
+}
+[data-part="roda"] {
+  --thin: 2;
+}
+.ink {
+  stroke-width: var(--thin);
+}
+.edge {
+  stroke: none;
+  stroke-width: var(--edge);
+}
+.hero:has(#p-pneu:checked, [for="p-pneu"]:hover) [data-part="pneu"],
+.hero:has(#p-freio:checked, [for="p-freio"]:hover) [data-part="freio"],
+.hero:has(#p-roda:checked, [for="p-roda"]:hover) [data-part="roda"],
+.hero:has(#p-marcha:checked, [for="p-marcha"]:hover) [data-part="marcha"],
+.hero:has(#p-corrente:checked, [for="p-corrente"]:hover)
+  [data-part="corrente"] {
+  .edge {
+    stroke: var(--text);
+  }
+  .ink {
+    stroke: var(--surface-raised);
+    stroke-width: var(--on);
+  }
+}
+.hero:has(#p-pneu:checked) [data-part="pneu"],
+.hero:has(#p-freio:checked) [data-part="freio"],
+.hero:has(#p-roda:checked) [data-part="roda"],
+.hero:has(#p-marcha:checked) [data-part="marcha"],
+.hero:has(#p-corrente:checked) [data-part="corrente"] {
+  .ink {
+    stroke: var(--accent);
+  }
+}
+.spots {
+  aspect-ratio: 560 / 325;
+  inset: 0 0 auto;
+  position: absolute;
+}
+.spots label {
+  cursor: pointer;
+  position: absolute;
+}
+
+.ticket {
+  align-items: center;
+  background: var(--text);
+  border-radius: var(--radius);
+  color: #fff;
+  display: grid;
+  gap: var(--space-3) var(--space-5);
+  grid-area: ticket;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-4) var(--space-5);
+}
+.ticket strong {
+  display: block;
+  font-size: var(--step-2);
+  font-stretch: 112%;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.ticket :focus-visible {
+  outline-color: #fff;
+}
+
+.prices {
+  background: var(--surface-raised);
+}
+.prices .page {
+  display: grid;
+  gap: var(--space-5) var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--space-7);
+}
+.prices p {
+  margin-top: var(--space-4);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+caption {
+  padding-bottom: var(--space-2);
+  text-align: left;
+}
+thead th {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+  text-align: left;
+}
+tbody th {
+  font-size: var(--step-1);
+  font-stretch: 110%;
+  font-weight: 700;
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+td.number {
+  font-size: var(--step-1);
+  font-weight: 800;
+}
+
+.before {
+  padding-block: var(--space-7);
+}
+.columns {
+  display: grid;
+  gap: var(--space-5) var(--space-7);
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  margin-top: var(--space-5);
+}
+.columns p {
+  margin-top: var(--space-2);
+}
+
+.booking {
+  background: var(--surface-raised);
+  padding-block: var(--space-7);
+}
+.slots {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--space-5);
+  align-content: start;
+}
+/* Keeps the form in place while the times load. */
+.slots[aria-busy="true"] {
+  min-height: 38rem;
+}
+.wait {
+  background: var(--surface);
+  border-radius: var(--radius);
+  height: 6.25rem;
+}
+.slots fieldset {
+  border: 0;
+  border-top: 2px solid var(--text);
+  min-width: 0;
+  padding: var(--space-3) 0 0;
+}
+.slots.wrong fieldset {
+  border-color: var(--danger);
+}
+.slots legend {
+  float: left;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  width: 100%;
+}
+.slots legend b {
+  font-stretch: 112%;
+  font-weight: 750;
+}
+.times {
+  clear: both;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: relative;
+}
+.times label {
+  align-items: center;
+  border: 1.5px solid var(--text);
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  font-weight: 650;
+  justify-content: center;
+  min-height: 2.75rem;
+}
+.times :disabled + label {
+  border-color: var(--line);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  font-weight: 400;
+  text-decoration: line-through;
+}
+.fields {
+  display: grid;
+  gap: var(--space-4) var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  margin-top: var(--space-5);
+}
+.fields label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: var(--space-1);
+}
+.fields .muted {
+  margin-top: var(--space-1);
+}
+.fields input,
+.fields select {
+  background: #fff;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius);
+  min-height: 2.75rem;
+  padding-inline: var(--space-3);
+  width: 100%;
+}
+[aria-invalid="true"] {
+  border-color: var(--danger) !important;
+}
+.error {
+  color: var(--danger);
+  font-weight: 650;
+  margin-top: var(--space-1);
+}
+#falha {
+  background: var(--surface);
+  margin-top: var(--space-5);
+}
+.send {
+  align-items: center;
+  background: var(--surface);
+  border-radius: var(--radius);
+  display: grid;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+}
+#resumo.error {
+  margin-top: 0;
+}
+.done {
+  background: var(--surface);
+  margin-top: var(--space-5);
+}
+
+footer {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-5) var(--space-6);
+}
+
+@media (min-width: 40rem) {
+  .ticket,
+  .send {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .slots {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .slots[aria-busy="true"] {
+    min-height: 13.75rem;
+  }
+  .slots > p,
+  .slots > .message {
+    grid-column: 1 / -1;
+  }
+  .wait {
+    height: 11.25rem;
+  }
+  .times {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 70rem) {
+  /* The answer stays under the question; the drawing takes the other side. */
+  .hero {
+    grid-template:
+      "choose stage" 1fr
+      "ticket stage" 1fr
+      / minmax(0, 6fr) minmax(0, 7fr);
+  }
+  .choose {
+    align-self: end;
+  }
+  .ticket {
+    align-self: start;
+  }
+}
+@media (min-width: 60rem) {
+  .prices .page {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+@media (hover: hover) {
+  .top a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  .top nav a:hover {
+    text-decoration: none;
+  }
+  .parts :not(:checked) + label:hover,
+  .times :not(:checked, :disabled) + label:hover {
+    background: var(--surface-sunken);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .ink {
+    transition: stroke 0.15s;
+  }
+}
