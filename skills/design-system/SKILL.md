@@ -1,13 +1,13 @@
 ---
 name: design-system
-description: Cria ou consolida tokens de cor, tipografia, espaço e variantes de componentes. Use em tema, paleta ou redesign; não use para uma única tela já coberta pelos tokens.
+description: Define a direção visual e consolida tokens de cor, tipografia, espaço e variantes de componentes. Use em tema, paleta ou redesign; não use para uma única tela já coberta pelos tokens.
 ---
 
 # Design System
 
 ## Quando utilizar
 
-- Tema novo, redesign ou estilos divergentes entre telas.
+- Tela nova sem direção visual, tema novo, redesign ou estilos divergentes.
 
 ## Quando não utilizar
 
@@ -15,30 +15,34 @@ description: Cria ou consolida tokens de cor, tipografia, espaço e variantes de
 
 ## Pré-requisitos
 
-- Direção visual e folhas de estilo atuais.
+- Usuário, ação principal, referências enviadas e folhas de estilo atuais.
 
 ## Procedimento
 
-1. Liste os valores de cor, fonte e espaço já usados.
-2. Nomeie tokens pelo papel (`--surface`, `--text-muted`, `--danger`).
-3. Defina um acento e cores semânticas, com os pares de contraste conferidos.
-4. Troque valores soltos pelos tokens, um componente por vez.
-5. Mantenha as variantes que têm uso real.
+1. Liste os valores de cor, fonte e espaço já usados. Se o projeto já tem direção, mantenha-a.
+2. Escreva a direção antes de implementar: paleta, até 2 famílias de fonte e uma escala de espaço. Ligue cada escolha ao usuário, à ação principal ou a uma referência.
+3. Nomeie tokens pelo papel (`--surface`, `--text-muted`, `--danger`, `--font-body`, `--space-3`).
+4. Defina um acento, reservado à ação principal, e cores semânticas.
+5. Meça cada par de texto e fundo: 4,5:1, ou 3:1 em texto grande.
+6. Troque valores soltos pelos tokens, um componente por vez.
+7. Mantenha as variantes que têm uso real.
 
 ## Saídas
 
-- Tokens centralizados e componentes migrados.
+- Direção escrita, tokens centralizados e componentes migrados.
 
 ## Critérios de aceitação
 
-- Sem cor fixa nova fora dos tokens.
+- Sem cor, fonte ou espaço fixo novo fora dos tokens.
+- No máximo 2 famílias de fonte.
 - Contraste conferido nos temas suportados.
 
 ## Tratamento de erros
 
+- **Fonte externa indisponível**: use uma pilha do sistema e confira a captura de novo.
 - **Token sem uso**: remova-o.
 - **Tema escuro com cor saturada**: reduza a saturação e confira o contraste.
 
 ## Exemplo
 
-`--danger: #b42318` substitui cinco tons de vermelho em `Alert`, `Badge` e `Field`.
+`--danger: #b42318` substitui cinco tons de vermelho em `Alert`, `Badge` e `Field`; sobre `--surface: #fff`, o contraste medido é 6,6:1.

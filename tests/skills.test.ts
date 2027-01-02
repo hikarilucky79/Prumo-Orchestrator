@@ -107,6 +107,39 @@ describe("cada skill", () => {
   });
 });
 
+// The process depends on these rules being spread over three skills.
+test("processo de design: cada passo está na skill responsável", () => {
+  const rules: Record<string, RegExp[]> = {
+    "frontend-design": [
+      /usuário, ação principal, aparelho e referências/,
+      /3 layouts com estruturas diferentes/,
+      /espere a pessoa escolher/,
+      /carregando, vazio, erro .*preenchido, em 1440 e 390 px/,
+      /carregue `design-system`/,
+      /carregue `visual-review`/,
+      /Ajuste pequeno segue só/,
+    ],
+    "design-system": [/paleta, até 2 famílias de fonte e uma escala de espaço/],
+    "visual-review": [
+      /4,5:1 \(3:1 em texto/,
+      /24×24 px/,
+      /foco visível/,
+      /subagente que não implementou/,
+      /hierarquia, contraste, equilíbrio, escala e agrupamento/,
+      /Máximo de 3 ciclos/,
+      /melhor versão, não a última/,
+      /Sem captura.*não afirme que revisou/,
+      /Sem subagente.*sem crítica independente/,
+    ],
+  };
+  for (const [name, list] of Object.entries(rules)) {
+    const body = loadSkill(name, []);
+    for (const rule of list) expect(body).toMatch(rule);
+    const meta = builtins.find((s) => s.name === name)!;
+    expect(body).toContain(`description: ${meta.description}\n`);
+  }
+});
+
 test("os exemplos dos guias de skill e agente funcionam como escritos", () => {
   const block = (file: string, language: string) =>
     new RegExp("```" + language + "\\n([\\s\\S]*?)```").exec(
